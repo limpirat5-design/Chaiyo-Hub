@@ -1050,13 +1050,13 @@
             dueTime: sanitizeTimeStr(it.dueTime),
             dueTime2: sanitizeTimeStr(it.dueTime2)
           }));
-          if (updated) saveItems();
+          if (updated) saveItems(false);
         } catch (e) {
           items = [...DEFAULT_ITEMS];
         }
       } else {
         items = [...DEFAULT_ITEMS];
-        saveItems();
+        saveItems(false);
       }
     }
 
@@ -1158,6 +1158,64 @@
       } catch (err) {
         console.warn("Google Sheets fetch error:", err);
         if (!silent) showToast("ไม่สามารถเชื่อมต่อ Google Sheets ได้ ตรวจสอบ URL อีกครั้ง");
+      } finally {
+        isCloudSyncing = false;
+        updateSyncUI();
+      }
+    }
+
+    // ส่งเฉพาะรายการที่เพิ่ม/แก้ไขขึ้น Google Sheets (ปลอดภัย ไม่ทับลิงก์ของสาขาอื่น)
+    async function saveSingleItemToGoogleSheet(item) {
+      const url = getGoogleSheetUrl();
+      if (!url || !item) return;
+      isCloudSyncing = true;
+      updateSyncUI();
+      try {
+        const payload = { action: "save", item: item, user: getCurrentUser() };
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+      } catch (err) {
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "save", item: item, user: getCurrentUser() })
+          });
+        } catch (e2) {}
+      } finally {
+        isCloudSyncing = false;
+        updateSyncUI();
+      }
+    }
+
+    // ลบเฉพาะรายการที่เลือกออกจาก Google Sheets (ไม่กระทบรายการอื่น)
+    async function deleteSingleItemFromGoogleSheet(itemId) {
+      const url = getGoogleSheetUrl();
+      if (!url || !itemId) return;
+      isCloudSyncing = true;
+      updateSyncUI();
+      try {
+        const payload = { action: "delete", id: itemId, user: getCurrentUser() };
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+      } catch (err) {
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "delete", id: itemId, user: getCurrentUser() })
+          });
+        } catch (e2) {}
       } finally {
         isCloudSyncing = false;
         updateSyncUI();
@@ -1808,7 +1866,8 @@
           ensureUserNamePrompt();
           addChangeLog("delete", targetItem.title, "ลบรายการออกจากหน้าเว็บ");
           items = items.filter(x => x.id !== targetId);
-          saveItems();
+          saveItems(false);
+          deleteSingleItemFromGoogleSheet(targetId);
           renderApp();
           showToast(`ลบรายการ "${targetItem.title}" เรียบร้อยแล้ว`);
         });
@@ -2016,7 +2075,8 @@
           if (dueTime2) timeDetail.push(`รอบ 2: ${dueTime2} น.`);
           const detailStr = timeDetail.length > 0 ? timeDetail.join(", ") : "ทั่วไป";
           addChangeLog("edit", title, `แก้ไขข้อมูล (${detailStr})`);
-          saveItems();
+          saveItems(false);
+          saveSingleItemToGoogleSheet(items[index]);
           renderApp();
           closeManageModal();
           showToast("บันทึกการแก้ไขเรียบร้อยแล้ว");
@@ -2047,7 +2107,8 @@
       addChangeLog("add", title, `เพิ่มรายการใหม่ ในหมวดหมู่ ${CATEGORY_NAMES[category] || category} (${detailStr})`);
 
       items.unshift(newItem);
-      saveItems();
+      saveItems(false);
+      saveSingleItemToGoogleSheet(newItem);
       renderApp();
       closeManageModal();
       showToast("เพิ่มรายการใหม่เรียบร้อยแล้ว");
