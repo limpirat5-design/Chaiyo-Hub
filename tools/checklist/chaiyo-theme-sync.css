@@ -104,23 +104,76 @@ body {
   transition: background-color 0.22s ease, color 0.22s ease;
 }
 
-/* Unified Sticky Header */
+/* Unified Sticky Header (Modern Super-App Studio Bar) */
 body > header {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom-color: var(--gm-border) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 248, 252, 0.90) 100%) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--gm-border) !important;
+  box-shadow: 0 4px 20px -8px rgba(14, 116, 144, 0.10);
 }
 body.chaiyo-dark > header {
-  background-color: rgba(16, 22, 31, 0.90) !important;
+  background: linear-gradient(180deg, rgba(19, 31, 44, 0.95) 0%, rgba(11, 19, 27, 0.92) 100%) !important;
+  box-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.45);
 }
 
 /* Brand Badge in Header aligned with Chaiyo Super-App Emerald Squircle */
-body > header .bg-\[\#0B192C\] {
+body > header .bg-\[\#0B192C\],
+.ck-brand-squircle {
   background: linear-gradient(135deg, #22C55E 0%, #059669 100%) !important;
   color: #FFFFFF !important;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 4px 12px -3px rgba(16, 185, 129, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px !important;
+  box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.40);
+}
+
+/* Modern Progress Hero Card */
+.ck-progress-card {
+  background: linear-gradient(135deg, var(--gm-surface) 0%, var(--gm-surface-muted) 100%) !important;
+  border: 1px solid var(--gm-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--gm-shadow-xs) !important;
+}
+.ck-progress-track {
+  background-color: var(--gm-surface-hover) !important;
+  border: 1px solid var(--gm-border);
+  height: 10px !important;
+}
+#progressBarFill {
+  background: linear-gradient(90deg, #0EA5E9 0%, #06B6D4 50%, #10B981 100%) !important;
+  box-shadow: 0 0 12px rgba(14, 165, 233, 0.35);
+}
+
+/* Modern Settings Collapsible Card */
+.ck-settings-card {
+  background-color: var(--gm-surface) !important;
+  border: 1px solid var(--gm-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--gm-shadow-xs) !important;
+}
+.ck-action-group {
+  background-color: var(--gm-surface-muted);
+  border: 1px solid var(--gm-border);
+  border-radius: 14px;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Modern Sticky Section Dividers inside #slotsContainer */
+div[class*="bg-[#e0e5ec]"] {
+  background-color: rgba(242, 248, 252, 0.90) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--gm-border) !important;
+  border-radius: 14px !important;
+  padding: 8px 14px !important;
+  margin-bottom: 4px !important;
+  box-shadow: var(--gm-shadow-xs);
+}
+body.chaiyo-dark div[class*="bg-[#e0e5ec]"] {
+  background-color: rgba(19, 31, 44, 0.92) !important;
 }
 
 /* Unified Cards & Panels */
@@ -128,15 +181,17 @@ body > header .bg-\[\#0B192C\] {
 .neu-raised,
 .neu-slot-card {
   background-color: var(--gm-surface) !important;
-  border-color: var(--gm-border) !important;
+  border: 1px solid var(--gm-border) !important;
   border-radius: 20px !important;
   box-shadow: var(--gm-shadow-xs) !important;
   color: var(--gm-text);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
 }
 
 .neu-slot-card:hover {
   border-color: var(--gm-accent) !important;
   box-shadow: var(--gm-shadow) !important;
+  transform: translateY(-2px);
 }
 
 .muted-box,
@@ -212,13 +267,36 @@ body > header .bg-\[\#0B192C\] {
   color: var(--gm-accent) !important;
 }
 
-/* Unified Bottom Dock */
+/* Unified Bottom Dock (Modern Floating Glass Dock) */
 .neu-bottom-deck {
   background: rgba(255, 255, 255, 0.92) !important;
-  border-top-color: var(--gm-border) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-top: 1px solid var(--gm-border) !important;
+  box-shadow: 0 -8px 28px -8px rgba(14, 116, 144, 0.14) !important;
 }
 body.chaiyo-dark .neu-bottom-deck {
-  background: rgba(16, 22, 31, 0.94) !important;
+  background: rgba(15, 25, 36, 0.94) !important;
+  box-shadow: 0 -8px 28px -8px rgba(0, 0, 0, 0.48) !important;
+}
+#loanCategoryTabs {
+  background-color: var(--gm-surface-muted);
+  border: 1px solid var(--gm-border);
+  border-radius: 16px;
+  padding: 4px;
+}
+#loanCategoryTabs .neu-product-btn {
+  border: 1px solid transparent !important;
+  background-color: transparent !important;
+  border-radius: 12px !important;
+}
+#loanCategoryTabs .neu-product-btn:hover {
+  background-color: var(--gm-surface) !important;
+  border-color: var(--gm-border) !important;
+}
+#loanCategoryTabs .neu-product-active {
+  border-radius: 12px !important;
+  box-shadow: 0 6px 16px -4px var(--gm-accent-ring) !important;
 }
 
 /* Unified Status Pills */

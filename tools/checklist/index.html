@@ -328,92 +328,85 @@
     }
   </style>
   <!-- Chaiyo Workspace Unified Theme Sync -->
-  <link rel="stylesheet" href="chaiyo-theme-sync.css?v=1.2.0">
+  <link rel="stylesheet" href="chaiyo-theme-sync.css?v=1.4.0">
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-orange-200 selection:text-orange-950 pb-36">
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-200 selection:text-sky-950 pb-36">
 
-  <!-- Top App Bar (สไตล์เดียวกับ Chaiyo Credit Studio ในโมดูล คำนวน DSR+IIR) -->
-  <header class="w-full bg-[var(--bg-panel)] border-b border-[var(--line-soft)] py-2.5 sm:py-3 sticky top-0 z-40">
+  <!-- Modern Super-App Sticky Top Header -->
+  <header class="w-full py-2.5 sm:py-3 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
       
       <!-- Brand Logo & Title -->
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#0B192C] text-amber-400 flex items-center justify-center font-bold mono-num text-sm shadow-sm select-none">
-          CY
+        <div class="ck-brand-squircle w-10 h-10 shrink-0 flex items-center justify-center font-extrabold text-lg select-none">
+          ✅
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="font-bold text-sm sm:text-base tracking-tight text-[var(--ink-main)] truncate">
-              ระบบจัดการเอกสารสินเชื่อ
+            <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-[var(--ink-main)] truncate">
+              ตรวจเอกสาร & เปลี่ยนชื่อตามเช็คลิสต์
             </h1>
-            <span id="currentLoanBadge" class="mono-num text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 font-semibold shrink-0 border border-blue-500/20 hidden sm:inline-block">
+            <span id="currentLoanBadge" class="mono-num text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 font-bold shrink-0 border border-sky-500/20 hidden sm:inline-block">
               🏍️ สินเชื่อรถมอเตอร์ไซค์
             </span>
-            <span class="mono-num text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 font-semibold shrink-0 border border-amber-500/25">
-              v3.14.0 · Anusat
-            </span>
           </div>
-          <p class="text-[11px] text-[var(--ink-sub)] truncate hidden sm:block">Chaiyo Document Studio • ตรวจสอบและจัดเตรียมเอกสารสินเชื่อก่อนส่ง (รองรับมือถือ / iPad)</p>
+          <p class="text-[11px] text-[var(--ink-sub)] truncate hidden sm:block">จัดเรียง • เปลี่ยนชื่ออัตโนมัติ • บีบอัด • รวมไฟล์ .ZIP พร้อมส่งอนุมัติ</p>
         </div>
       </div>
 
       <!-- Quick Metrics & Primary Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <!-- Auto-Save Real-time Status Indicator -->
-        <div id="autoSaveStatusBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl pill-ok text-xs font-semibold shadow-xs select-none" title="ระบบบันทึกรูปภาพและข้อมูลเคสลงในเครื่องอัตโนมัติตลอดเวลา">
+        <div id="autoSaveStatusBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full pill-ok text-[11px] sm:text-xs font-bold select-none" title="ระบบบันทึกรูปภาพและข้อมูลเคสลงในเครื่องอัตโนมัติตลอดเวลา">
           <span id="autoSaveDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
           <span id="autoSaveText">บันทึกอัตโนมัติ</span>
         </div>
 
         <!-- Status Pill (Clickable to view missing mandatory list) -->
-        <div id="missingCountBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl pill-warn text-xs font-semibold cursor-pointer hover:shadow-sm active:scale-95 select-none" title="คลิกเพื่อดูรายการเอกสารบังคับที่ยังขาด">
+        <div id="missingCountBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full pill-warn text-[11px] sm:text-xs font-bold cursor-pointer hover:shadow-sm active:scale-95 select-none" title="คลิกเพื่อดูรายการเอกสารบังคับที่ยังขาด">
           <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600"></i>
           <span id="missingText">ตรวจสอบเอกสาร</span>
         </div>
 
         <!-- Attached count -->
-        <div class="px-2.5 py-1.5 rounded-xl muted-box mono-num text-xs font-semibold text-[var(--ink-main)]">
+        <div class="px-2.5 py-1.5 rounded-full muted-box mono-num text-[11px] sm:text-xs font-bold text-[var(--ink-main)]">
           <span id="attachedCountBadge">0 ไฟล์</span>
         </div>
 
-        <!-- PRIMARY: Choose Loan Category -->
-        <button id="btnOpenLoanSetupModal" class="neu-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-blue-700 flex items-center gap-1.5 cursor-pointer active:scale-95 transition" title="เลือกประเภทสินเชื่อและรูปแบบสัญญา">
-          <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i>
-          <span>เลือกประเภทสินเชื่อ</span>
-        </button>
-
-        <!-- PRIMARY: PDF Studio (Unlock & Convert) -->
-        <button id="btnOpenPdfStudioModal" class="neu-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-indigo-700 flex items-center gap-1.5 cursor-pointer active:scale-95 transition" title="ปลดล็อครหัสผ่าน PDF, แปลง PDF เป็นรูปภาพ หรือรวมรูปเป็น PDF">
+        <!-- Hidden/Standalone Buttons (auto-hidden when embedded in Chaiyo Hub) -->
+        <button id="btnOpenPdfStudioModal" class="neu-btn px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
           <i data-lucide="unlock" class="w-3.5 h-3.5 text-indigo-600"></i>
           <span>ปลดล็อค/แปลง PDF</span>
         </button>
-
-        <!-- PRIMARY: DSR & IIR Studio -->
-        <button id="btnOpenDsrIirModal" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0B192C] text-amber-400 border border-amber-400/30 hover:bg-[#132238] flex items-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm" title="คำนวณ IIR / DSR และประเมินภาระหนี้ตามเกณฑ์ ปกค035">
+        <button id="btnOpenDsrIirModal" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B192C] text-amber-400 border border-amber-400/30 flex items-center gap-1.5 cursor-pointer">
           <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-400"></i>
           <span>คำนวณ DSR / IIR</span>
         </button>
-
-        <!-- PRIMARY: Smart Land Boundary & Pin Marker Studio -->
-        <button id="btnOpenLandMarkerModal" class="neu-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-red-700 hover:text-red-800 border-red-200/80 bg-red-50/40 flex items-center gap-1.5 cursor-pointer active:scale-95 transition" title="ตีเส้นที่ดิน ปักหลักหมุด และคำนวณพื้นที่สิ่งปลูกสร้างสำหรับภาพถ่าย GPS">
+        <button id="btnOpenLandMarkerModal" class="neu-btn px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold text-red-700 flex items-center gap-1.5 cursor-pointer">
           <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-600"></i>
           <span>ตีเส้นที่ดิน/ปักหมุด</span>
         </button>
 
-        <!-- PRIMARY: Start New Case -->
-        <button id="btnStartNewCase" class="neu-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-rose-600 flex items-center gap-1.5 cursor-pointer active:scale-95 transition" title="ล้างข้อมูลทั้งหมดเพื่อเริ่มทำเคสลูกค้าคนใหม่">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i>
-          <span>เริ่มเคสใหม่</span>
-        </button>
+        <!-- Grouped Secondary Actions -->
+        <div class="ck-action-group">
+          <button id="btnOpenLoanSetupModal" class="neu-btn px-2.5 sm:px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition" title="เลือกประเภทสินเชื่อและรูปแบบสัญญา">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span>เลือกสินเชื่อ</span>
+          </button>
+          <button id="btnStartNewCase" class="neu-btn px-2.5 sm:px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition" title="ล้างข้อมูลทั้งหมดเพื่อเริ่มทำเคสลูกค้าคนใหม่">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span class="hidden sm:inline">เริ่มเคสใหม่</span>
+          </button>
+        </div>
 
         <!-- PRIMARY: ZIP Download -->
-        <button id="btnDownloadZip" class="neu-btn-orange px-3.5 sm:px-4 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap active:scale-95 transition shadow-sm">
-          <i data-lucide="archive" class="w-3.5 h-3.5 text-amber-400"></i>
+        <button id="btnDownloadZip" class="neu-btn-orange px-3.5 sm:px-4 py-2 text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap active:scale-95 transition shadow-sm">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i>
           <span>ดาวน์โหลด ZIP</span>
         </button>
 
         <!-- HAMBURGER MENU TOGGLE -->
-        <button id="btnOpenHamburgerMenu" class="neu-btn p-2 rounded-xl text-slate-600 hover:text-blue-600 cursor-pointer active:scale-95 transition" title="เปิดเมนูเพิ่มเติม">
+        <button id="btnOpenHamburgerMenu" class="neu-btn p-2 text-slate-600 cursor-pointer active:scale-95 transition" title="เปิดเมนูเพิ่มเติม">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
       </div>
@@ -490,38 +483,44 @@
     </div>
   </div>
 
-  <!-- Workspace Sub-Header: Studio Control Panels -->
-  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 w-full space-y-3">
+  <!-- Workspace Sub-Header: Modern Progress & Case Control Cards -->
+  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-4 w-full space-y-3">
 
-    <!-- Progress Strip: Ultra-Compact Inline -->
-    <div class="panel p-2 sm:p-2.5">
-      <div class="flex items-center gap-2.5">
-        <div class="w-6 h-6 rounded-lg muted-box flex items-center justify-center text-blue-600 flex-shrink-0">
-          <i data-lucide="bar-chart-3" class="w-3 h-3"></i>
+    <!-- Modern Hero Progress Strip -->
+    <div class="ck-progress-card p-3 sm:p-3.5">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center flex-shrink-0">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
         </div>
-        <span class="text-xs font-bold text-[var(--ink-main)] flex-shrink-0 whitespace-nowrap">ความคืบหน้าเอกสารบังคับ</span>
-        <div class="flex-1 min-w-0 h-2 rounded-full muted-box overflow-hidden">
-          <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-amber-500 progress-bar-fill shadow-sm" style="width: 0%"></div>
+        <div class="flex-1 min-w-0 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-[var(--ink-main)] truncate">ความคืบหน้าเอกสารบังคับ</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="progressDetailText" class="mono-num text-[11px] font-semibold text-[var(--ink-sub)] hidden sm:inline whitespace-nowrap">แนบแล้ว 0 / 0 รายการ</span>
+              <span id="progressPercentText" class="mono-num text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 min-w-[44px] text-center">0%</span>
+            </div>
+          </div>
+          <div class="w-full rounded-full ck-progress-track overflow-hidden">
+            <div id="progressBarFill" class="h-full rounded-full progress-bar-fill" style="width: 0%"></div>
+          </div>
         </div>
-        <span id="progressPercentText" class="mono-num text-xs font-bold text-blue-700 flex-shrink-0 min-w-[32px] text-right">0%</span>
-        <span id="progressDetailText" class="mono-num text-[11px] font-medium text-[var(--ink-sub)] flex-shrink-0 hidden sm:inline whitespace-nowrap">แนบแล้ว 0 / 0 รายการ</span>
       </div>
       <span id="progressTotalText" class="hidden">รวมทั้งหมด 0 ช่อง</span>
     </div>
     
     <!-- Row 1: Collapsible Settings Panel (Sub-Product & Guarantor) -->
-    <div class="panel overflow-hidden">
+    <div class="ck-settings-card overflow-hidden">
       <!-- Toggle Header (always visible) -->
-      <button id="btnToggleSettings" type="button" class="w-full flex items-center justify-between p-2.5 sm:p-3 cursor-pointer hover:bg-[var(--bg-muted)] transition-colors select-none group">
-        <div class="flex items-center gap-2">
-          <div class="w-6 h-6 rounded-lg muted-box flex items-center justify-center text-blue-600 flex-shrink-0">
+      <button id="btnToggleSettings" type="button" class="w-full flex items-center justify-between p-3 sm:p-3.5 cursor-pointer hover:bg-[var(--bg-muted)] transition-colors select-none group">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center flex-shrink-0">
             <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
           </div>
-          <span class="text-xs font-bold text-[var(--ink-main)]">ตั้งค่าเคส & ข้อมูลลูกค้า</span>
+          <span class="text-xs sm:text-sm font-bold text-[var(--ink-main)]">ตั้งค่าเคส & ข้อมูลลูกค้า</span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="settingsSummaryText" class="text-xs text-[var(--ink-sub)] font-medium truncate max-w-[220px] sm:max-w-[320px]">จำนำเล่มทะเบียน • ไม่มีผู้ค้ำ</span>
-          <i data-lucide="chevron-down" id="settingsChevron" class="w-4 h-4 text-[var(--ink-sub)] transition-transform duration-300 group-hover:text-blue-600"></i>
+          <span id="settingsSummaryText" class="text-[11px] sm:text-xs text-[var(--ink-sub)] font-semibold px-2.5 py-1 rounded-full muted-box truncate max-w-[200px] sm:max-w-[320px]">จำนำเล่มทะเบียน • ไม่มีผู้ค้ำ</span>
+          <i data-lucide="chevron-down" id="settingsChevron" class="w-4 h-4 text-[var(--ink-sub)] transition-transform duration-300 group-hover:text-sky-600"></i>
         </div>
       </button>
       <!-- Collapsible Content -->
