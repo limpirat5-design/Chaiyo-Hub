@@ -732,6 +732,49 @@
       box-shadow: 0 6px 16px -4px var(--gm-accent-ring);
     }
 
+    /* Rich-Text Note Editor (Preserves Email Formatting) */
+    .note-rich-editor {
+      min-height: 240px;
+      max-height: 56vh;
+      overflow-y: auto;
+      word-break: break-word;
+      white-space: normal;
+      outline: none;
+    }
+    .note-rich-editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--gm-text-sub);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .note-rich-editor ul { list-style-type: disc; padding-left: 1.4rem; margin: 0.35rem 0; }
+    .note-rich-editor ol { list-style-type: decimal; padding-left: 1.4rem; margin: 0.35rem 0; }
+    .note-rich-editor li { margin: 0.15rem 0; }
+    .note-rich-editor p { margin: 0.25rem 0; }
+    .note-rich-editor a { color: var(--gm-accent); text-decoration: underline; }
+    .note-rich-editor blockquote {
+      border-left: 3px solid var(--gm-accent);
+      padding-left: 0.75rem;
+      margin: 0.4rem 0;
+      color: var(--gm-text-sub);
+    }
+    .note-rich-editor table {
+      border-collapse: collapse;
+      max-width: 100%;
+      margin: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+    .note-rich-editor th,
+    .note-rich-editor td {
+      border: 1px solid var(--gm-border-strong);
+      padding: 4px 8px;
+      vertical-align: top;
+    }
+    .note-rich-editor th {
+      background-color: var(--gm-surface-muted);
+      font-weight: 700;
+    }
+
     /* Utilities */
     .btn-press { touch-action: manipulation; transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease; }
     .btn-press:active { transform: scale(0.97); }
@@ -2273,13 +2316,21 @@
                 </div>
               </div>
 
-              <!-- Body Textarea (Supports Ctrl+V image paste!) -->
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label class="text-[11px] font-semibold text-[var(--gm-text-sub)]">เนื้อหาโน้ต (กด <kbd class="mono-num px-1.5 py-0.5 rounded bg-[var(--gm-surface-muted)] border border-[var(--gm-border)]">Ctrl+V</kbd> เพื่อวางภาพหน้าจอได้ทันที)</label>
+              <!-- Rich-Text Body Editor (Preserves Email Formatting + Ctrl+V Screenshot!) -->
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1 bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] rounded-xl p-1">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('bold')" class="gm-btn gm-btn-ghost px-2.5 py-1 text-xs font-extrabold rounded-lg" title="ตัวหนา (Ctrl+B)">B</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('italic')" class="gm-btn gm-btn-ghost px-2.5 py-1 text-xs italic font-bold rounded-lg" title="ตัวเอียง (Ctrl+I)">I</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('underline')" class="gm-btn gm-btn-ghost px-2.5 py-1 text-xs underline font-bold rounded-lg" title="ขีดเส้นใต้ (Ctrl+U)">U</button>
+                    <span class="w-[1px] h-4 bg-[var(--gm-border-strong)] mx-0.5"></span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('insertUnorderedList')" class="gm-btn gm-btn-ghost px-2 py-1 text-xs rounded-lg" title="รายการจุด">• รายการ</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('insertOrderedList')" class="gm-btn gm-btn-ghost px-2 py-1 text-xs rounded-lg" title="รายการตัวเลข">1. ลำดับ</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('removeFormat')" class="gm-btn gm-btn-ghost px-2 py-1 text-[11px] rounded-lg text-[var(--gm-text-sub)]" title="ล้างการจัดรูปแบบที่เลือก">ล้างรูปแบบ</button>
+                  </div>
                   <span id="noteUpdatedLabel" class="mono-num text-[10px] text-[var(--gm-text-sub)]">-</span>
                 </div>
-                <textarea id="noteBodyInput" rows="11" oninput="onNoteFieldChanged()" onpaste="handleNotePaste(event)" placeholder="เริ่มพิมพ์โน้ตที่นี่..." class="w-full rounded-2xl bg-[var(--gm-surface)] border-[1.5px] border-[var(--gm-border)] focus:border-[var(--gm-accent)] focus:outline-none p-4 text-sm leading-relaxed text-[var(--gm-text)] resize-y min-h-[220px]"></textarea>
+                <div id="noteBodyInput" contenteditable="true" oninput="onNoteFieldChanged()" onpaste="handleNotePaste(event)" data-placeholder="เริ่มพิมพ์โน้ต หรือก๊อปข้อความจาก Email มาวางที่นี่ (รูปแบบตัวหนา สี ตาราง และหัวข้อจะตามมาด้วย)..." class="note-rich-editor w-full rounded-2xl bg-[var(--gm-surface)] border-[1.5px] border-[var(--gm-border)] focus:border-[var(--gm-accent)] p-4 text-sm leading-relaxed text-[var(--gm-text)]"></div>
               </div>
 
               <!-- Image Attachments Section -->
@@ -4952,10 +5003,72 @@
         emailTo: typeof n.emailTo === 'string' ? n.emailTo : '',
         emailCc: typeof n.emailCc === 'string' ? n.emailCc : '',
         body: typeof n.body === 'string' ? n.body : '',
+        bodyHtml: typeof n.bodyHtml === 'string' ? n.bodyHtml : '',
         pinned: Boolean(n.pinned),
         images: Array.isArray(n.images) ? n.images.filter(im => im && im.dataUrl) : [],
         updatedAt: Number(n.updatedAt) || Date.now()
       };
+    }
+
+    function plainTextToNoteHtml(text) {
+      if (!text) return '';
+      return escHtml(text).replace(/\r\n|\r|\n/g, '<br>');
+    }
+
+    function sanitizeNoteHtml(rawHtml) {
+      if (!rawHtml) return '';
+      try {
+        const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+        doc.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input,button,textarea,svg,noscript').forEach(el => el.remove());
+        const allowedStyles = new Set([
+          'color', 'background-color', 'font-weight', 'font-style', 'font-size',
+          'text-decoration', 'text-align', 'margin', 'margin-top', 'margin-bottom',
+          'margin-left', 'padding', 'padding-left', 'border', 'border-collapse',
+          'border-top', 'border-bottom', 'border-left', 'border-right', 'line-height', 'vertical-align'
+        ]);
+        const allowedAttrs = new Set(['style', 'href', 'target', 'rel', 'colspan', 'rowspan', 'align', 'valign', 'border', 'cellpadding', 'cellspacing']);
+        doc.body.querySelectorAll('*').forEach(el => {
+          Array.from(el.attributes).forEach(attr => {
+            const name = attr.name.toLowerCase();
+            if (name.startsWith('on') || !allowedAttrs.has(name)) {
+              el.removeAttribute(attr.name);
+              return;
+            }
+            if (name === 'href') {
+              const v = attr.value.trim().toLowerCase();
+              if (v.startsWith('javascript:') || v.startsWith('vbscript:') || v.startsWith('data:')) {
+                el.removeAttribute(attr.name);
+              } else {
+                el.setAttribute('target', '_blank');
+                el.setAttribute('rel', 'noopener noreferrer');
+              }
+            }
+            if (name === 'style') {
+              const safeDecls = attr.value.split(';').map(part => {
+                const idx = part.indexOf(':');
+                if (idx < 0) return '';
+                const prop = part.slice(0, idx).trim().toLowerCase();
+                const val = part.slice(idx + 1).trim();
+                if (!allowedStyles.has(prop) || /expression|javascript:|url\(/i.test(val)) return '';
+                return `${prop}: ${val}`;
+              }).filter(Boolean);
+              if (safeDecls.length) el.setAttribute('style', safeDecls.join('; '));
+              else el.removeAttribute('style');
+            }
+          });
+        });
+        return doc.body.innerHTML;
+      } catch (e) {
+        return plainTextToNoteHtml(rawHtml);
+      }
+    }
+
+    function formatNoteCmd(cmd) {
+      const bodyEl = document.getElementById('noteBodyInput');
+      if (!bodyEl) return;
+      bodyEl.focus();
+      try { document.execCommand(cmd, false, null); } catch (e) {}
+      onNoteFieldChanged();
     }
 
     async function loadAllNotesFromStorage() {
@@ -5174,7 +5287,10 @@
       const authorEl = document.getElementById('noteAuthorInput');
       if (authorEl) authorEl.value = n.author || '';
       document.getElementById('noteTitleInput').value = n.title;
-      document.getElementById('noteBodyInput').value = n.body;
+      const bodyEl = document.getElementById('noteBodyInput');
+      if (bodyEl) {
+        bodyEl.innerHTML = n.bodyHtml ? sanitizeNoteHtml(n.bodyHtml) : plainTextToNoteHtml(n.body);
+      }
       document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
 
       const pinBtn = document.getElementById('btnNotePin');
@@ -5196,7 +5312,11 @@
         if (n.author) { try { localStorage.setItem(NOTES_BRANCH_NAME_KEY, n.author); } catch (e) {} }
       }
       n.title = document.getElementById('noteTitleInput').value;
-      n.body = document.getElementById('noteBodyInput').value;
+      const bodyEl = document.getElementById('noteBodyInput');
+      if (bodyEl) {
+        n.body = (bodyEl.innerText || '').replace(/\u00A0/g, ' ');
+        n.bodyHtml = bodyEl.innerHTML === '<br>' ? '' : bodyEl.innerHTML;
+      }
       n.updatedAt = Date.now();
 
       document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
@@ -5227,7 +5347,11 @@
           if (n.author) { try { localStorage.setItem(NOTES_BRANCH_NAME_KEY, n.author); } catch (e) {} }
         }
         n.title = document.getElementById('noteTitleInput').value;
-        n.body = document.getElementById('noteBodyInput').value;
+        const bodyEl = document.getElementById('noteBodyInput');
+        if (bodyEl) {
+          n.body = (bodyEl.innerText || '').replace(/\u00A0/g, ' ');
+          n.bodyHtml = bodyEl.innerHTML === '<br>' ? '' : sanitizeNoteHtml(bodyEl.innerHTML);
+        }
         n.updatedAt = Date.now();
         await saveNoteToStorage(n);
         renderNotesList();
@@ -5301,8 +5425,11 @@
     }
 
     async function handleNotePaste(e) {
-      const items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
+      const cd = e.clipboardData;
+      if (!cd) return;
+      const htmlData = cd.getData('text/html');
+      const plainData = cd.getData('text/plain');
+      const items = cd.items || [];
       const imgFiles = [];
       for (const it of items) {
         if (it.type && it.type.startsWith('image/')) {
@@ -5310,9 +5437,31 @@
           if (f) imgFiles.push(f);
         }
       }
-      if (imgFiles.length) {
+      // Pure image / screenshot paste (no formatted text) -> attach to image gallery
+      if (imgFiles.length && !htmlData && !plainData) {
         e.preventDefault();
         await addImagesToActiveNote(imgFiles);
+        return;
+      }
+      // Formatted HTML paste (e.g. from Gmail, Outlook, Word, Excel) -> preserve clean rich formatting
+      if (htmlData) {
+        e.preventDefault();
+        const cleanHtml = sanitizeNoteHtml(htmlData);
+        if (cleanHtml) {
+          try {
+            document.execCommand('insertHTML', false, cleanHtml);
+          } catch (err) {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount) {
+              const range = sel.getRangeAt(0);
+              range.deleteContents();
+              const frag = range.createContextualFragment(cleanHtml);
+              range.insertNode(frag);
+              range.collapse(false);
+            }
+          }
+          onNoteFieldChanged();
+        }
       }
     }
 
@@ -5376,13 +5525,28 @@
       showToast('ลบรูปภาพออกจากโน้ตแล้ว', '🗑️');
     }
 
-    function copyActiveNoteText() {
+    async function copyActiveNoteText() {
       const n = getActiveNote();
       if (!n) return;
       const parts = [];
       if (n.title) parts.push(n.title, '');
       parts.push(n.body || '');
-      copyTextToClipboard(parts.join('\n').trim());
+      const plain = parts.join('\n').trim();
+      const htmlBody = n.bodyHtml ? sanitizeNoteHtml(n.bodyHtml) : plainTextToNoteHtml(n.body || '');
+      const fullHtml = n.title ? `<div><strong>${escHtml(n.title)}</strong></div><br>${htmlBody}` : htmlBody;
+      try {
+        if (navigator.clipboard && window.ClipboardItem && fullHtml) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([fullHtml], { type: 'text/html' }),
+              'text/plain': new Blob([plain], { type: 'text/plain' })
+            })
+          ]);
+          showToast('คัดลอกโน้ตพร้อมการจัดรูปแบบเรียบร้อย!', '📋');
+          return;
+        }
+      } catch (e) {}
+      copyTextToClipboard(plain);
       showToast('คัดลอกข้อความโน้ตเรียบร้อยแล้ว!', '📋');
     }
 
