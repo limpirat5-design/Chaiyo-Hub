@@ -4826,10 +4826,20 @@
       showToast('ยกเลิกการซิงค์คลาวด์แล้ว', '☁️');
     }
 
+    let notesLastTypingAt = 0;
+
+    function isUserTypingInNote() {
+      const ae = document.activeElement;
+      const inField = ae && ['noteTitleInput', 'noteBodyInput', 'noteAuthorInput'].includes(ae.id);
+      return Boolean(inField || (Date.now() - notesLastTypingAt < 5000));
+    }
+
     async function syncNotesWithCloud(silent = false) {
       const cfg = getNotesCloudCfg();
       if (!cfg.url || notesCloudSyncing) return false;
       notesCloudSyncing = true;
+      const syncStartedAt = Date.now();
+      const prevActiveId = activeNoteId;
       const syncBtn = document.getElementById('btnNotesSyncNow');
       const badge = document.getElementById('noteAutoSaveBadge');
       if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = '⏳ กำลังซิงค์...'; }
@@ -4849,9 +4859,20 @@
         const json = await res.json();
         if (!json || !json.ok || !json.data) throw new Error(json?.error || 'Sync failed');
 
-        const merged = (json.data.notes || []).map(normalizeNoteSchema);
+        let merged = (json.data.notes || []).map(normalizeNoteSchema);
         const serverDel = Array.isArray(json.data.deletedIds) ? json.data.deletedIds : [];
         try { localStorage.setItem(NOTES_DELETED_KEY, JSON.stringify(serverDel)); } catch (e) {}
+
+        // Protect any note the user typed into while the network sync was in flight
+        const userEditedDuringSync = notesLastTypingAt > syncStartedAt;
+        if (userEditedDuringSync && activeNoteId) {
+          const liveLocal = notesList.find(n => n.id === activeNoteId);
+          if (liveLocal) {
+            const idx = merged.findIndex(n => n.id === activeNoteId);
+            if (idx >= 0) merged[idx] = normalizeNoteSchema(liveLocal);
+            else merged.unshift(normalizeNoteSchema(liveLocal));
+          }
+        }
 
         // Update local IndexedDB with merged notes and remove deleted ones
         const mergedIds = new Set(merged.map(n => n.id));
@@ -4869,7 +4890,10 @@
           activeNoteId = notesList[0].id;
         }
         renderNotesList();
-        loadActiveNoteIntoEditor();
+        // Never overwrite editor inputs while user is actively typing in the same note
+        if (!userEditedDuringSync && (!isUserTypingInNote() || activeNoteId !== prevActiveId)) {
+          loadActiveNoteIntoEditor();
+        }
         if (badge) badge.textContent = '☁️ ซิงค์คลาวด์ล่าสุดแล้ว';
         if (!silent) showToast(`ซิงค์โน้ตกับ Google Drive สำเร็จ (${notesList.length} รายการ)`, '☁️');
         return true;
@@ -4883,11 +4907,13 @@
       }
     }
 
-    function scheduleNotesAutoCloudSync() {
+    function scheduleNotesAutoCloudSync(delayMs = 8000) {
       const cfg = getNotesCloudCfg();
       if (!cfg.url || !cfg.auto) return;
       clearTimeout(notesAutoSyncTimer);
-      notesAutoSyncTimer = setTimeout(() => { syncNotesWithCloud(true); }, 1800);
+      notesAutoSyncTimer = setTimeout(() => {
+        if (!isUserTypingInNote()) syncNotesWithCloud(true);
+      }, delayMs);
     }
 
     async function copyNotesAppsScript() {
@@ -5012,7 +5038,7 @@
         const sec = Math.max(20, Number(window.CHAIYO_SHARED_CONFIG?.autoSyncIntervalSec) || 60);
         notesPollInterval = setInterval(() => {
           const c = getNotesCloudCfg();
-          if (activeViewId === 'notes' && c.url && c.auto && !notesCloudSyncing) {
+          if (activeViewId === 'notes' && c.url && c.auto && !notesCloudSyncing && !isUserTypingInNote()) {
             syncNotesWithCloud(true);
           }
         }, sec * 1000);
@@ -5162,6 +5188,8 @@
     function onNoteFieldChanged() {
       const n = getActiveNote();
       if (!n) return;
+      notesLastTypingAt = Date.now();
+      clearTimeout(notesAutoSyncTimer);
       const authorEl = document.getElementById('noteAuthorInput');
       if (authorEl) {
         n.author = authorEl.value.trim();
@@ -5179,9 +5207,8 @@
       notesSaveTimer = setTimeout(async () => {
         await saveNoteToStorage(n);
         renderNotesList();
-        if (badge) badge.textContent = '✓ บันทึกอัตโนมัติ';
-        scheduleNotesAutoCloudSync();
-      }, 280);
+        if (badge) badge.textContent = '✓ บันทึกในเครื่องแล้ว';
+      }, 350);
     }
 
     async function saveActiveNoteNow() {
@@ -5190,7 +5217,8 @@
       const btn = document.getElementById('btnSaveNoteNow');
       const badge = document.getElementById('noteAutoSaveBadge');
       clearTimeout(notesSaveTimer);
-      clearTimeout(notesCloudAutoTimer);
+      clearTimeout(notesAutoSyncTimer);
+      notesLastTypingAt = 0;
       if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
       try {
         const authorEl = document.getElementById('noteAuthorInput');
