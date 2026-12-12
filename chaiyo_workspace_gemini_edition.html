@@ -915,7 +915,7 @@
                   สวัสดีครับ, พร้อมลุยงานสินเชื่อวันนี้
                 </h1>
                 <p class="text-xs sm:text-sm text-white/90 max-w-xl leading-relaxed">
-                  ตรวจเช็คลิสต์ • ผู้จัดการเขต • รวมลิงก์ & QR • จดโน้ต/ร่าง Email • คำนวณ IIR/DSR • ตีเส้นที่ดิน • จัดการ PDF ครบจบในที่เดียว
+                  ตรวจเช็คลิสต์ • ผู้จัดการเขต • รวมลิงก์ & QR • จดโน้ต • คำนวณ IIR/DSR • ตีเส้นที่ดิน • จัดการ PDF ครบจบในที่เดียว
                 </p>
               </div>
               <div class="hidden sm:flex flex-col items-end gap-1.5 shrink-0">
@@ -931,7 +931,7 @@
               <svg class="w-5 h-5 text-[var(--gm-accent)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
               </svg>
-              <input id="hubSearchInput" type="text" oninput="filterHubTools(this.value)" placeholder="ค้นหาเครื่องมือ เช่น เช็คลิสต์, จดโน้ต, ร่าง Email, ลิงก์สาขา, IIR/DSR, ที่ดิน, PDF..." class="w-full bg-transparent border-0 outline-none text-[var(--gm-text)] placeholder:text-[var(--gm-text-sub)]/70" />
+              <input id="hubSearchInput" type="text" oninput="filterHubTools(this.value)" placeholder="ค้นหาเครื่องมือ เช่น เช็คลิสต์, จดโน้ต, ลิงก์สาขา, IIR/DSR, ที่ดิน, PDF..." class="w-full bg-transparent border-0 outline-none text-[var(--gm-text)] placeholder:text-[var(--gm-text-sub)]/70" />
               <button onclick="openCommandPalette()" class="gm-btn gm-btn-soft shrink-0 px-3 py-1.5 text-xs hidden sm:inline-flex" title="เปิดเมนูค้นหาด่วน">
                 <span>⚡ ทางลัด</span>
               </button>
@@ -948,7 +948,7 @@
           </button>
           <button onclick="switchView('notes')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-rose">📝</div>
-            <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">โน้ต/Email</span>
+            <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">จดโน้ต</span>
           </button>
           <button onclick="switchView('manager')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-indigo">🛡️</div>
@@ -982,10 +982,10 @@
             <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-[var(--gm-ok-text)] flex items-center justify-center text-lg shrink-0">📝</div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="font-bold text-xs sm:text-sm text-[var(--gm-text)] truncate">ใหม่! จดโน้ต & ร่าง Email แนบรูปภาพได้ (กด Ctrl+V วางภาพหน้าจอทันที)</span>
+                <span class="font-bold text-xs sm:text-sm text-[var(--gm-text)] truncate">จดโน้ต (Notes) แนบรูปภาพได้ (กด Ctrl+V วางภาพหน้าจอทันที)</span>
                 <span class="shrink-0 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">New</span>
               </div>
-              <p class="text-[11px] sm:text-xs text-[var(--gm-text-sub)] truncate">บันทึกอัตโนมัติในเครื่อง 100% พร้อมเทมเพลตร่าง Email และสำรองไฟล์ JSON</p>
+              <p class="text-[11px] sm:text-xs text-[var(--gm-text-sub)] truncate">บันทึกอัตโนมัติ ซิงค์โน้ตร่วมกันทุกสาขา และสำรองไฟล์ JSON ได้</p>
             </div>
           </div>
           <span class="w-7 h-7 rounded-full bg-[var(--gm-surface)] border border-[var(--gm-border)] flex items-center justify-center text-sm font-bold text-[var(--gm-accent)] shrink-0">›</span>
@@ -2177,7 +2177,7 @@
     </section>
 
     <!-- =======================================================================
-         VIEW 7: TOOL G — จดโน้ต & ร่าง Email พร้อมแนบรูปภาพ (IndexedDB Offline-First)
+         VIEW 7: TOOL G — จดโน้ต (Notes + แนบรูปภาพ + ซิงค์ข้ามสาขา)
          ======================================================================= -->
     <section id="view-notes" class="app-view hidden flex-1 overflow-y-auto px-3.5 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-10">
       <div class="max-w-[1320px] mx-auto space-y-4">
@@ -2188,15 +2188,14 @@
             <div class="gm-icon-badge sa-grad-rose text-xl shadow-sm">📝</div>
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="font-bold text-base sm:text-lg">จดโน้ต & ร่าง Email (แนบรูปภาพได้)</h2>
-                <span id="noteAutoSaveBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full pill-ok">✓ บันทึกในเครื่องอัตโนมัติ</span>
+                <h2 class="font-bold text-base sm:text-lg">จดโน้ต (Notes)</h2>
+                <span id="noteAutoSaveBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full pill-ok">✓ บันทึกอัตโนมัติ</span>
               </div>
-              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">จดข้อมูลลูกค้า ร่างอีเมล แนบภาพหน้าจอด้วย Ctrl+V หรือลากวาง พร้อมสำรอง/กู้คืนไฟล์ JSON</p>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">จดบันทึกทั่วไป แนบรูปภาพด้วย Ctrl+V หรือลากวาง พร้อมซิงค์ข้ามสาขา</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="createNewNote('note')" class="gm-btn gm-btn-primary px-3.5 py-2 text-xs">＋ โน้ตใหม่</button>
-            <button onclick="createNewNote('email')" class="gm-btn gm-btn-soft px-3.5 py-2 text-xs">✉️ ร่าง Email ใหม่</button>
+            <button onclick="createNewNote('note')" class="gm-btn gm-btn-primary px-4 py-2 text-xs font-bold">＋ โน้ตใหม่</button>
             <button id="btnNotesSyncNow" onclick="syncNotesWithCloud(false)" class="hidden gm-btn gm-btn-success px-3 py-2 text-xs" title="ซิงค์โน้ตกับ Google Drive ตอนนี้">🔄 ซิงค์ตอนนี้</button>
             <button id="btnNotesCloudSetup" onclick="openNotesCloudModal()" class="gm-btn gm-btn-secondary px-3 py-2 text-xs" title="ตั้งค่าซิงค์โน้ตข้ามเครื่องผ่าน Google Drive">☁️ ซิงค์คลาวด์</button>
             <button onclick="exportNotesJson()" class="gm-btn gm-btn-secondary px-3 py-2 text-xs" title="สำรองโน้ตและรูปภาพทั้งหมดเป็นไฟล์ JSON">📤 สำรอง JSON</button>
@@ -2208,36 +2207,33 @@
         <!-- Mobile Master-Detail Switcher for Notes (< lg only) -->
         <div id="notesMobileSwitch" class="lg:hidden gm-segmented grid grid-cols-2 gap-1">
           <button id="nmTab_list" onclick="setNotesMobilePane('list')" class="gm-seg-btn is-active min-h-[40px] py-2 text-xs">📋 รายการโน้ต</button>
-          <button id="nmTab_editor" onclick="setNotesMobilePane('editor')" class="gm-seg-btn min-h-[40px] py-2 text-xs">✏️ แก้ไขโน้ตที่เลือก</button>
+          <button id="nmTab_editor" onclick="setNotesMobilePane('editor')" class="gm-seg-btn min-h-[40px] py-2 text-xs">✏️ แก้ไขโน้ต</button>
         </div>
 
-        <!-- 2-Column Workspace: Left Notes List + Right Editor -->
+        <!-- 2-Column Workspace: Left Notes List + Right Clean Note Editor -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
           <!-- LEFT 4 COLS: Search, Filter & Notes List -->
           <div id="notesListPane" class="lg:col-span-4 gm-card p-3.5 sm:p-4 space-y-3">
             <div class="gm-field">
               <span class="pl-3 text-sm text-[var(--gm-text-sub)]">🔍</span>
-              <input id="notesSearchInput" type="text" oninput="renderNotesList()" placeholder="ค้นหาหัวข้อ เนื้อหา หรือผู้รับ..." class="gm-input text-sm font-normal" />
+              <input id="notesSearchInput" type="text" oninput="renderNotesList()" placeholder="ค้นหาโน้ต..." class="gm-input text-sm font-normal" />
             </div>
 
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-              <button id="nfBtn_all" onclick="setNotesFilter('all')" class="gm-seg-btn is-active shrink-0 px-3 py-1.5 text-[11px]">ทั้งหมด</button>
-              <button id="nfBtn_note" onclick="setNotesFilter('note')" class="gm-seg-btn shrink-0 px-3 py-1.5 text-[11px]">📝 โน้ต</button>
-              <button id="nfBtn_email" onclick="setNotesFilter('email')" class="gm-seg-btn shrink-0 px-3 py-1.5 text-[11px]">✉️ Email</button>
-              <button id="nfBtn_case" onclick="setNotesFilter('case')" class="gm-seg-btn shrink-0 px-3 py-1.5 text-[11px]">📌 เคส</button>
-              <button id="nfBtn_pinned" onclick="setNotesFilter('pinned')" class="gm-seg-btn shrink-0 px-3 py-1.5 text-[11px]">⭐ ปักหมุด</button>
+            <div class="grid grid-cols-2 gap-1 gm-segmented">
+              <button id="nfBtn_all" onclick="setNotesFilter('all')" class="gm-seg-btn is-active py-1.5 text-xs">ทั้งหมด</button>
+              <button id="nfBtn_pinned" onclick="setNotesFilter('pinned')" class="gm-seg-btn py-1.5 text-xs">⭐ ปักหมุด</button>
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-[var(--gm-text-sub)] px-1">
               <span id="notesCountLabel">0 รายการ</span>
-              <span>คลิกเพื่อเปิดแก้ไข</span>
+              <span>คลิกเพื่อเปิดดู/แก้ไข</span>
             </div>
 
             <div id="notesListContainer" class="space-y-2 max-h-[58vh] lg:max-h-[64vh] overflow-y-auto pr-0.5"></div>
           </div>
 
-          <!-- RIGHT 8 COLS: Rich Note & Email Editor + Image Attachments -->
+          <!-- RIGHT 8 COLS: Clean Note Editor + Image Attachments -->
           <div id="notesEditorPane" class="hidden lg:block lg:col-span-8 gm-card p-4 sm:p-6 space-y-4">
             <!-- Mobile Back to Notes List Button -->
             <button onclick="setNotesMobilePane('list')" class="lg:hidden gm-btn gm-btn-soft px-3.5 py-1.5 text-xs">← กลับไปรายการโน้ต</button>
@@ -2245,78 +2241,51 @@
             <div id="notesEmptyEditor" class="hidden py-14 text-center space-y-3">
               <div class="text-4xl">📝</div>
               <div class="font-bold text-base">ยังไม่ได้เลือกโน้ต</div>
-              <p class="text-xs text-[var(--gm-text-sub)]">กด "+ โน้ตใหม่" หรือ "+ ร่าง Email ใหม่" เพื่อเริ่มจดข้อมูลและแนบรูปภาพ</p>
-              <div class="flex justify-center gap-2 pt-1">
+              <p class="text-xs text-[var(--gm-text-sub)]">กด "+ โน้ตใหม่" เพื่อเริ่มจดบันทึกและแนบรูปภาพ</p>
+              <div class="flex justify-center pt-1">
                 <button onclick="createNewNote('note')" class="gm-btn gm-btn-primary px-4 py-2 text-xs">＋ สร้างโน้ตใหม่</button>
-                <button onclick="createNewNote('email')" class="gm-btn gm-btn-soft px-4 py-2 text-xs">✉️ ร่าง Email ใหม่</button>
               </div>
             </div>
 
             <!-- Active Editor Form -->
             <div id="notesEditorWrap" class="space-y-4">
-              <!-- Top Controls: Category, Pin, Templates, Actions -->
+              <!-- Top Controls: Branch, Pin, Copy, Delete -->
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--gm-border)]">
                 <div class="flex flex-wrap items-center gap-2">
-                  <select id="noteCategorySelect" onchange="onNoteFieldChanged()" class="gm-select !w-auto !min-h-[38px] !py-1.5 !px-3 text-xs font-bold">
-                    <option value="note">📝 โน้ตทั่วไป</option>
-                    <option value="email">✉️ ร่าง Email</option>
-                    <option value="case">📌 บันทึกเคสลูกค้า</option>
-                  </select>
                   <div class="gm-field !min-h-[38px] !rounded-full px-1">
                     <span class="pl-2 text-xs text-[var(--gm-text-sub)]">🏢</span>
-                    <input id="noteAuthorInput" type="text" oninput="onNoteFieldChanged()" placeholder="ชื่อสาขา / ผู้บันทึก" class="gm-input !py-1 !px-2 text-xs !w-[140px] sm:!w-[165px]" />
+                    <input id="noteAuthorInput" type="text" oninput="onNoteFieldChanged()" placeholder="ชื่อสาขา / ผู้บันทึก" class="gm-input !py-1 !px-2 text-xs !w-[145px] sm:!w-[175px]" />
                   </div>
                   <button id="btnNotePin" onclick="toggleActiveNotePin()" class="gm-btn gm-btn-secondary px-3 py-1.5 text-xs" title="ปักหมุดไว้บนสุด">☆ ปักหมุด</button>
-                  <select id="noteEmailTemplateSelect" onchange="applyNoteEmailTemplate(this.value); this.value='';" class="gm-select !w-auto !min-h-[38px] !py-1.5 !px-3 text-xs">
-                    <option value="">✨ ใส่เทมเพลตร่าง Email...</option>
-                    <option value="submit_case">📧 ส่งเอกสารขออนุมัติสินเชื่อ</option>
-                    <option value="ask_docs">📎 แจ้งขอเอกสารเพิ่มเติม</option>
-                    <option value="daily_report">📊 รายงานสรุปงานประจำวันสาขา</option>
-                    <option value="follow_up">🔔 ติดตามผลการพิจารณาเคส</option>
-                  </select>
                 </div>
 
                 <div class="flex items-center gap-1.5">
-                  <button onclick="copyActiveNoteText()" class="gm-btn gm-btn-primary px-3.5 py-1.5 text-xs">📋 คัดลอกข้อความ</button>
-                  <button id="btnOpenMailto" onclick="openActiveNoteMailto()" class="gm-btn gm-btn-success px-3.5 py-1.5 text-xs" title="เปิดในโปรแกรม Email (Outlook / Gmail)">📧 ส่งเมล</button>
+                  <button onclick="copyActiveNoteText()" class="gm-btn gm-btn-primary px-3.5 py-1.5 text-xs">📋 คัดลอก</button>
                   <button onclick="openDeleteNoteConfirm()" class="gm-btn gm-btn-danger px-3 py-1.5 text-xs" title="ลบโน้ตนี้">🗑️</button>
                 </div>
               </div>
 
               <!-- Title Input -->
               <div>
-                <label class="block text-[11px] font-semibold text-[var(--gm-text-sub)] mb-1">หัวข้อโน้ต / หัวข้ออีเมล (Subject)</label>
                 <div class="gm-field">
-                  <input id="noteTitleInput" type="text" oninput="onNoteFieldChanged()" placeholder="พิมพ์หัวข้อ เช่น ร่างเมลส่งเคสคุณสมชาย หรือ โน้ตประชุมสาขา..." class="gm-input text-base font-bold" />
-                </div>
-              </div>
-
-              <!-- Email Meta Fields (Visible in Email mode) -->
-              <div id="noteEmailFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 gm-card-inset p-3.5">
-                <div>
-                  <label class="block text-[11px] font-semibold text-[var(--gm-text-sub)] mb-1">ถึง (To)</label>
-                  <div class="gm-field"><input id="noteEmailTo" type="text" oninput="onNoteFieldChanged()" placeholder="เช่น manager@chaiyo.co.th" class="gm-input text-xs font-medium" /></div>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-[var(--gm-text-sub)] mb-1">สำเนาถึง (CC)</label>
-                  <div class="gm-field"><input id="noteEmailCc" type="text" oninput="onNoteFieldChanged()" placeholder="เช่น credit-team@chaiyo.co.th" class="gm-input text-xs font-medium" /></div>
+                  <input id="noteTitleInput" type="text" oninput="onNoteFieldChanged()" placeholder="หัวข้อโน้ต..." class="gm-input text-base font-bold" />
                 </div>
               </div>
 
               <!-- Body Textarea (Supports Ctrl+V image paste!) -->
               <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-[11px] font-semibold text-[var(--gm-text-sub)]">รายละเอียดเนื้อหา (กด <kbd class="mono-num px-1.5 py-0.5 rounded bg-[var(--gm-surface-muted)] border border-[var(--gm-border)]">Ctrl+V</kbd> เพื่อวางภาพหน้าจอลงโน้ตได้ทันที)</label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-[11px] font-semibold text-[var(--gm-text-sub)]">เนื้อหาโน้ต (กด <kbd class="mono-num px-1.5 py-0.5 rounded bg-[var(--gm-surface-muted)] border border-[var(--gm-border)]">Ctrl+V</kbd> เพื่อวางภาพหน้าจอได้ทันที)</label>
                   <span id="noteUpdatedLabel" class="mono-num text-[10px] text-[var(--gm-text-sub)]">-</span>
                 </div>
-                <textarea id="noteBodyInput" rows="9" oninput="onNoteFieldChanged()" onpaste="handleNotePaste(event)" placeholder="พิมพ์บันทึกข้อมูล หรือร่างเนื้อหาอีเมลที่นี่...&#10;&#10;💡 เคล็ดลับ: คุณสามารถแคปหน้าจอแล้วกด Ctrl+V เพื่อแนบรูปภาพเข้าโน้ตนี้ได้ทันที!" class="w-full rounded-2xl bg-[var(--gm-surface)] border-[1.5px] border-[var(--gm-border)] focus:border-[var(--gm-accent)] focus:outline-none p-3.5 text-sm leading-relaxed text-[var(--gm-text)] resize-y min-h-[190px]"></textarea>
+                <textarea id="noteBodyInput" rows="11" oninput="onNoteFieldChanged()" onpaste="handleNotePaste(event)" placeholder="เริ่มพิมพ์โน้ตที่นี่..." class="w-full rounded-2xl bg-[var(--gm-surface)] border-[1.5px] border-[var(--gm-border)] focus:border-[var(--gm-accent)] focus:outline-none p-4 text-sm leading-relaxed text-[var(--gm-text)] resize-y min-h-[220px]"></textarea>
               </div>
 
               <!-- Image Attachments Section -->
               <div class="space-y-3 pt-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-[var(--gm-text)]">🖼️ รูปภาพประกอบโน้ต</span>
+                    <span class="text-xs font-bold text-[var(--gm-text)]">🖼️ รูปภาพประกอบ</span>
                     <span id="noteImgCountBadge" class="mono-num text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] text-[var(--gm-accent)]">0 รูป</span>
                   </div>
                   <label for="noteImageInput" class="gm-btn gm-btn-soft px-3.5 py-1.5 text-xs">＋ เพิ่มรูปภาพ</label>
@@ -2324,9 +2293,8 @@
                 </div>
 
                 <!-- Dropzone for Note Images -->
-                <label for="noteImageInput" data-drop-for="noteImageInput" class="gm-dropzone p-4 text-center">
-                  <div class="text-xs font-bold text-[var(--gm-text)]">📎 คลิกเลือกรูปภาพ ลากไฟล์มาวาง หรือกด Ctrl+V วางภาพหน้าจอที่นี่</div>
-                  <div class="text-[11px] text-[var(--gm-text-sub)] mt-0.5">ระบบบีบอัดขนาดอัตโนมัติให้เปิดดูไวและบันทึกอยู่ในเครื่อง 100%</div>
+                <label for="noteImageInput" data-drop-for="noteImageInput" class="gm-dropzone p-3.5 text-center">
+                  <div class="text-xs font-bold text-[var(--gm-text)]">📎 คลิกเลือกรูปภาพ ลากมาวาง หรือกด Ctrl+V วางภาพหน้าจอ</div>
                 </label>
 
                 <!-- Attached Image Grid -->
@@ -2706,7 +2674,7 @@
 
     const CORE_TOOLS = [
       { id: 'checklist', name: 'ตรวจเอกสาร & เปลี่ยนชื่อตามเช็คลิสต์', shortName: 'เช็คลิสต์เอกสาร', badge: '5 สินเชื่อ · ZIP', icon: '✅', grad: 'sa-grad-emerald', desc: 'ตรวจความครบถ้วนเอกสาร 5 สินเชื่อ เปลี่ยนชื่อ/สลับนามสกุล JPG↔PDF บีบอัดไม่เกิน 5MB' },
-      { id: 'notes', name: 'จดโน้ต & ร่าง Email (แนบรูปได้)', shortName: 'จดโน้ต / Email', badge: 'Ctrl+V รูป', icon: '📝', grad: 'sa-grad-rose', desc: 'จดบันทึกข้อมูลลูกค้า ร่างอีเมลพร้อมเทมเพลต แนบภาพหน้าจอได้หลายรูป และสำรอง JSON' },
+      { id: 'notes', name: 'จดโน้ต (Notes)', shortName: 'จดโน้ต', badge: 'แนบรูปได้', icon: '📝', grad: 'sa-grad-rose', desc: 'จดบันทึกทั่วไป แนบภาพหน้าจอได้หลายรูป ซิงค์ร่วมกันทุกสาขา และสำรอง JSON' },
       { id: 'manager', name: 'ตรวจเอกสาร (ผู้จัดการเขต)', shortName: 'ผู้จัดการเขต', badge: 'Vision AI · เขต', icon: '🛡️', grad: 'sa-grad-indigo', desc: 'โมดูลเฉพาะผู้จัดการเขต ตรวจชื่อไฟล์ นามสกุล และความครบถ้วนเอกสารผ่านภาพถ่ายหน้าจอ' },
       { id: 'qrhub', name: 'รวมลิงก์ & QR Hub สาขา', shortName: 'รวมลิงก์ & QR', badge: 'Branch Links', icon: '🔗', grad: 'sa-grad-teal', desc: 'ศูนย์รวมลิงก์ระบบงานสาขา QR Code นาฬิกาแจ้งเตือนเวลาส่งงาน และสำรองลิงก์ใช้งานประจำ' },
       { id: 'iir', name: 'คำนวณ IIR / DSR & โพย V.8', shortName: 'IIR / DSR', badge: 'ใช้งานบ่อย', icon: '📊', grad: 'sa-grad-sky', desc: 'ประเมินผู้กู้เดี่ยว แยกประเมิน และรวมรายได้ผู้ค้ำ (ปกค035/2569) พร้อมโพย Mobius' },
@@ -5020,12 +4988,12 @@
       if (!notesList.length) {
         const welcome = normalizeNoteSchema({
           id: 'note_welcome_' + Date.now(),
-          title: 'ตัวอย่าง: ร่าง Email ส่งเอกสารสินเชื่อ',
-          category: 'email',
+          title: 'โน้ตใหม่',
+          category: 'note',
           emailTo: '',
           emailCc: '',
-          body: 'เรียน ผู้จัดการเขต / ทีมอนุมัติสินเชื่อ\n\nขอส่งรายละเอียดและเอกสารประกอบการพิจารณาสินเชื่อลูกค้า ดังนี้:\n- ชื่อลูกค้า:\n- ประเภทสินเชื่อ:\n- วงเงินที่ยื่นขอ:\n- หมายเหตุเพิ่มเติม:\n\nจึงเรียนมาเพื่อโปรดพิจารณา\nขอแสดงความนับถือ',
-          pinned: true,
+          body: '',
+          pinned: false,
           images: [],
           updatedAt: Date.now()
         });
@@ -5071,9 +5039,9 @@
 
     function setNotesFilter(f) {
       notesFilter = f;
-      ['all', 'note', 'email', 'case', 'pinned'].forEach(k => {
+      ['all', 'pinned'].forEach(k => {
         const btn = document.getElementById('nfBtn_' + k);
-        if (btn) btn.className = k === f ? 'gm-seg-btn is-active shrink-0 px-3 py-1.5 text-[11px]' : 'gm-seg-btn shrink-0 px-3 py-1.5 text-[11px]';
+        if (btn) btn.className = k === f ? 'gm-seg-btn is-active py-1.5 text-xs' : 'gm-seg-btn py-1.5 text-xs';
       });
       renderNotesList();
     }
@@ -5086,30 +5054,27 @@
       const q = (document.getElementById('notesSearchInput')?.value || '').trim().toLowerCase();
       const filtered = notesList.filter(n => {
         if (notesFilter === 'pinned' && !n.pinned) return false;
-        if (['note', 'email', 'case'].includes(notesFilter) && n.category !== notesFilter) return false;
         if (!q) return true;
-        return (n.title + ' ' + n.body + ' ' + n.emailTo + ' ' + n.emailCc + ' ' + n.author).toLowerCase().includes(q);
+        return (n.title + ' ' + n.body + ' ' + n.author).toLowerCase().includes(q);
       });
       if (countEl) countEl.textContent = `${filtered.length} รายการ`;
       if (!filtered.length) {
         box.innerHTML = `<div class="p-6 text-center text-xs text-[var(--gm-text-sub)] gm-card-inset">ไม่พบโน้ตที่ค้นหา</div>`;
         return;
       }
-      const catBadge = { note: '📝 โน้ต', email: '✉️ Email', case: '📌 เคส' };
       box.innerHTML = filtered.map(n => {
         const active = n.id === activeNoteId;
-        const snippet = (n.body || '').replace(/\s+/g, ' ').trim().slice(0, 70) || 'ยังไม่มีรายละเอียด...';
+        const snippet = (n.body || '').replace(/\s+/g, ' ').trim().slice(0, 70) || 'ยังไม่มีข้อความ...';
         return `
           <button onclick="selectNoteById('${n.id}')" class="w-full text-left p-3 rounded-2xl border transition ${active ? 'bg-[var(--gm-accent-soft)] border-[var(--gm-accent)]' : 'bg-[var(--gm-surface-muted)] border-[var(--gm-border)] hover:border-[var(--gm-accent)]'}">
-            <div class="flex items-center justify-between gap-1.5 mb-1">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--gm-surface)] border border-[var(--gm-border)] text-[var(--gm-text-sub)]">${catBadge[n.category] || '📝 โน้ต'}</span>
-              <div class="flex items-center gap-1.5 text-[10px] text-[var(--gm-text-sub)]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-xs sm:text-sm text-[var(--gm-text)] truncate">${escHtml(n.title || '(ไม่มีหัวข้อ)')}</div>
+              <div class="flex items-center gap-1.5 text-[10px] text-[var(--gm-text-sub)] shrink-0">
                 ${n.images.length ? `<span class="mono-num font-bold text-[var(--gm-accent)]">🖼️ ${n.images.length}</span>` : ''}
                 ${n.pinned ? '<span>⭐</span>' : ''}
               </div>
             </div>
-            <div class="font-bold text-xs sm:text-sm text-[var(--gm-text)] truncate">${escHtml(n.title || '(ไม่มีหัวข้อ)')}</div>
-            <div class="text-[11px] text-[var(--gm-text-sub)] truncate mt-0.5">${escHtml(snippet)}</div>
+            <div class="text-[11px] text-[var(--gm-text-sub)] truncate mt-1">${escHtml(snippet)}</div>
             <div class="flex items-center justify-between gap-2 mt-1.5 text-[10px] text-[var(--gm-text-sub)] opacity-85">
               <span class="truncate">${n.author ? '🏢 ' + escHtml(n.author) : ''}</span>
               <span class="mono-num shrink-0">${fmtNoteTime(n.updatedAt)}</span>
@@ -5147,8 +5112,8 @@
       try { defaultAuthor = localStorage.getItem(NOTES_BRANCH_NAME_KEY) || ''; } catch (e) {}
       const n = normalizeNoteSchema({
         id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        title: cat === 'email' ? 'ร่าง Email ใหม่' : '',
-        category: cat,
+        title: '',
+        category: 'note',
         author: defaultAuthor,
         emailTo: '',
         emailCc: '',
@@ -5164,7 +5129,7 @@
       loadActiveNoteIntoEditor();
       if (window.innerWidth < 1024) setNotesMobilePane('editor');
       setTimeout(() => { const el = document.getElementById('noteTitleInput'); if (el) { el.focus(); el.select(); } }, 40);
-      showToast(cat === 'email' ? 'สร้างร่าง Email ใหม่แล้ว' : 'สร้างโน้ตใหม่แล้ว', '📝');
+      showToast('สร้างโน้ตใหม่แล้ว', '📝');
     }
 
     function loadActiveNoteIntoEditor() {
@@ -5179,17 +5144,11 @@
       if (wrap) wrap.classList.remove('hidden');
       if (empty) empty.classList.add('hidden');
 
-      document.getElementById('noteCategorySelect').value = n.category;
       const authorEl = document.getElementById('noteAuthorInput');
       if (authorEl) authorEl.value = n.author || '';
       document.getElementById('noteTitleInput').value = n.title;
-      document.getElementById('noteEmailTo').value = n.emailTo;
-      document.getElementById('noteEmailCc').value = n.emailCc;
       document.getElementById('noteBodyInput').value = n.body;
       document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
-
-      const emailBox = document.getElementById('noteEmailFields');
-      if (emailBox) emailBox.classList.toggle('hidden', n.category !== 'email');
 
       const pinBtn = document.getElementById('btnNotePin');
       if (pinBtn) {
@@ -5202,20 +5161,15 @@
     function onNoteFieldChanged() {
       const n = getActiveNote();
       if (!n) return;
-      n.category = document.getElementById('noteCategorySelect').value;
       const authorEl = document.getElementById('noteAuthorInput');
       if (authorEl) {
         n.author = authorEl.value.trim();
         if (n.author) { try { localStorage.setItem(NOTES_BRANCH_NAME_KEY, n.author); } catch (e) {} }
       }
       n.title = document.getElementById('noteTitleInput').value;
-      n.emailTo = document.getElementById('noteEmailTo').value;
-      n.emailCc = document.getElementById('noteEmailCc').value;
       n.body = document.getElementById('noteBodyInput').value;
       n.updatedAt = Date.now();
 
-      const emailBox = document.getElementById('noteEmailFields');
-      if (emailBox) emailBox.classList.toggle('hidden', n.category !== 'email');
       document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
 
       const badge = document.getElementById('noteAutoSaveBadge');
@@ -5224,7 +5178,7 @@
       notesSaveTimer = setTimeout(async () => {
         await saveNoteToStorage(n);
         renderNotesList();
-        if (badge) badge.textContent = '✓ บันทึกในเครื่องอัตโนมัติ';
+        if (badge) badge.textContent = '✓ บันทึกอัตโนมัติ';
         scheduleNotesAutoCloudSync();
       }, 280);
     }
@@ -5238,40 +5192,6 @@
       renderNotesList();
       loadActiveNoteIntoEditor();
       showToast(n.pinned ? 'ปักหมุดโน้ตไว้ด้านบนแล้ว' : 'ยกเลิกการปักหมุดแล้ว', '⭐');
-    }
-
-    function applyNoteEmailTemplate(tplKey) {
-      if (!tplKey) return;
-      const n = getActiveNote();
-      if (!n) return;
-      const templates = {
-        submit_case: {
-          title: 'ส่งเอกสารขออนุมัติสินเชื่อ — [ชื่อลูกค้า / ทะเบียนรถ]',
-          body: 'เรียน ผู้จัดการเขต / ทีมพิจารณาสินเชื่อ\n\nขอส่งเอกสารประกอบการยื่นขอสินเชื่อลูกค้า ดังรายละเอียดต่อไปนี้:\n1. ชื่อ-นามสกุลลูกค้า:\n2. ประเภทสินเชื่อ / หลักประกัน:\n3. ยอดจัดสินเชื่อ / ค่างวด:\n4. ผลการประเมินเบื้องต้น (IIR / DSR):\n5. หมายเหตุเพิ่มเติม:\n\nจึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ\nขอแสดงความนับถือ\n[ชื่อพนักงาน / สาขา]'
-        },
-        ask_docs: {
-          title: 'แจ้งขอเอกสารเพิ่มเติมประกอบการพิจารณาสินเชื่อ',
-          body: 'เรียน คุณ[ชื่อลูกค้า]\n\nตามที่ท่านได้ยื่นขอสินเชื่อกับเงินไชโย รบกวนจัดส่งเอกสารเพิ่มเติมดังรายการต่อไปนี้เพื่อดำเนินการต่อ:\n1. \n2. \n3. \n\nสามารถถ่ายภาพชัดเจนส่งกลับมาทางช่องทางนี้ได้เลยครับ\nขอบคุณครับ\n[ชื่อพนักงาน / เบอร์ติดต่อ]'
-        },
-        daily_report: {
-          title: `รายงานสรุปผลการดำเนินงานประจำวัน (${getThaiDateToday()})`,
-          body: `เรียน ผู้จัดการเขต\n\nขอรายงานสรุปผลการดำเนินงานประจำ${getThaiDateToday()} ดังนี้:\n- จำนวนเคสรับใหม่:\n- เคสส่งอนุมัติแล้ว:\n- เคสอยู่ระหว่างรอเอกสารเพิ่มเติม:\n- ประเด็นที่ต้องการขอคำแนะนำเพิ่มเติม:\n\nจึงเรียนมาเพื่อโปรดทราบ\n[ชื่อสาขา]`
-        },
-        follow_up: {
-          title: 'ติดตามผลการพิจารณาเคสสินเชื่อ — [ชื่อลูกค้า]',
-          body: 'เรียน ทีมพิจารณาสินเชื่อ\n\nขออนุญาตติดตามผลการพิจารณาเคสลูกค้า ดังนี้:\n- ชื่อลูกค้า:\n- เลขที่ใบคำขอ / วันที่ส่งเคส:\n- สถานะเอกสาร: แนบครบถ้วนแล้ว\n\nหากต้องการข้อมูลหรือเอกสารเพิ่มเติม รบกวนแจ้งกลับได้เลยครับ\nขอบคุณครับ'
-        }
-      };
-      const t = templates[tplKey];
-      if (!t) return;
-      document.getElementById('noteCategorySelect').value = 'email';
-      if (!document.getElementById('noteTitleInput').value.trim() || document.getElementById('noteTitleInput').value === 'ร่าง Email ใหม่') {
-        document.getElementById('noteTitleInput').value = t.title;
-      }
-      const bodyEl = document.getElementById('noteBodyInput');
-      bodyEl.value = bodyEl.value.trim() ? (bodyEl.value.trim() + '\n\n' + t.body) : t.body;
-      onNoteFieldChanged();
-      showToast('แทรกเทมเพลตร่าง Email เรียบร้อยแล้ว!', '✉️');
     }
 
     async function compressNoteImageFile(file) {
@@ -5398,29 +5318,10 @@
       const n = getActiveNote();
       if (!n) return;
       const parts = [];
-      if (n.category === 'email') {
-        if (n.emailTo) parts.push(`ถึง: ${n.emailTo}`);
-        if (n.emailCc) parts.push(`สำเนา: ${n.emailCc}`);
-        if (n.title) parts.push(`หัวข้อ: ${n.title}`);
-        if (parts.length) parts.push('');
-      } else if (n.title) {
-        parts.push(n.title, '');
-      }
+      if (n.title) parts.push(n.title, '');
       parts.push(n.body || '');
       copyTextToClipboard(parts.join('\n').trim());
-      showToast('คัดลอกข้อความเรียบร้อย พร้อมวางส่ง Email / LINE!', '📋');
-    }
-
-    function openActiveNoteMailto() {
-      const n = getActiveNote();
-      if (!n) return;
-      const params = new URLSearchParams();
-      if (n.emailCc) params.set('cc', n.emailCc.trim());
-      if (n.title) params.set('subject', n.title.trim());
-      if (n.body) params.set('body', n.body);
-      const to = encodeURIComponent((n.emailTo || '').trim());
-      window.location.href = `mailto:${to}?${params.toString().replace(/\+/g, '%20')}`;
-      showToast('กำลังเปิดแอป Email พร้อมข้อความที่ร่างไว้...', '📧');
+      showToast('คัดลอกข้อความโน้ตเรียบร้อยแล้ว!', '📋');
     }
 
     function openDeleteNoteConfirm() {
