@@ -2260,6 +2260,7 @@
                 </div>
 
                 <div class="flex items-center gap-1.5">
+                  <button id="btnSaveNoteNow" onclick="saveActiveNoteNow()" class="gm-btn gm-btn-success px-3.5 py-1.5 text-xs font-bold">💾 บันทึก</button>
                   <button onclick="copyActiveNoteText()" class="gm-btn gm-btn-primary px-3.5 py-1.5 text-xs">📋 คัดลอก</button>
                   <button onclick="openDeleteNoteConfirm()" class="gm-btn gm-btn-danger px-3 py-1.5 text-xs" title="ลบโน้ตนี้">🗑️</button>
                 </div>
@@ -5181,6 +5182,39 @@
         if (badge) badge.textContent = '✓ บันทึกอัตโนมัติ';
         scheduleNotesAutoCloudSync();
       }, 280);
+    }
+
+    async function saveActiveNoteNow() {
+      const n = getActiveNote();
+      if (!n) return;
+      const btn = document.getElementById('btnSaveNoteNow');
+      const badge = document.getElementById('noteAutoSaveBadge');
+      clearTimeout(notesSaveTimer);
+      clearTimeout(notesCloudAutoTimer);
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+      try {
+        const authorEl = document.getElementById('noteAuthorInput');
+        if (authorEl) {
+          n.author = authorEl.value.trim();
+          if (n.author) { try { localStorage.setItem(NOTES_BRANCH_NAME_KEY, n.author); } catch (e) {} }
+        }
+        n.title = document.getElementById('noteTitleInput').value;
+        n.body = document.getElementById('noteBodyInput').value;
+        n.updatedAt = Date.now();
+        await saveNoteToStorage(n);
+        renderNotesList();
+        document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
+        if (badge) badge.textContent = '✓ บันทึกเรียบร้อย';
+        const cfg = getNotesCloudCfg();
+        if (cfg.url && !notesCloudSyncing) {
+          await syncNotesWithCloud(true);
+          showToast('บันทึกโน้ตและซิงค์ขึ้นคลาวด์เรียบร้อยแล้ว!', '💾');
+        } else {
+          showToast('บันทึกโน้ตเรียบร้อยแล้ว!', '💾');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึก'; }
+      }
     }
 
     async function toggleActiveNotePin() {
