@@ -782,6 +782,63 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .bar-fill { transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease; }
 
+    /* iPadOS & iOS Safari Layout Stability */
+    html {
+      height: 100%;
+      width: 100%;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+    body {
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      position: fixed;
+      inset: 0;
+      overscroll-behavior: none;
+    }
+    .app-view {
+      min-height: 0;
+      min-width: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ipad-iframe-wrap {
+      flex: 1 1 0%;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ipad-iframe-wrap > iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* Prevent iPadOS / iOS Safari auto-zoom when tapping inputs */
+    @supports (-webkit-touch-callout: none) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select,
+      textarea,
+      .note-rich-editor {
+        font-size: 16px !important;
+      }
+    }
+    /* iPad Portrait & Landscape Tablet Tuning (768px - 1279px) */
+    @media (min-width: 768px) and (max-width: 1279px) {
+      .gm-sidebar:not(.rail-collapsed) {
+        width: 228px !important;
+      }
+      .sa-squircle {
+        width: 50px;
+        height: 50px;
+        border-radius: 16px;
+        font-size: 22px;
+      }
+    }
+
     /* Safe Area Insets */
     .safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
     .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
@@ -879,10 +936,10 @@
   <!-- =========================================================================
        MAIN APP COLUMN (TOP BAR + PERSISTENT MULTI-TAB VIEWS)
        ========================================================================= -->
-  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+  <div class="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
 
     <!-- Unified Clean Top Bar -->
-    <header class="shrink-0 safe-top gm-topbar px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30">
+    <header class="shrink-0 safe-top gm-topbar px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30 min-w-0">
       <!-- Left: Mobile Menu + Brand Sparkle -->
       <div class="flex items-center gap-2 shrink-0">
         <button onclick="openMobileSidebar()" class="lg:hidden btn-press w-9 h-9 rounded-full hover:bg-[var(--gm-surface-hover)] flex items-center justify-center text-[var(--gm-text-sub)]">
@@ -908,7 +965,7 @@
       </div>
 
       <!-- Center: Persistent Multi-Tab Workspace Pill Bar -->
-      <div id="workspaceTabStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 justify-start sm:justify-center px-1"></div>
+      <div id="workspaceTabStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0 justify-start md:justify-center px-1"></div>
 
       <!-- Right: Quick Search (⌘K) + Theme Toggle -->
       <div class="flex items-center gap-1.5 shrink-0">
@@ -2121,31 +2178,35 @@
     <!-- =======================================================================
          VIEW 4: TOOL D — ตรวจเอกสารตามเช็คลิสต์ & เปลี่ยนชื่อ/นามสกุลไฟล์ (Modular Studio)
          ======================================================================= -->
-    <section id="view-checklist" class="app-view hidden flex-1 flex flex-col overflow-hidden bg-[var(--gm-bg)] relative">
+    <section id="view-checklist" class="app-view hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-[var(--gm-bg)] relative">
       <div id="checklistLoadingOverlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--gm-bg)] text-[var(--gm-text-sub)]">
         <div class="gm-icon-badge text-2xl animate-pulse">✅</div>
         <div class="text-sm font-bold text-[var(--gm-text)]">กำลังเปิดระบบตรวจเอกสาร & เปลี่ยนชื่อไฟล์ตามเช็คลิสต์...</div>
         <p class="text-xs">รองรับ 5 สินเชื่อ • สลับนามสกุล JPG/PDF • บีบอัดไม่เกิน 5MB อัตโนมัติ</p>
       </div>
-      <iframe id="checklistIframe" title="ระบบตรวจเอกสารตามเช็คลิสต์และเปลี่ยนชื่อไฟล์" class="w-full flex-1 border-0 bg-[var(--gm-bg)]"></iframe>
+      <div class="ipad-iframe-wrap">
+        <iframe id="checklistIframe" title="ระบบตรวจเอกสารตามเช็คลิสต์และเปลี่ยนชื่อไฟล์" class="bg-[var(--gm-bg)]"></iframe>
+      </div>
     </section>
 
     <!-- =======================================================================
          VIEW 5: TOOL E — รวมลิงก์ระบบงาน & QR HUB สาขา (Modular Branch Portal)
          ======================================================================= -->
-    <section id="view-qrhub" class="app-view hidden flex-1 flex flex-col overflow-hidden bg-[var(--gm-bg)] relative">
+    <section id="view-qrhub" class="app-view hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-[var(--gm-bg)] relative">
       <div id="qrhubLoadingOverlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--gm-bg)] text-[var(--gm-text-sub)]">
         <div class="gm-icon-badge sa-grad-teal text-2xl animate-pulse shadow-sm">🔗</div>
         <div class="text-sm font-bold text-[var(--gm-text)]">กำลังเปิดศูนย์รวมลิงก์ & QR Hub สาขา...</div>
         <p class="text-xs">รวมลิงก์ระบบงานประจำวัน • QR Code • แจ้งเตือนเวลาส่งงาน</p>
       </div>
-      <iframe id="qrhubIframe" title="ศูนย์รวมระบบงาน ลิงก์ และ QR สาขา" class="w-full flex-1 border-0 bg-[var(--gm-bg)]"></iframe>
+      <div class="ipad-iframe-wrap">
+        <iframe id="qrhubIframe" title="ศูนย์รวมระบบงาน ลิงก์ และ QR สาขา" class="bg-[var(--gm-bg)]"></iframe>
+      </div>
     </section>
 
     <!-- =======================================================================
          VIEW 6: TOOL F — ตรวจเอกสาร (ผู้จัดการเขต) (Area Manager Vision AI Audit)
          ======================================================================= -->
-    <section id="view-manager" class="app-view hidden flex-1 flex flex-col overflow-hidden bg-[var(--gm-bg)] relative">
+    <section id="view-manager" class="app-view hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-[var(--gm-bg)] relative">
       <!-- Unlocked Status Strip (visible only after passcode verified) -->
       <div id="managerUnlockBar" class="hidden shrink-0 bg-[var(--gm-surface)] border-b border-[var(--gm-border)] px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 min-w-0">
@@ -2220,7 +2281,9 @@
         <div class="text-sm font-bold text-[var(--gm-text)]">กำลังเปิดโมดูลตรวจเอกสาร (ผู้จัดการเขต)...</div>
         <p class="text-xs">ตรวจชื่อไฟล์ นามสกุล และความครบถ้วนของเอกสารผ่านภาพถ่ายด้วย Vision AI</p>
       </div>
-      <iframe id="managerIframe" title="โมดูลตรวจเอกสารสำหรับผู้จัดการเขต" class="w-full flex-1 border-0 bg-[var(--gm-bg)]"></iframe>
+      <div class="ipad-iframe-wrap">
+        <iframe id="managerIframe" title="โมดูลตรวจเอกสารสำหรับผู้จัดการเขต" class="bg-[var(--gm-bg)]"></iframe>
+      </div>
     </section>
 
     <!-- =======================================================================
@@ -4584,6 +4647,9 @@
       });
       window.addEventListener('resize', () => {
         if (activeViewId === 'land') { fitLandCanvas(); renderLandCanvas(); }
+      });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => { if (activeViewId === 'land') { fitLandCanvas(); renderLandCanvas(); } }, 220);
       });
     }
 
