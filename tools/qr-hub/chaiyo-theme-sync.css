@@ -1,0 +1,112 @@
+/* ==========================================================================
+   CHAIYO FRESH SKY-EMERALD SUPER-APP THEME SYNC — QR HUB / BRANCH LINKS MODULE
+   Synchronizes Light & Dark modes seamlessly with chaiyo_workspace_gemini_edition.html
+   without altering any core QR-Hub logic or DOM structure.
+   ========================================================================== */
+
+:root {
+  --bg-color: #F2F8FC;
+  --neu-base: #FFFFFF;
+  --neu-shadow-dark: rgba(14, 116, 144, 0.11);
+  --neu-shadow-light: rgba(255, 255, 255, 0.95);
+  --text-main: #0F2233;
+  --text-muted: #536B7E;
+  --gm-border: #DCECF5;
+  --gm-muted: #EAF4FA;
+  --gm-accent: #0284C7;
+  --gm-accent-grad: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+  --gm-teal-grad: linear-gradient(135deg, #2DD4BF 0%, #0D9488 100%);
+}
+
+.dark {
+  --bg-color: #0B131B;
+  --neu-base: #131F2C;
+  --neu-shadow-dark: rgba(0, 0, 0, 0.45);
+  --neu-shadow-light: rgba(56, 189, 248, 0.06);
+  --text-main: #ECF5FC;
+  --text-muted: #8FA8BE;
+  --gm-border: #203346;
+  --gm-muted: #0F1924;
+  --gm-accent: #38BDF8;
+  --gm-accent-grad: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+  --gm-teal-grad: linear-gradient(135deg, #2DD4BF 0%, #10B981 100%);
+}
+
+/* Smooth modern scrollbars matching Chaiyo Hub */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #C2DDEC; border-radius: 9999px; }
+.dark ::-webkit-scrollbar-thumb { background: #2E4760; }
+
+body {
+  font-family: 'IBM Plex Sans Thai', 'Prompt', sans-serif !important;
+  background-color: var(--bg-color) !important;
+  color: var(--text-main) !important;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 48%),
+    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 48%) !important;
+}
+
+/* Unified Frosted Top Bar */
+body > header {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  border-bottom: 1px solid var(--gm-border) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.dark body > header,
+html.dark body > header {
+  background-color: rgba(15, 25, 36, 0.90) !important;
+  border-bottom: 1px solid var(--gm-border) !important;
+}
+
+/* Clean Super-App Elevated Cards (replacing heavy flat gray shadows) */
+.neu-surface {
+  background: var(--neu-base) !important;
+  border: 1px solid var(--gm-border) !important;
+  box-shadow: 0 6px 22px -6px rgba(14, 116, 144, 0.10), 0 2px 6px rgba(14, 116, 144, 0.04) !important;
+}
+.dark .neu-surface {
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.42) !important;
+}
+
+.tilt-card:hover {
+  border-color: var(--gm-accent) !important;
+  box-shadow: 0 14px 30px -8px rgba(14, 116, 144, 0.18) !important;
+}
+.dark .tilt-card:hover {
+  box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.56) !important;
+}
+
+/* Clean Pill Buttons & Inset Inputs */
+.neu-btn {
+  background: var(--neu-base) !important;
+  border: 1px solid var(--gm-border) !important;
+  box-shadow: 0 2px 8px -2px rgba(14, 116, 144, 0.08) !important;
+}
+.neu-btn:hover {
+  border-color: var(--gm-accent) !important;
+  box-shadow: 0 6px 14px -4px rgba(14, 116, 144, 0.14) !important;
+}
+
+.neu-inset {
+  background: var(--gm-muted) !important;
+  border: 1.5px solid var(--gm-border) !important;
+  box-shadow: none !important;
+}
+.neu-inset:focus,
+.neu-inset:focus-within {
+  border-color: var(--gm-accent) !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.20) !important;
+  background: var(--neu-base) !important;
+}
+
+.mint-pill-btn {
+  background: var(--gm-teal-grad) !important;
+  box-shadow: 0 6px 16px -4px rgba(13, 148, 136, 0.36) !important;
+}
+
+/* Hide redundant internal theme toggle button when embedded in Chaiyo Workspace */
+body.embedded-in-chaiyo #btn-theme-toggle {
+  display: none !important;
+}

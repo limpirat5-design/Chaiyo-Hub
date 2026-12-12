@@ -1,0 +1,412 @@
+/* ==========================================================================
+   CHAIYO UNIFIED WORKSPACE THEME SYNC — CHECKLIST & RENAMER MODULE
+   Synchronizes Light & Dark modes seamlessly with chaiyo_workspace_gemini_edition.html
+   without altering any core checklist logic or DOM structure.
+   ========================================================================== */
+
+:root {
+  --gm-bg: #F2F8FC;
+  --gm-surface: #FFFFFF;
+  --gm-surface-muted: #EAF4FA;
+  --gm-surface-hover: #E0F0FA;
+  --gm-surface-elevated: #FFFFFF;
+  --gm-text: #0F2233;
+  --gm-text-sub: #536B7E;
+  --gm-border: #DCECF5;
+  --gm-border-strong: #C2DDEC;
+  --gm-accent: #0284C7;
+  --gm-accent-hover: #0369A1;
+  --gm-accent-grad: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+  --gm-on-accent: #FFFFFF;
+  --gm-accent-soft: #E0F2FE;
+  --gm-accent-text: #0369A1;
+  --gm-accent-ring: rgba(14, 165, 233, 0.24);
+  --gm-ok: #10B981;
+  --gm-ok-soft: rgba(16, 185, 129, 0.13);
+  --gm-ok-border: rgba(16, 185, 129, 0.30);
+  --gm-ok-text: #047857;
+  --gm-warn: #F59E0B;
+  --gm-warn-soft: rgba(245, 158, 11, 0.14);
+  --gm-warn-border: rgba(245, 158, 11, 0.32);
+  --gm-warn-text: #B45309;
+  --gm-bad: #EF4444;
+  --gm-bad-soft: rgba(239, 68, 68, 0.12);
+  --gm-bad-border: rgba(239, 68, 68, 0.28);
+  --gm-bad-text: #B91C1C;
+  --gm-shadow-xs: 0 2px 6px rgba(14, 116, 144, 0.05);
+  --gm-shadow: 0 6px 22px -6px rgba(14, 116, 144, 0.12), 0 2px 6px rgba(14, 116, 144, 0.05);
+
+  /* Override module legacy tokens */
+  --bg-page: var(--gm-bg);
+  --bg-panel: var(--gm-surface);
+  --bg-muted: var(--gm-surface-muted);
+  --ink-main: var(--gm-text);
+  --ink-sub: var(--gm-text-sub);
+  --line-soft: var(--gm-border);
+  --card-border: var(--gm-border);
+  --brand-navy: var(--gm-accent);
+  --brand-blue: var(--gm-accent);
+  --brand-amber: var(--gm-warn);
+}
+
+body.chaiyo-dark {
+  --gm-bg: #0B131B;
+  --gm-surface: #131F2C;
+  --gm-surface-muted: #0F1924;
+  --gm-surface-hover: #1A2B3C;
+  --gm-surface-elevated: #172636;
+  --gm-text: #ECF5FC;
+  --gm-text-sub: #8FA8BE;
+  --gm-border: #203346;
+  --gm-border-strong: #2E4760;
+  --gm-accent: #38BDF8;
+  --gm-accent-hover: #7DD3FC;
+  --gm-accent-grad: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+  --gm-on-accent: #071926;
+  --gm-accent-soft: rgba(56, 189, 248, 0.16);
+  --gm-accent-text: #BAE6FD;
+  --gm-accent-ring: rgba(56, 189, 248, 0.25);
+  --gm-ok: #10B981;
+  --gm-ok-soft: rgba(52, 211, 153, 0.15);
+  --gm-ok-border: rgba(52, 211, 153, 0.30);
+  --gm-ok-text: #6EE7B7;
+  --gm-warn: #F59E0B;
+  --gm-warn-soft: rgba(251, 191, 36, 0.15);
+  --gm-warn-border: rgba(251, 191, 36, 0.30);
+  --gm-warn-text: #FDE68A;
+  --gm-bad: #EF4444;
+  --gm-bad-soft: rgba(248, 113, 113, 0.15);
+  --gm-bad-border: rgba(248, 113, 113, 0.30);
+  --gm-bad-text: #FCA5A5;
+  --gm-shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --gm-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.42);
+
+  --bg-page: var(--gm-bg);
+  --bg-panel: var(--gm-surface);
+  --bg-muted: var(--gm-surface-muted);
+  --ink-main: var(--gm-text);
+  --ink-sub: var(--gm-text-sub);
+  --line-soft: var(--gm-border);
+  --card-border: var(--gm-border);
+  --brand-navy: var(--gm-accent);
+  --brand-blue: var(--gm-accent);
+}
+
+/* Smooth modern scrollbars matching Chaiyo Hub */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gm-border-strong); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gm-text-sub); }
+
+body {
+  background-color: var(--gm-bg) !important;
+  color: var(--gm-text) !important;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Unified Sticky Header */
+body > header {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: var(--gm-border) !important;
+}
+body.chaiyo-dark > header {
+  background-color: rgba(16, 22, 31, 0.90) !important;
+}
+
+/* Brand Badge in Header aligned with Chaiyo Super-App Emerald Squircle */
+body > header .bg-\[\#0B192C\] {
+  background: linear-gradient(135deg, #22C55E 0%, #059669 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 12px -3px rgba(16, 185, 129, 0.35);
+}
+
+/* Unified Cards & Panels */
+.panel,
+.neu-raised,
+.neu-slot-card {
+  background-color: var(--gm-surface) !important;
+  border-color: var(--gm-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--gm-shadow-xs) !important;
+  color: var(--gm-text);
+}
+
+.neu-slot-card:hover {
+  border-color: var(--gm-accent) !important;
+  box-shadow: var(--gm-shadow) !important;
+}
+
+.muted-box,
+.neu-inset {
+  background-color: var(--gm-surface-muted) !important;
+  border-color: var(--gm-border) !important;
+  color: var(--gm-text) !important;
+  border-radius: 14px !important;
+}
+
+.neu-inset:focus-within {
+  border-color: var(--gm-accent) !important;
+  box-shadow: 0 0 0 3px var(--gm-accent-ring) !important;
+  background-color: var(--gm-surface) !important;
+}
+
+/* Unified Buttons */
+.neu-btn {
+  background-color: var(--gm-surface) !important;
+  border-color: var(--gm-border) !important;
+  color: var(--gm-text) !important;
+  border-radius: 9999px !important;
+}
+.neu-btn:hover {
+  background-color: var(--gm-surface-hover) !important;
+  border-color: var(--gm-accent) !important;
+  color: var(--gm-accent) !important;
+}
+
+.neu-btn-orange {
+  background: var(--gm-accent-grad) !important;
+  color: var(--gm-on-accent) !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 12px -3px var(--gm-accent-ring) !important;
+}
+.neu-btn-orange:hover {
+  filter: brightness(0.95);
+  color: var(--gm-on-accent) !important;
+}
+.neu-btn-orange i,
+.neu-btn-orange svg,
+.neu-btn-orange span {
+  color: var(--gm-on-accent) !important;
+}
+
+/* Unified Active Pill & Product Selector */
+.neu-pill-active,
+.neu-product-active {
+  background: var(--gm-accent-grad) !important;
+  border-color: transparent !important;
+  color: var(--gm-on-accent) !important;
+  box-shadow: 0 4px 12px -3px var(--gm-accent-ring) !important;
+}
+.neu-pill-active span,
+.neu-pill-active i,
+.neu-pill-active svg,
+.neu-product-active span,
+.neu-product-active i,
+.neu-product-active svg {
+  color: var(--gm-on-accent) !important;
+}
+
+.neu-product-btn {
+  background-color: var(--gm-surface-muted) !important;
+  border-color: var(--gm-border) !important;
+  color: var(--gm-text-sub) !important;
+  border-radius: 14px !important;
+}
+.neu-product-btn:hover {
+  background-color: var(--gm-surface-hover) !important;
+  border-color: var(--gm-accent) !important;
+  color: var(--gm-accent) !important;
+}
+
+/* Unified Bottom Dock */
+.neu-bottom-deck {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-top-color: var(--gm-border) !important;
+}
+body.chaiyo-dark .neu-bottom-deck {
+  background: rgba(16, 22, 31, 0.94) !important;
+}
+
+/* Unified Status Pills */
+.pill-ok {
+  background: var(--gm-ok-soft) !important;
+  color: var(--gm-ok-text) !important;
+  border: 1px solid var(--gm-ok-border) !important;
+}
+.pill-warn {
+  background: var(--gm-warn-soft) !important;
+  color: var(--gm-warn-text) !important;
+  border: 1px solid var(--gm-warn-border) !important;
+}
+.pill-bad {
+  background: var(--gm-bad-soft) !important;
+  color: var(--gm-bad-text) !important;
+  border: 1px solid var(--gm-bad-border) !important;
+}
+
+/* Attached & Custom Slot Highlight */
+.neu-slot-attached {
+  border: 1.5px solid var(--gm-ok-border) !important;
+  background: linear-gradient(180deg, var(--gm-surface) 0%, var(--gm-ok-soft) 100%) !important;
+}
+.neu-slot-custom {
+  border: 1.5px dashed var(--gm-warn-border) !important;
+  background: linear-gradient(180deg, var(--gm-surface) 0%, var(--gm-warn-soft) 100%) !important;
+}
+
+/* Harmonize old orange accents to Chaiyo Blue accent */
+.text-orange-600,
+.text-orange-500,
+.text-orange-700 {
+  color: var(--gm-accent) !important;
+}
+.border-orange-500,
+.border-orange-400 {
+  border-color: var(--gm-accent) !important;
+}
+
+/* When embedded inside Chaiyo Workspace, hide redundant duplicate hub buttons & menus */
+body.embedded-in-chaiyo #btnOpenDsrIirModal,
+body.embedded-in-chaiyo #btnOpenLandMarkerModal,
+body.embedded-in-chaiyo #btnOpenPdfStudioModal,
+body.embedded-in-chaiyo #btnOpenDsrIirModalMenu,
+body.embedded-in-chaiyo #btnOpenLandMarkerModalMenu,
+body.embedded-in-chaiyo #hamburgerMenuPanel a[href="manager.html"],
+body.embedded-in-chaiyo header a[href="dsr-iir.html"],
+body.embedded-in-chaiyo header a[href="index.html"] {
+  display: none !important;
+}
+
+/* Unified Area Manager Module Primary Button & Table Styling */
+.neu-btn-indigo {
+  background: var(--gm-accent-grad) !important;
+  color: var(--gm-on-accent) !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 12px -3px var(--gm-accent-ring) !important;
+}
+.neu-btn-indigo:hover {
+  filter: brightness(0.95);
+  color: var(--gm-on-accent) !important;
+}
+.neu-btn-indigo i,
+.neu-btn-indigo svg,
+.neu-btn-indigo span {
+  color: var(--gm-on-accent) !important;
+}
+
+body #apiKeyModal > div {
+  background-color: var(--gm-surface-elevated) !important;
+  border: 1px solid var(--gm-border) !important;
+}
+
+body.chaiyo-dark table thead {
+  background-color: var(--gm-surface-muted) !important;
+  color: var(--gm-text) !important;
+  border-bottom-color: var(--gm-border) !important;
+}
+body.chaiyo-dark table tbody {
+  border-color: var(--gm-border) !important;
+}
+body.chaiyo-dark table tr {
+  border-color: var(--gm-border) !important;
+}
+body.chaiyo-dark .bg-slate-200\/70,
+body.chaiyo-dark .bg-slate-200,
+body.chaiyo-dark .bg-\[\#e0e5ec\] {
+  background-color: var(--gm-surface-muted) !important;
+}
+body.chaiyo-dark .bg-indigo-50,
+body.chaiyo-dark .bg-indigo-50\/50,
+body.chaiyo-dark .bg-blue-50,
+body.chaiyo-dark .bg-emerald-50,
+body.chaiyo-dark .bg-amber-50,
+body.chaiyo-dark .bg-rose-50 {
+  background-color: var(--gm-surface-hover) !important;
+}
+
+/* ==========================================================================
+   COMPREHENSIVE DARK MODE ADAPTATION FOR TAILWIND UTILITY CLASSES
+   ========================================================================== */
+body.chaiyo-dark .bg-white,
+body.chaiyo-dark .bg-white\/95,
+body.chaiyo-dark .bg-white\/90,
+body.chaiyo-dark .bg-white\/80,
+body.chaiyo-dark .bg-white\/70,
+body.chaiyo-dark .bg-white\/60,
+body.chaiyo-dark .bg-white\/40 {
+  background-color: var(--gm-surface) !important;
+}
+
+body.chaiyo-dark .bg-slate-50,
+body.chaiyo-dark .bg-slate-100,
+body.chaiyo-dark .bg-slate-50\/80,
+body.chaiyo-dark .bg-gray-50,
+body.chaiyo-dark .bg-gray-100 {
+  background-color: var(--gm-surface-muted) !important;
+}
+
+body.chaiyo-dark .text-slate-900,
+body.chaiyo-dark .text-slate-800,
+body.chaiyo-dark .text-slate-700,
+body.chaiyo-dark .text-gray-900,
+body.chaiyo-dark .text-gray-800 {
+  color: var(--gm-text) !important;
+}
+
+body.chaiyo-dark .text-slate-600,
+body.chaiyo-dark .text-slate-500,
+body.chaiyo-dark .text-slate-400,
+body.chaiyo-dark .text-gray-600,
+body.chaiyo-dark .text-gray-500 {
+  color: var(--gm-text-sub) !important;
+}
+
+body.chaiyo-dark .border-slate-200,
+body.chaiyo-dark .border-slate-200\/80,
+body.chaiyo-dark .border-slate-300,
+body.chaiyo-dark .border-white\/70,
+body.chaiyo-dark .border-gray-200 {
+  border-color: var(--gm-border) !important;
+}
+
+body.chaiyo-dark .text-blue-700,
+body.chaiyo-dark .text-blue-600,
+body.chaiyo-dark .text-indigo-700,
+body.chaiyo-dark .text-indigo-600 {
+  color: var(--gm-accent) !important;
+}
+
+body.chaiyo-dark .text-emerald-800,
+body.chaiyo-dark .text-emerald-700,
+body.chaiyo-dark .text-emerald-600 {
+  color: var(--gm-ok-text) !important;
+}
+
+body.chaiyo-dark .text-amber-800,
+body.chaiyo-dark .text-amber-700,
+body.chaiyo-dark .text-amber-600 {
+  color: var(--gm-warn-text) !important;
+}
+
+body.chaiyo-dark .text-red-700,
+body.chaiyo-dark .text-red-600,
+body.chaiyo-dark .text-rose-700,
+body.chaiyo-dark .text-rose-600 {
+  color: var(--gm-bad-text) !important;
+}
+
+body.chaiyo-dark input,
+body.chaiyo-dark select,
+body.chaiyo-dark textarea {
+  color: var(--gm-text) !important;
+}
+body.chaiyo-dark select option {
+  background-color: var(--gm-surface-elevated);
+  color: var(--gm-text);
+}
+
+body.chaiyo-dark #hamburgerMenuPanel {
+  background-color: var(--gm-surface-elevated) !important;
+  border-left-color: var(--gm-border) !important;
+}
+
+body.chaiyo-dark .neu-btn-ai {
+  background: var(--gm-surface-elevated) !important;
+  color: #C4B5FD !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
+}

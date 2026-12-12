@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบตรวจเอกสารสินเชื่อสำหรับผู้จัดการเขต | Area Manager Document Audit</title>
+
+  <!-- Google Fonts: Prompt & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            neu: {
+              bg: '#e0e5ec',
+              base: '#e0e5ec',
+              dark: '#2d3748',
+              muted: '#718096',
+              orange: '#ff6a00',
+              indigo: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Load Master Checklists -->
+  <script src="checklists.js"></script>
+
+  <style>
+    :root {
+      --neu-bg: #f1f5f9;
+      --neu-shadow-dark: #cbd5e1;
+      --neu-shadow-light: #ffffff;
+      --orange-accent: #ff6a00;
+      --indigo-accent: #4f46e5;
+      --card-border: rgba(226, 232, 240, 0.85);
+    }
+
+    /* Mobile, iPad & PC Touch Optimization */
+    html {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(255, 106, 0, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(79, 70, 229, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: #1e293b;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth horizontal touch scrolling for tables & pill bars */
+    .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Mobile Glassmorphic Adjustments */
+    @media (max-width: 640px) {
+      .neu-raised {
+        box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(15, 23, 42, 0.03);
+      }
+      .neu-inset {
+        box-shadow: inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.04);
+      }
+    }
+
+    /* Glassmorphic & Modern Neumorphic Raised Plate */
+    .neu-raised {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 8px 25px -5px rgba(15, 23, 42, 0.06), 0 3px 10px rgba(15, 23, 42, 0.03);
+      transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* Crisp Recessed Deep Well */
+    .neu-inset {
+      background: rgba(241, 245, 249, 0.9);
+      border: 1px solid rgba(203, 213, 225, 0.6);
+      box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.04);
+    }
+
+    /* Modern Tactile Button */
+    .neu-btn {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      transition: all 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .neu-btn:hover {
+      background: #ffffff;
+      box-shadow: 0 8px 18px -4px rgba(99, 102, 241, 0.18), 0 2px 6px rgba(15, 23, 42, 0.04);
+      transform: translateY(-1.5px);
+      color: #4f46e5;
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .neu-btn:active {
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+      transform: translateY(1px);
+    }
+
+    /* Neumorphic Active Inset Pill */
+    .neu-pill-active {
+      background: rgba(238, 242, 255, 0.95) !important;
+      box-shadow: inset 0 2px 4px rgba(79, 70, 229, 0.12) !important;
+      color: #4f46e5 !important;
+      font-weight: 800 !important;
+      border: 1.5px solid rgba(79, 70, 229, 0.5) !important;
+    }
+
+    .neu-pill-active span, .neu-pill-active i {
+      color: #4f46e5 !important;
+    }
+
+    /* Glowing Indigo Button */
+    .neu-btn-indigo {
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -3px rgba(99, 102, 241, 0.4), 0 4px 6px rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .neu-btn-indigo:hover {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      box-shadow: 0 12px 25px -4px rgba(99, 102, 241, 0.55), 0 6px 12px rgba(99, 102, 241, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Custom Toast Animation */
+    @keyframes toastIn {
+      from { transform: translateY(100%) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-toast {
+      animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="chaiyo-theme-sync.css?v=1.1.0">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-200 selection:text-indigo-950 pb-24">
+
+  <!-- Glassmorphic Header -->
+  <header class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200/80 py-3 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl neu-inset flex items-center justify-center text-indigo-600 shadow-inner">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-black text-slate-800 tracking-tight">
+              โมดูลตรวจเอกสารสำหรับผู้จัดการเขต
+            </h1>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-lg neu-inset text-indigo-600 font-extrabold tracking-tight">
+              ✨ Gemini Vision AI Exclusive
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium hidden sm:block">ตรวจความถูกต้องของชื่อไฟล์สีน้ำเงิน นามสกุล และความครบถ้วนด้วย Vision AI 100%</p>
+        </div>
+      </div>
+
+      <!-- Action: Gemini API Key & Switch to Branch Mode -->
+      <div class="flex items-center gap-2">
+        <button id="btnOpenApiKeyModal" class="neu-btn px-3 py-2 rounded-xl text-xs font-extrabold text-indigo-700 hover:text-indigo-900 flex items-center gap-1.5 cursor-pointer" title="ตั้งค่า Gemini API Key สำหรับ Vision AI อ่านภาพถ่ายหน้าจอแม่นยำสูง 99.9%">
+          <i data-lucide="key" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span id="apiKeyStatusText">🔑 ตั้งค่า Gemini API Key</span>
+        </button>
+
+        <a href="dsr-iir.html" target="_blank" rel="noopener noreferrer" class="neu-btn px-3 py-2 rounded-xl text-xs font-extrabold text-blue-700 hover:text-blue-900 flex items-center gap-1.5 cursor-pointer border border-blue-200/70 bg-blue-50/20" title="คำนวณ IIR / DSR และประเมินภาระหนี้ตามเกณฑ์ ปกค035">
+          <i data-lucide="calculator" class="w-3.5 h-3.5 text-blue-600"></i>
+          <span>คำนวณ DSR / IIR</span>
+        </a>
+
+        <a href="index.html" class="neu-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-orange-600 flex items-center gap-1.5" title="กลับไปที่หน้าจอนำเข้าเอกสารของสาขา">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-orange-500"></i>
+          <span>กลับหน้าสาขา</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Gemini API Key Modal -->
+  <div id="apiKeyModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="neu-raised p-5 sm:p-6 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto space-y-4 bg-[#e0e5ec] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-300 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl neu-inset text-indigo-600 flex items-center justify-center">
+            <i data-lucide="key" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-black text-slate-800 text-sm">ตั้งค่า Gemini API Key (Vision AI)</h3>
+        </div>
+        <button id="btnCloseApiKeyModal" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        ใส่ Gemini API Key เพื่อเปิดใช้งาน **Vision AI Engine (ความแม่นยำ 99.9%)** ในการอ่านข้อความจากภาพถ่ายหน้าจอคอมพิวเตอร์ที่เอียง มีรอยคลื่น Moiré หรือภาพมัวได้อย่างถูกต้องไร้ที่ติ
+      </p>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-extrabold text-slate-600">Gemini / Google Vision API Key (หรือ OAuth Token):</label>
+          <button id="btnTestApiKey" type="button" class="text-[10px] font-black text-indigo-600 hover:underline flex items-center gap-1 cursor-pointer">
+            <i data-lucide="flask-conical" class="w-3 h-3"></i>
+            <span>🧪 ทดสอบเชื่อมต่อ API</span>
+          </button>
+        </div>
+        <input type="password" id="inputApiKey" placeholder="AIzaSy... หรือ Token..." class="w-full px-3.5 py-2.5 rounded-xl neu-inset text-xs font-mono text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
+        <p class="text-[10px] text-slate-500">คีย์จะถูกบันทึกไว้ในเบราว์เซอร์ของคุณเท่านั้น (Local Storage)</p>
+      </div>
+
+      <!-- Model Selector Tier -->
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-extrabold text-slate-600">เลือกโมเดล Vision AI ประมวลผล:</label>
+        <select id="selectVisionModel" class="w-full px-3 py-2 rounded-xl neu-inset text-xs font-extrabold text-slate-800 outline-none cursor-pointer">
+          <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash (แนะนำหลัก — เร็วและแม่นยำสูง)</option>
+          <option value="gemini-2.0-flash">🚀 Gemini 2.0 Flash (สำรอง — ประมวลผลไว)</option>
+          <option value="gemini-3.5-flash-lite">✨ Gemini 3.5 Flash Lite</option>
+          <option value="gemini-3.6-flash">🎯 Gemini 3.6 Flash</option>
+          <option value="gemini-3.1-pro-preview">💎 Gemini 3.1 Pro (ต้องใช้คีย์ Paid/Pro Tier)</option>
+          <option value="google-cloud-vision">🔍 Google Cloud Vision API (DOCUMENT_TEXT_DETECTION Engine)</option>
+        </select>
+      </div>
+
+      <!-- Test Diagnostic Output Box -->
+      <div id="apiKeyTestResultBox" class="hidden p-3 rounded-xl neu-inset text-xs space-y-1">
+        <span class="text-[10px] font-bold text-slate-500 uppercase">ผลการทดสอบการเชื่อมต่อ:</span>
+        <p id="apiKeyTestResultText" class="font-mono text-[11px] break-words">กำลังทดสอบ...</p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btnClearApiKey" class="neu-btn px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer">
+          ลบคีย์
+        </button>
+        <button id="btnSaveApiKey" class="neu-btn-indigo px-5 py-2 rounded-xl text-xs font-black cursor-pointer">
+          บันทึก API Key
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fallback / Error Modal -->
+  <div id="apiErrorFallbackModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="neu-raised p-5 sm:p-6 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto space-y-4 bg-[#e0e5ec] shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-2xl neu-inset flex items-center justify-center flex-shrink-0">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="font-black text-slate-800 text-sm">การเชื่อมต่อ Vision AI ไม่สำเร็จ</h3>
+          <p class="text-[11px] text-rose-600 font-bold">API Key ไม่ถูกต้อง หรือหมดโควต้าชั่วคราว</p>
+        </div>
+      </div>
+
+      <div class="neu-inset p-3 rounded-xl space-y-1">
+        <span class="text-[10px] font-bold text-slate-500 uppercase">รายละเอียด Error จากระบบ:</span>
+        <p id="apiErrorDetailText" class="text-xs font-mono text-slate-800 break-words leading-tight">Google Vision API Key error</p>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        โปรดตรวจสอบรหัส API Key ของคุณ หรือเปลี่ยนเป็น API Key อื่นเพื่อประมวลผลต่อด้วย Vision AI
+      </p>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btnOpenKeyModalFromError" class="neu-btn-indigo px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer flex items-center justify-center gap-1.5">
+          <i data-lucide="key" class="w-4 h-4"></i>
+          <span>🔑 ปรับปรุง/แก้ไข API Key</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
+
+    <!-- STEP 1: Select Loan Type & SubType (MANDATORY BEFORE UPLOAD) -->
+    <section class="neu-raised rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-300/60">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl neu-inset flex items-center justify-center text-indigo-600 font-black text-sm">1</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800">เลือกประเภทสินเชื่อและธุรกรรม (บังคับเลือกก่อนวางรูปภาพ)</h2>
+        </div>
+        <span id="step1StatusBadge" class="text-xs px-3 py-1 rounded-xl bg-amber-100 text-amber-800 font-bold border border-amber-300 flex items-center gap-1">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+          กรุณาเลือกให้ครบก่อนวางรูป
+        </span>
+      </div>
+
+      <!-- Loan Category Selector (5 Main Categories) -->
+      <div class="space-y-2">
+        <label class="text-xs font-extrabold text-slate-600 uppercase tracking-wider">1.1 ประเภทสินเชื่อหลัก:</label>
+        <div id="loanCategoryButtons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
+          <button data-cat="motorcycle" class="mgr-cat-btn neu-btn p-2.5 sm:p-3 rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all text-slate-700">
+            <span class="text-xl sm:text-2xl">🏍️</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">รถมอเตอร์ไซค์</span>
+          </button>
+          <button data-cat="car" class="mgr-cat-btn neu-btn p-2.5 sm:p-3 rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all text-slate-700">
+            <span class="text-xl sm:text-2xl">🚗</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">รถเก๋ง/กระบะ/รถตู้</span>
+          </button>
+          <button data-cat="truck" class="mgr-cat-btn neu-btn p-2.5 sm:p-3 rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all text-slate-700">
+            <span class="text-xl sm:text-2xl">🚛</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">รถบรรทุก</span>
+          </button>
+          <button data-cat="agri" class="mgr-cat-btn neu-btn p-2.5 sm:p-3 rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all text-slate-700">
+            <span class="text-xl sm:text-2xl">🚜</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">รถการเกษตร</span>
+          </button>
+          <button data-cat="land" class="mgr-cat-btn neu-btn p-2.5 sm:p-3 rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all text-slate-700 col-span-2 sm:col-span-1">
+            <span class="text-xl sm:text-2xl">🏠</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">สินเชื่อที่ดิน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loan SubType Selector (จำนำ / จำนอง / รีไฟแนนซ์ / Top-up) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div class="space-y-2">
+          <label class="text-xs font-extrabold text-slate-600 uppercase tracking-wider">1.2 ประเภทธุรกรรม (Sub-Type):</label>
+          <div id="subTypeButtons" class="flex flex-wrap gap-2">
+            <button data-subtype="pledge" class="mgr-subtype-btn neu-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-700">
+              <span>🏷️</span> จำนำเล่มทะเบียน
+            </button>
+            <button data-subtype="mortgage" class="mgr-subtype-btn neu-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-700">
+              <span>🏠</span> จำนอง
+            </button>
+            <button data-subtype="refinance" class="mgr-subtype-btn neu-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-700">
+              <span>🔄</span> รีไฟแนนซ์
+            </button>
+            <button data-subtype="topup" class="mgr-subtype-btn neu-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-700">
+              <span>➕</span> Top-up (กู้เพิ่ม)
+            </button>
+          </div>
+        </div>
+
+        <!-- Guarantor Option Toggle -->
+        <div class="space-y-2">
+          <label class="text-xs font-extrabold text-slate-600 uppercase tracking-wider">1.3 การค้ำประกัน:</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnGuarantorNo" class="mgr-guarantor-btn neu-btn neu-pill-active px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+              <i data-lucide="user" class="w-4 h-4"></i>
+              <span>ผู้กู้คนเดียว (ไม่มีผู้ค้ำ)</span>
+            </button>
+            <button id="btnGuarantorYes" class="mgr-guarantor-btn neu-btn px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 text-slate-700">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span>มีผู้ค้ำประกัน</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 Live Expected Documents Checklist Preview for Selected Type -->
+      <div id="step1PreviewSection" class="mt-4 pt-3.5 border-t border-slate-300/60 space-y-2.5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="w-6 h-6 rounded-lg neu-inset flex items-center justify-center text-indigo-600">
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="text-xs font-black text-slate-800">
+              เอกสารที่ต้องใช้สำหรับ:
+              <span id="previewSelectedProductTitle" class="text-indigo-600 font-black underline ml-1">กำลังโหลด...</span>
+            </span>
+            <span id="previewDocsCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              0 รายการ
+            </span>
+          </div>
+
+          <button id="btnToggleChecklistPreview" type="button" class="text-xs font-bold text-slate-600 hover:text-indigo-600 flex items-center gap-1.5 cursor-pointer neu-btn px-3 py-1.5 rounded-xl transition-all">
+            <span id="toggleChecklistPreviewText">ซ่อนรายการ</span>
+            <i id="toggleChecklistPreviewIcon" data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Filtered Checklist Items Container -->
+        <div id="step1ChecklistPreviewContainer" class="p-2 sm:p-3 rounded-2xl neu-inset max-h-[380px] overflow-y-auto space-y-2 transition-all">
+          <div id="step1ChecklistPreviewGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- STEP 2: Upload Screenshot Area (Locked until Step 1 complete) -->
+    <section class="neu-raised rounded-3xl p-4 sm:p-6 space-y-4 relative overflow-hidden" id="step2Container">
+      
+      <!-- Lock Overlay if Step 1 not complete -->
+      <div id="dropzoneLockOverlay" class="absolute inset-0 bg-slate-900/10 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center p-4 text-center">
+        <div class="neu-raised p-5 rounded-2xl max-w-md space-y-2 bg-[#e0e5ec]/95 shadow-2xl">
+          <div class="w-12 h-12 rounded-2xl neu-inset text-amber-600 mx-auto flex items-center justify-center">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-black text-slate-800 text-sm sm:text-base">โปรดเลือกประเภทสินเชื่อและธุรกรรมด้านบนก่อน</h3>
+          <p class="text-xs text-slate-600">เพื่อป้องกันการตรวจสอบผิดเงื่อนไข กรุณาคลิกเลือกประเภทสินเชื่อและธุรกรรมด้านบนให้เรียบร้อยก่อนลากวางรูปภาพถ่ายหน้าจอ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-300/60">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl neu-inset flex items-center justify-center text-indigo-600 font-black text-sm">2</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800">แนบรูปภาพถ่ายหน้าจอคอมพิวเตอร์จากสาขา (Screenshots)</h2>
+        </div>
+        <span class="text-xs text-slate-500">รองรับทีละหลายรูปกรณีตารางยาวหลายหน้า</span>
+      </div>
+
+      <!-- Dropzone (Supports File Picker & Camera on Mobile/iPad) -->
+      <div id="dropzone" class="neu-inset p-5 sm:p-8 rounded-3xl border-2 border-dashed border-indigo-300 hover:border-indigo-500 transition-all text-center cursor-pointer relative group">
+        <input type="file" id="screenshotInput" multiple accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10" title="แตะเลือกรูปถ่ายภาพหน้าจอ หรือ ถ่ายภาพจากกล้อง">
+        <div class="space-y-3 pointer-events-none">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl neu-raised text-indigo-600 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform">
+            <i data-lucide="camera" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+          </div>
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-slate-800">แตะเพื่อเลือกรูปภาพ หรือ ลากวางรูปถ่ายหน้าจอรายการเอกสาร</p>
+            <p class="text-[11px] text-indigo-600 font-bold mt-1">📱 บนมือถือ / iPad: แตะถ่ายภาพหน้าจอ หรือ เลือกภาพจากคลังภาพได้ทันที</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image Previews List -->
+      <div id="previewContainer" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="image" class="w-4 h-4 text-indigo-600"></i>
+            รูปภาพแนบทั้งหมด (<span id="imgCountText">0</span> รูป)
+          </span>
+          <button id="btnClearImages" class="text-xs text-rose-600 hover:underline font-bold flex items-center gap-1 cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ล้างรูปทั้งหมด
+          </button>
+        </div>
+
+        <div id="imgGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <!-- Thumbnails rendered dynamically -->
+        </div>
+
+        <!-- Audit Trigger Button -->
+        <div class="pt-2 flex justify-center">
+          <button id="btnStartAudit" class="neu-btn-indigo px-6 sm:px-8 py-3.5 rounded-2xl text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer shadow-lg hover:scale-105 transition-all w-full sm:w-auto justify-center">
+            <i data-lucide="scan-text" class="w-5 h-5"></i>
+            <span>เริ่มวิเคราะห์และตรวจจับตัวหนังสือสีน้ำเงิน (OCR Scan)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- OCR Scanning Progress Overlay -->
+      <div id="ocrProgressModal" class="hidden p-6 neu-inset rounded-2xl text-center space-y-3">
+        <div class="w-10 h-10 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin mx-auto"></div>
+        <p id="ocrProgressStatus" class="text-xs font-bold text-slate-700">กำลังประมวลผลโทนสีและดึงข้อความจากภาพถ่าย...</p>
+        <div class="w-full bg-slate-300 rounded-full h-2 overflow-hidden max-w-md mx-auto">
+          <div id="ocrProgressBar" class="bg-indigo-600 h-2 w-0 transition-all duration-300"></div>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- STEP 3: Audit Results Dashboard (Hidden until audit complete) -->
+    <section id="auditResultsSection" class="hidden space-y-4 sm:space-y-6">
+
+      <!-- Overall Status Banner -->
+      <div id="overallStatusBanner" class="neu-raised rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-8 border-indigo-600">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="overallBadge" class="px-3 py-1 rounded-xl text-xs font-black bg-indigo-100 text-indigo-800">
+              กำลังประมวลผล
+            </span>
+            <span id="activeChecklistTag" class="text-xs text-slate-600 font-bold"></span>
+          </div>
+          <h2 id="overallTitle" class="text-base sm:text-lg font-black text-slate-800">ผลการตรวจสอบเอกสาร</h2>
+          <p id="overallSubtitle" class="text-xs text-slate-600">สรุปความถูกต้องและความครบถ้วนของเอกสาร</p>
+        </div>
+
+        <button id="btnCopyReport" class="neu-btn-indigo px-4 sm:px-5 py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>คัดลอกสรุปผลการตรวจ (ส่ง LINE / Chat)</span>
+        </button>
+      </div>
+
+      <!-- Metric Scorecards (Responsive 2 cols -> 3 cols -> 5 cols) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
+        
+        <!-- Total Required -->
+        <div class="neu-raised p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl neu-inset text-slate-700 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="list-checks" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-500">เอกสารบังคับ</p>
+            <p id="metricTotal" class="text-base sm:text-lg font-black text-slate-800">0</p>
+          </div>
+        </div>
+
+        <!-- Pass Complete -->
+        <div class="neu-raised p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl neu-inset text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="check-circle-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-emerald-700">ถูกต้องครบถ้วน</p>
+            <p id="metricPass" class="text-base sm:text-lg font-black text-emerald-600">0</p>
+          </div>
+        </div>
+
+        <!-- Filename Issues / Warning -->
+        <div class="neu-raised p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl neu-inset text-amber-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="alert-triangle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-amber-700">ชื่อ/ชนิดไม่ตรง</p>
+            <p id="metricWarning" class="text-base sm:text-lg font-black text-amber-600">0</p>
+          </div>
+        </div>
+
+        <!-- Missing Mandatory -->
+        <div class="neu-raised p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl neu-inset text-rose-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="x-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-rose-700">ขาดเอกสารบังคับ</p>
+            <p id="metricMissing" class="text-base sm:text-lg font-black text-rose-600">0</p>
+          </div>
+        </div>
+
+        <!-- Branch Custom Attachments (Must inspect before approval) -->
+        <div class="neu-raised p-3.5 sm:p-4 rounded-2xl flex items-center gap-3 border-2 border-indigo-200 col-span-2 sm:col-span-1">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl neu-inset text-indigo-600 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="file-plus-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-indigo-700">แนบเพิ่ม (ต้องตรวจ)</p>
+            <p id="metricCustom" class="text-base sm:text-lg font-black text-indigo-600">0</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Filterable Audit Table -->
+      <div class="neu-raised rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2">
+            <i data-lucide="table" class="w-4 h-4 text-indigo-600"></i>
+            ตารางเปรียบเทียบผลการตรวจเอกสาร (แสดงเฉพาะเอกสารบังคับ + แนบเพิ่มเติม)
+          </h3>
+
+          <!-- Table Filter Pills (Horizontal Scrollable on Mobile) -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 max-w-full">
+            <button data-filter="all" class="table-filter-btn neu-btn neu-pill-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">ทั้งหมด</button>
+            <button data-filter="missing" class="table-filter-btn neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-rose-700 whitespace-nowrap">🔴 ขาดเอกสารบังคับ</button>
+            <button data-filter="warning" class="table-filter-btn neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-amber-700 whitespace-nowrap">🟡 ชื่อไฟล์/ชนิดไม่ตรง</button>
+            <button data-filter="custom" class="table-filter-btn neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700 whitespace-nowrap">🔵 แนบเพิ่ม (ต้องตรวจ)</button>
+            <button data-filter="pass" class="table-filter-btn neu-btn px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 whitespace-nowrap">🟢 ผ่านแล้ว</button>
+          </div>
+        </div>
+
+        <!-- Table Container (Horizontal Scrollable for Mobile/iPad) -->
+        <div class="overflow-x-auto rounded-2xl neu-inset p-1">
+          <table class="w-full text-left text-xs min-w-[640px]">
+            <thead class="bg-slate-200/70 text-slate-700 font-extrabold uppercase border-b border-slate-300">
+              <tr>
+                <th class="p-3 w-16 text-center">รหัส</th>
+                <th class="p-3">รายการเอกสารตาม Checklist</th>
+                <th class="p-3 w-44">ชื่อไฟล์ที่กำหนด (Target)</th>
+                <th class="p-3 w-52">ชื่อไฟล์สีน้ำเงินที่ตรวจพบ</th>
+                <th class="p-3 w-32 text-center">สถานะ / การอนุมัติ</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody" class="divide-y divide-slate-300/50 font-medium">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Manager JS Script -->
+  <script src="manager.js"></script>
+  <script src="chaiyo-bridge.js?v=1.1.0"></script>
+</body>
+</html>
