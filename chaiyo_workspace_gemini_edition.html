@@ -1551,54 +1551,56 @@
     <!-- =======================================================================
          VIEW 2: TOOL B — ตีเส้นที่ดิน & ปักหลักหมุด (Modern Photo & Land Studio)
          ======================================================================= -->
-    <section id="view-land" class="app-view hidden flex-1 flex flex-col bg-[var(--gm-bg)] text-[var(--gm-text)] overflow-hidden">
-      <!-- Modern Studio Top Header -->
-      <div class="land-studio-header px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div class="gm-icon-badge sa-grad-amber !w-10 !h-10 !rounded-2xl text-lg shadow-sm shrink-0">🗺️</div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight truncate">ตีเส้นที่ดิน & ปักหลักหมุด</h2>
-              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--gm-accent-soft)] text-[var(--gm-accent-text)]">Studio 2.5x</span>
+    <section id="view-land" class="app-view hidden flex-1 min-h-0 flex flex-col bg-[var(--gm-bg)] text-[var(--gm-text)] overflow-hidden">
+      <!-- Compact Studio Top Chrome (Collapsible for Full-Screen Canvas) -->
+      <div id="landTopChrome" class="shrink-0">
+        <!-- Modern Studio Top Header -->
+        <div class="land-studio-header px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="gm-icon-badge sa-grad-amber !w-8 !h-8 !rounded-xl text-sm shadow-sm shrink-0">🗺️</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-xs sm:text-sm font-extrabold tracking-tight truncate">ตีเส้นที่ดิน & ปักหลักหมุด</h2>
+                <span id="landPhotoCounter" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--gm-accent-soft)] text-[var(--gm-accent-text)] truncate">พร้อมใช้งาน</span>
+              </div>
             </div>
-            <div id="landPhotoCounter" class="text-[11px] font-medium text-[var(--gm-text-sub)] truncate">พร้อมใช้งาน</div>
           </div>
-        </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <label for="landFileInput" class="gm-btn gm-btn-primary text-xs font-bold px-3 sm:px-3.5 py-2 rounded-xl shadow-sm cursor-pointer">
-            <span>📸</span><span class="hidden sm:inline">เพิ่มรูปถ่าย</span>
-          </label>
-          <input id="landFileInput" type="file" accept="image/*" multiple class="hidden" onchange="handleLandFilesSelected(event)" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label for="landFileInput" class="gm-btn gm-btn-primary text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl shadow-sm cursor-pointer">
+              <span>📸</span><span class="hidden sm:inline">เพิ่มรูป</span>
+            </label>
+            <input id="landFileInput" type="file" accept="image/*" multiple class="hidden" onchange="handleLandFilesSelected(event)" />
 
-          <button onclick="shareLandPhotos()" class="gm-btn gm-btn-success text-xs font-bold px-3 py-2 rounded-xl shadow-sm" title="แชร์รูปทั้งหมดเข้า LINE">
-            <span>📲</span><span class="hidden md:inline">แชร์ LINE</span>
-          </button>
-
-          <div class="land-action-group">
-            <button onclick="downloadCurrentLandPhoto()" class="gm-btn gm-btn-ghost text-xs font-semibold px-2.5 py-1.5 rounded-lg" title="บันทึกรูปปัจจุบันลงเครื่อง">
-              <span>💾</span><span class="hidden sm:inline">เซฟ</span>
+            <button onclick="shareLandPhotos()" class="gm-btn gm-btn-success text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm" title="แชร์รูปทั้งหมดเข้า LINE">
+              <span>📲</span><span class="hidden md:inline">LINE</span>
             </button>
-            <button id="btnLandZip" onclick="downloadAllLandZip()" class="gm-btn gm-btn-warn text-xs font-bold px-2.5 py-1.5 rounded-lg" title="ดาวน์โหลดทุกรูปเป็นไฟล์ .ZIP">📦 .ZIP</button>
-            <button onclick="openLandBackupModal()" class="gm-btn gm-btn-ghost text-xs px-2 py-1.5 rounded-lg" title="สำรอง/กู้คืนโปรเจกต์ JSON">📂</button>
+
+            <div class="land-action-group">
+              <button onclick="downloadCurrentLandPhoto()" class="gm-btn gm-btn-ghost text-xs font-semibold px-2 py-1 rounded-lg" title="บันทึกรูปปัจจุบันลงเครื่อง">
+                <span>💾</span><span class="hidden sm:inline">เซฟ</span>
+              </button>
+              <button id="btnLandZip" onclick="downloadAllLandZip()" class="gm-btn gm-btn-warn text-xs font-bold px-2 py-1 rounded-lg" title="ดาวน์โหลดทุกรูปเป็นไฟล์ .ZIP">.ZIP</button>
+              <button onclick="openLandBackupModal()" class="gm-btn gm-btn-ghost text-xs px-1.5 py-1 rounded-lg" title="สำรอง/กู้คืนโปรเจกต์ JSON">📂</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Photo Filmstrip Bar -->
+        <div class="bg-[var(--gm-surface)] border-b border-[var(--gm-border)] px-3 sm:px-4 py-1 flex items-center justify-between gap-2">
+          <div id="landThumbStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
+          <div class="flex items-center gap-1.5 shrink-0 pl-1 border-l border-[var(--gm-border)]">
+            <button onclick="resetLandDemoPhotos()" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="โหลดภาพตัวอย่างใหม่">
+              <span>🔄</span><span class="hidden sm:inline">ตัวอย่าง</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Modern Photo Filmstrip Bar -->
-      <div class="bg-[var(--gm-surface)] border-b border-[var(--gm-border)] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shrink-0">
-        <div id="landThumbStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
-        <div class="flex items-center gap-1.5 shrink-0 pl-1 border-l border-[var(--gm-border)]">
-          <button onclick="resetLandDemoPhotos()" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2.5 py-1.5 rounded-xl whitespace-nowrap" title="โหลดภาพตัวอย่างใหม่">
-            <span>🔄</span><span class="hidden sm:inline">ภาพตัวอย่าง</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Modern Dot-Grid Canvas Studio Viewport -->
-      <div id="landViewport" class="relative flex-1 overflow-hidden flex items-center justify-center land-studio-stage select-none">
-        <div id="landTransformLayer" class="origin-center transition-transform duration-75 flex items-center justify-center p-2">
-          <canvas id="landCanvas" class="rounded-2xl shadow-2xl ring-1 ring-black/10 touch-none bg-slate-900/5"></canvas>
+      <!-- Full-Space Dot-Grid Canvas Studio Viewport -->
+      <div id="landViewport" class="relative flex-1 min-h-0 overflow-hidden flex items-center justify-center land-studio-stage select-none">
+        <div id="landTransformLayer" class="origin-center transition-transform duration-75 flex items-center justify-center">
+          <canvas id="landCanvas" class="rounded-xl shadow-2xl ring-1 ring-black/15 touch-none cursor-crosshair bg-slate-900/5"></canvas>
         </div>
 
         <!-- 2.5x Magnifier Loupe -->
@@ -1613,21 +1615,23 @@
         </div>
 
         <!-- Floating Dynamic Guide Pill -->
-        <div class="land-floating-hud absolute top-3 left-1/2 -translate-x-1/2 max-w-[92vw] flex items-center gap-2 px-3.5 py-1.5 rounded-full pointer-events-none">
+        <div class="land-floating-hud absolute top-2 left-1/2 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 px-3 py-1 rounded-full pointer-events-none">
           <span class="w-2 h-2 rounded-full bg-[var(--gm-accent)] shrink-0"></span>
-          <span id="landGuidePill" class="text-[11px] sm:text-xs font-semibold text-[var(--gm-text)] truncate">แตะหรือลากเพื่อเล็งจุดหมุด (มีแว่นขยาย 2.5x) • แตะจุดเดิมเพื่อแก้เลขหมุด</span>
+          <span id="landGuidePill" class="text-[11px] font-semibold text-[var(--gm-text)] truncate">แตะหรือลากเพื่อเล็งจุดหมุด (แว่นขยาย 2.5x) • แตะจุดเดิมเพื่อแก้เลขหมุด</span>
         </div>
 
-        <!-- Floating Zoom HUD -->
-        <div class="land-floating-hud absolute bottom-3 right-3 flex items-center gap-1 p-1 rounded-full">
+        <!-- Floating Zoom + Expand Full-Canvas HUD -->
+        <div class="land-floating-hud absolute bottom-2.5 right-2.5 flex items-center gap-1 p-1 rounded-full">
+          <button id="btnLandExpandCanvas" onclick="toggleLandExpandCanvas()" class="gm-btn gm-btn-ghost px-2 h-8 rounded-full text-xs font-bold" title="ขยายพื้นที่รูปให้ใหญ่เต็มจอ">⛶</button>
+          <span class="w-[1px] h-4 bg-[var(--gm-border-strong)]"></span>
           <button onclick="adjustLandZoom(-0.25)" class="gm-btn gm-btn-ghost w-8 h-8 rounded-full font-bold text-sm" title="ซูมออก">−</button>
-          <button onclick="resetLandZoom()" id="landZoomLabel" class="gm-btn gm-btn-ghost px-2.5 h-8 rounded-full text-xs font-bold text-[var(--gm-text)] min-w-[52px] mono-num" title="รีเซ็ตซูม 100%">100%</button>
+          <button onclick="resetLandZoom()" id="landZoomLabel" class="gm-btn gm-btn-ghost px-2 h-8 rounded-full text-xs font-bold text-[var(--gm-text)] min-w-[48px] mono-num" title="รีเซ็ตซูม 100%">100%</button>
           <button onclick="adjustLandZoom(0.25)" class="gm-btn gm-btn-ghost w-8 h-8 rounded-full font-bold text-sm" title="ซูมเข้า">+</button>
         </div>
       </div>
 
-      <!-- Modern 2-Tier Studio Bottom Dock -->
-      <div class="land-dock-shell px-3 sm:px-5 pt-2.5 pb-2.5 shrink-0 space-y-2 safe-bottom">
+      <!-- Compact 2-Tier Studio Bottom Dock -->
+      <div class="land-dock-shell px-2.5 sm:px-4 pt-1.5 pb-1.5 shrink-0 space-y-1.5 safe-bottom">
         <div class="max-w-5xl mx-auto space-y-2">
           <!-- Tier 1: Contextual Tool Sub-Options + Undo/Clear -->
           <div class="land-subbar flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
@@ -3044,6 +3048,7 @@
         }
         if (viewId === 'land') {
           requestAnimationFrame(() => { fitLandCanvas(); renderLandCanvas(); });
+          setTimeout(() => { fitLandCanvas(); renderLandCanvas(); }, 140);
         }
         if (viewId === 'docs') {
           requestAnimationFrame(() => renderWmPreview());
@@ -4340,10 +4345,28 @@
     }
     function fitLandCanvas() {
       const p = getActiveLandPhoto(), vp = document.getElementById('landViewport');
-      if (!p || !vp || vp.clientWidth === 0) return;
-      const vw = vp.clientWidth - 16, vh = vp.clientHeight - 16, ir = p.img.width / p.img.height, vr = vw / vh;
-      landCanvas.style.width = `${Math.max(180, Math.floor(ir > vr ? vw : vh * ir))}px`;
-      landCanvas.style.height = `${Math.max(130, Math.floor(ir > vr ? vw / ir : vh))}px`;
+      if (!p || !vp) return;
+      const vw = vp.clientWidth - 10, vh = vp.clientHeight - 10;
+      if (vw < 60 || vh < 60) return;
+      const ir = p.img.width / p.img.height, vr = vw / vh;
+      let dw, dh;
+      if (ir > vr) {
+        dw = Math.floor(vw);
+        dh = Math.floor(dw / ir);
+      } else {
+        dh = Math.floor(vh);
+        dw = Math.floor(dh * ir);
+      }
+      landCanvas.style.width = `${Math.max(120, dw)}px`;
+      landCanvas.style.height = `${Math.max(90, dh)}px`;
+    }
+    function toggleLandExpandCanvas() {
+      const top = document.getElementById('landTopChrome');
+      const btn = document.getElementById('btnLandExpandCanvas');
+      if (!top) return;
+      const collapsed = top.classList.toggle('hidden');
+      if (btn) btn.textContent = collapsed ? '⤡' : '⛶';
+      requestAnimationFrame(() => { fitLandCanvas(); renderLandCanvas(); });
     }
     function adjustLandZoom(d) { landZoom = Math.min(3.5, Math.max(0.75, +(landZoom + d).toFixed(2))); if (landZoom <= 1) { landPanX = 0; landPanY = 0; } applyLandZoom(); }
     function resetLandZoom() { landZoom = 1; landPanX = 0; landPanY = 0; applyLandZoom(); }
@@ -4421,9 +4444,11 @@
 
     function updateLandLoupe(cx, cy, nx, ny) {
       landLoupe.classList.remove('hidden'); landLoupe.classList.add('flex');
-      let left = cx - 66, top = cy - 168; if (top < 54) top = cy + 40;
-      landLoupe.style.left = Math.max(8, Math.min(window.innerWidth - 140, left)) + 'px'; landLoupe.style.top = top + 'px';
-      const dw = parseFloat(landCanvas.style.width) || 1, dh = parseFloat(landCanvas.style.height) || 1;
+      let left = cx - 68, top = cy - 168; if (top < 54) top = cy + 40;
+      landLoupe.style.left = Math.max(8, Math.min(window.innerWidth - 144, left)) + 'px'; landLoupe.style.top = top + 'px';
+      const rect = landCanvas.getBoundingClientRect();
+      const dw = rect.width || parseFloat(landCanvas.style.width) || 1;
+      const dh = rect.height || parseFloat(landCanvas.style.height) || 1;
       const sw = (landCanvas.width / dw) * (128 / 2.5), sh = (landCanvas.height / dh) * (128 / 2.5);
       landLoupeCtx.fillStyle = '#0f172a'; landLoupeCtx.fillRect(0, 0, 128, 128);
       landLoupeCtx.drawImage(landCanvas, nx * landCanvas.width - sw / 2, ny * landCanvas.height - sh / 2, sw, sh, 0, 0, 128, 128);
@@ -4451,29 +4476,45 @@
     }
 
     function setupLandCanvasEvents() {
+      let landPointerActive = false;
+      let landPanDrag = null;
       const onDown = (cx, cy) => {
         const p = getActiveLandPhoto(); if (!p) return;
+        landPointerActive = true;
         const { x, y } = getLandNorm(cx, cy); landDownPos = { x, y }; landMoved = false;
         const hit = landHitTest(p, x, y);
         if (landTool === 'move' || (hit && landTool === 'boundary')) {
-          if (hit) { pushLandHistory(p); landDrag = hit; if (['point','arrowStart','arrowEnd'].includes(hit.type)) updateLandLoupe(cx, cy, x, y); }
+          if (hit) {
+            pushLandHistory(p); landDrag = hit;
+            if (['point','arrowStart','arrowEnd'].includes(hit.type)) updateLandLoupe(cx, cy, x, y);
+          } else if (landTool === 'move' && landZoom > 1) {
+            landPanDrag = { startX: cx, startY: cy, origX: landPanX, origY: landPanY };
+          }
           return;
         }
         if (landTool === 'boundary') { landDrag = { type: 'newPin' }; landAimPos = { x, y }; renderLandCanvas(); updateLandLoupe(cx, cy, x, y); return; }
         if (landTool === 'arrow') {
           if (!landPendingArrow) { landPendingArrow = { x, y }; renderLandCanvas(); updateLandLoupe(cx, cy, x, y); }
-          else { commitLandArrow(p, landPendingArrow.x, landPendingArrow.y, x, y); landPendingArrow = null; hideLandLoupe(); }
+          else { commitLandArrow(p, landPendingArrow.x, landPendingArrow.y, x, y); landPendingArrow = null; hideLandLoupe(); landPointerActive = false; }
           return;
         }
         if (landTool === 'text') {
+          landPointerActive = false;
           openLandPinModal({ heading: 'ใส่ป้ายข้อความ', defaultVal: 'บ้านพักอาศัย 2 ชั้น', showPrefix: false, showPresets: true, showDel: false, onOk: (use, val) => {
             if (!use || !val.trim()) return; pushLandHistory(p); p.textAnnotations.push({ x, y, text: val.trim(), style: landTextStyle, isSummaryCard: false }); renderLandCanvas();
           }});
           return;
         }
-        if (landTool === 'calc') openLandAreaModal();
+        if (landTool === 'calc') { landPointerActive = false; openLandAreaModal(); }
       };
       const onMove = (cx, cy) => {
+        if (!landPointerActive) return;
+        if (landPanDrag) {
+          landPanX = landPanDrag.origX + (cx - landPanDrag.startX);
+          landPanY = landPanDrag.origY + (cy - landPanDrag.startY);
+          applyLandZoom();
+          return;
+        }
         const p = getActiveLandPhoto(); if (!p) return;
         const { x, y } = getLandNorm(cx, cy);
         if (landDownPos && Math.hypot(x - landDownPos.x, y - landDownPos.y) > 0.006) landMoved = true;
@@ -4488,6 +4529,9 @@
         else if (landDrag.type === 'text') { p.textAnnotations[landDrag.idx].x = x; p.textAnnotations[landDrag.idx].y = y; renderLandCanvas(); }
       };
       const onUp = (cx, cy) => {
+        if (!landPointerActive) return;
+        landPointerActive = false;
+        if (landPanDrag) { landPanDrag = null; return; }
         hideLandLoupe(); const p = getActiveLandPhoto(); if (!p) return;
         if (landDrag && landDrag.type === 'newPin' && landAimPos) {
           const fx = landAimPos.x, fy = landAimPos.y; landAimPos = null; landDrag = null; renderLandCanvas();
@@ -4508,13 +4552,18 @@
         if (landDrag && !landMoved) { p.history.pop(); openLandEdit(p, landDrag); }
         landDrag = null; landDownPos = null; landMoved = false;
       };
-      landCanvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
-      window.addEventListener('mousemove', e => { if (activeViewId === 'land') onMove(e.clientX, e.clientY); });
-      window.addEventListener('mouseup', e => { if (activeViewId === 'land') onUp(e.clientX, e.clientY); });
+      landCanvas.addEventListener('mousedown', e => { if (e.button === 0) onDown(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', e => { if (activeViewId === 'land' && landPointerActive) onMove(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', e => { if (activeViewId === 'land' && landPointerActive) onUp(e.clientX, e.clientY); });
       const vp = document.getElementById('landViewport');
+      vp.addEventListener('wheel', e => {
+        if (activeViewId !== 'land') return;
+        e.preventDefault();
+        adjustLandZoom(e.deltaY < 0 ? 0.2 : -0.2);
+      }, { passive: false });
       vp.addEventListener('touchstart', e => {
         if (e.touches.length === 2) {
-          e.preventDefault(); landIsPinch = true; hideLandLoupe(); landAimPos = null; landDrag = null;
+          e.preventDefault(); landIsPinch = true; landPointerActive = false; hideLandLoupe(); landAimPos = null; landDrag = null;
           const [t1, t2] = e.touches; landPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
           landPinchZoom = landZoom; landPinchPanX = landPanX; landPinchPanY = landPanY; landPinchMidX = (t1.clientX + t2.clientX) / 2; landPinchMidY = (t1.clientY + t2.clientY) / 2;
         } else if (e.touches.length === 1 && !landIsPinch && e.target === landCanvas) { e.preventDefault(); onDown(e.touches[0].clientX, e.touches[0].clientY); }
@@ -4526,9 +4575,16 @@
           if (landZoom > 1) { landPanX = landPinchPanX + ((t1.clientX + t2.clientX) / 2 - landPinchMidX); landPanY = landPinchPanY + ((t1.clientY + t2.clientY) / 2 - landPinchMidY); }
           else { landPanX = 0; landPanY = 0; }
           applyLandZoom();
-        } else if (e.touches.length === 1 && !landIsPinch) { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); }
+        } else if (e.touches.length === 1 && !landIsPinch && landPointerActive) { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); }
       }, { passive: false });
-      vp.addEventListener('touchend', e => { if (landIsPinch) { if (e.touches.length === 0) landIsPinch = false; return; } const t = e.changedTouches[0]; onUp(t?.clientX, t?.clientY); });
+      vp.addEventListener('touchend', e => {
+        if (landIsPinch) { if (e.touches.length === 0) landIsPinch = false; return; }
+        if (!landPointerActive) return;
+        const t = e.changedTouches[0]; onUp(t?.clientX, t?.clientY);
+      });
+      window.addEventListener('resize', () => {
+        if (activeViewId === 'land') { fitLandCanvas(); renderLandCanvas(); }
+      });
     }
 
     function commitLandArrow(p, sx, sy, ex, ey) {
