@@ -510,7 +510,7 @@
 
     <!-- All Links Section -->
     <section>
-      <div class="flex items-center justify-between mb-4 px-1">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4 px-1">
         <div class="flex items-center gap-2.5">
           <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white" id="section-title">
             รายการระบบงานทั้งหมด
@@ -519,14 +519,25 @@
             0 รายการ
           </span>
         </div>
-        <button id="btn-add-quick" class="text-xs sm:text-sm font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1.5 transition-colors">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i> เพิ่มรายการใหม่
-        </button>
+        <div class="flex items-center gap-2">
+          <!-- View Mode Switcher: Compact List vs Color Cards -->
+          <div class="inline-flex items-center p-1 rounded-full neu-inset gap-0.5" title="สลับมุมมอง">
+            <button type="button" id="btn-view-list" class="px-3 py-1 rounded-full text-xs font-bold transition-all mint-pill-btn text-white flex items-center gap-1">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i><span>รายการ</span>
+            </button>
+            <button type="button" id="btn-view-grid" class="px-3 py-1 rounded-full text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>การ์ด</span>
+            </button>
+          </div>
+          <button id="btn-add-quick" class="neu-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1.5 transition-colors">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i><span>เพิ่มลิงก์</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Links Grid with Soft Neumorphic Cards -->
-      <div id="links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        <!-- Dynamic Cards inserted here -->
+      <!-- Links Container (Grouped by Category in List or Card View) -->
+      <div id="links-grid" class="space-y-6">
+        <!-- Dynamic Grouped Links inserted here -->
       </div>
 
       <!-- Empty State -->
@@ -1552,7 +1563,49 @@
       });
     }
 
-    // Render Main Items Grid with Filtering
+    let qrHubViewMode = localStorage.getItem("qr_hub_view_mode") || "list";
+
+    const QR_CAT_STYLE = {
+      loan:      { label: "📝 สินเชื่อ",         grad: "from-sky-500 to-blue-600",       soft: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800",         dot: "bg-sky-500" },
+      reports:   { label: "📊 รายงานประจำวัน",   grad: "from-amber-400 to-orange-500",   soft: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800", dot: "bg-amber-500" },
+      insurance: { label: "🛡️ ประกัน",           grad: "from-violet-500 to-indigo-600",  soft: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800", dot: "bg-violet-500" },
+      other:     { label: "📁 อื่นๆ / ทั่วไป",    grad: "from-emerald-400 to-teal-600",   soft: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800", dot: "bg-emerald-500" }
+    };
+
+    function getQrCatStyle(catKey) {
+      if (QR_CAT_STYLE[catKey]) return QR_CAT_STYLE[catKey];
+      if (catKey === "core") return QR_CAT_STYLE.loan;
+      if (catKey === "forms") return QR_CAT_STYLE.reports;
+      return QR_CAT_STYLE.other;
+    }
+
+    function setQrHubViewMode(mode) {
+      qrHubViewMode = mode === "grid" ? "grid" : "list";
+      try { localStorage.setItem("qr_hub_view_mode", qrHubViewMode); } catch (e) {}
+      const btnL = document.getElementById("btn-view-list");
+      const btnG = document.getElementById("btn-view-grid");
+      if (btnL && btnG) {
+        btnL.className = qrHubViewMode === "list"
+          ? "px-3 py-1 rounded-full text-xs font-bold transition-all mint-pill-btn text-white flex items-center gap-1"
+          : "px-3 py-1 rounded-full text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 flex items-center gap-1";
+        btnG.className = qrHubViewMode === "grid"
+          ? "px-3 py-1 rounded-full text-xs font-bold transition-all mint-pill-btn text-white flex items-center gap-1"
+          : "px-3 py-1 rounded-full text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 flex items-center gap-1";
+      }
+      renderMainGrid();
+      lucide.createIcons();
+    }
+
+    // Bind View Switcher buttons once DOM ready
+    document.addEventListener("DOMContentLoaded", () => {
+      const btnL = document.getElementById("btn-view-list");
+      const btnG = document.getElementById("btn-view-grid");
+      if (btnL) btnL.addEventListener("click", () => setQrHubViewMode("list"));
+      if (btnG) btnG.addEventListener("click", () => setQrHubViewMode("grid"));
+      setQrHubViewMode(qrHubViewMode);
+    });
+
+    // Render Main Items Grid / Clean Grouped List with Color-Coded Categories
     function renderMainGrid() {
       const grid = document.getElementById("links-grid");
       const emptyState = document.getElementById("empty-state");
@@ -1562,8 +1615,8 @@
       const filtered = items.filter(item => {
         const matchesCat = (currentCategory === "all") || (item.category === currentCategory);
         const q = searchQuery.toLowerCase().trim();
-        const matchesQuery = !q || 
-          item.title.toLowerCase().includes(q) || 
+        const matchesQuery = !q ||
+          item.title.toLowerCase().includes(q) ||
           (item.desc && item.desc.toLowerCase().includes(q)) ||
           item.url.toLowerCase().includes(q);
         return matchesCat && matchesQuery;
@@ -1574,78 +1627,137 @@
 
       if (filtered.length === 0) {
         emptyState.classList.remove("hidden");
+        return;
       } else {
         emptyState.classList.add("hidden");
       }
 
-      filtered.forEach((item, index) => {
-        const sched = getScheduleStatus(item);
-        const cardPulseClass = (sched && sched.pulseCard) ? "card-urgent-pulse" : "";
+      // Group items by category when viewing "all", or single group when filtered
+      const catOrder = ["loan", "reports", "insurance", "other"];
+      const groups = [];
+      if (currentCategory === "all") {
+        catOrder.forEach(cKey => {
+          const list = filtered.filter(it => (QR_CAT_STYLE[it.category] ? it.category : (it.category === "core" ? "loan" : (it.category === "forms" ? "reports" : "other"))) === cKey);
+          if (list.length) groups.push({ key: cKey, items: list });
+        });
+      } else {
+        groups.push({ key: currentCategory, items: filtered });
+      }
 
-        const card = document.createElement("div");
-        card.className = `group relative neu-surface tilt-card shimmer-card rounded-[28px] p-5 sm:p-5.5 transition-all flex flex-col justify-between ${cardPulseClass}`;
-        card.style.animation = `cardEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) both ${index * 45}ms`;
+      groups.forEach(grp => {
+        const st = getQrCatStyle(grp.key);
+        const sectionWrap = document.createElement("div");
+        sectionWrap.className = "space-y-2.5";
 
-        let scheduleBadgeHtml = "";
-        if (sched) {
-          const pingDot = sched.isUrgent ? `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>` : "";
-          scheduleBadgeHtml = `
-            <div class="mb-2.5">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${sched.badgeClass}">
-                ${pingDot}
-                <i data-lucide="${sched.icon}" class="w-3.5 h-3.5"></i>
-                <span>${sched.text}</span>
-              </span>
+        if (currentCategory === "all") {
+          sectionWrap.innerHTML = `
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${st.dot}"></span>
+                <h3 class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">${st.label}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${st.soft}">${grp.items.length}</span>
+              </div>
             </div>
           `;
         }
 
-        card.innerHTML = `
-          <div>
-            <!-- Top Card Header: 3D Squircle Icon & Category Badge -->
-            <div class="flex items-start justify-between gap-3 mb-3.5">
-              <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 clay-icon text-teal-600 dark:text-teal-400">
-                <i data-lucide="${item.icon || 'link'}" class="w-6 h-6"></i>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-teal-50/80 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200/50">
-                  ${CATEGORY_NAMES[item.category] || 'ทั่วไป'}
-                </span>
-                <button class="btn-item-edit p-1.5 text-slate-400 hover:text-teal-600 rounded-lg transition-colors" data-id="${item.id}" title="แก้ไขชื่อหรือข้อมูลรายการนี้">
+        const listContainer = document.createElement("div");
+        listContainer.className = qrHubViewMode === "list"
+          ? "space-y-2"
+          : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5";
+
+        grp.items.forEach((item) => {
+          const sched = getScheduleStatus(item);
+          const cardPulseClass = (sched && sched.pulseCard) ? "card-urgent-pulse" : "";
+          const itemSt = getQrCatStyle(item.category);
+
+          const schedPill = sched ? `
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${sched.badgeClass}">
+              ${sched.isUrgent ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>' : ''}
+              <i data-lucide="${sched.icon}" class="w-3 h-3"></i>
+              <span>${sched.shortLabel || sched.text}</span>
+            </span>` : "";
+
+          const card = document.createElement("div");
+          if (qrHubViewMode === "list") {
+            card.className = `group neu-surface rounded-2xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all hover:border-sky-400 ${cardPulseClass}`;
+            card.innerHTML = `
+              <a href="${item.url}" target="_blank" class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br ${itemSt.grad} text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <i data-lucide="${item.icon || 'link'}" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors leading-snug break-words">${item.title}</h4>
+                    ${schedPill}
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${item.desc || item.url}</p>
+                </div>
+              </a>
+              <div class="flex items-center justify-end gap-1.5 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60 dark:border-slate-700/60">
+                <a href="${item.url}" target="_blank" class="flex-1 sm:flex-none px-4 py-2 rounded-full bg-gradient-to-r ${itemSt.grad} text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm touch-press">
+                  <span>เปิด</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+                <button class="btn-view-qr neu-btn w-9 h-9 rounded-full text-sky-600 dark:text-sky-400 flex items-center justify-center touch-press flex-shrink-0" data-id="${item.id}" title="แสดง QR Code">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                </button>
+                <button class="btn-copy-url neu-btn w-9 h-9 rounded-full text-slate-500 hover:text-slate-700 dark:text-slate-300 flex items-center justify-center touch-press flex-shrink-0" data-url="${item.url}" title="คัดลอกลิงก์">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button class="btn-item-edit neu-btn w-9 h-9 rounded-full text-slate-400 hover:text-sky-600 flex items-center justify-center touch-press flex-shrink-0" data-id="${item.id}" title="แก้ไข">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
-                <button class="btn-item-delete p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition-colors" data-id="${item.id}" title="ลบรายการนี้">
+                <button class="btn-item-delete neu-btn w-9 h-9 rounded-full text-slate-400 hover:text-rose-500 flex items-center justify-center touch-press flex-shrink-0" data-id="${item.id}" title="ลบ">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
-            </div>
+            `;
+          } else {
+            card.className = `group neu-surface rounded-2xl p-4 transition-all flex flex-col justify-between gap-3.5 hover:border-sky-400 ${cardPulseClass}`;
+            card.innerHTML = `
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${itemSt.grad} text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <i data-lucide="${item.icon || 'link'}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${itemSt.soft}">
+                      ${CATEGORY_NAMES[item.category] || 'ทั่วไป'}
+                    </span>
+                    <button class="btn-item-edit p-1.5 text-slate-400 hover:text-sky-600 rounded-lg transition-colors" data-id="${item.id}" title="แก้ไข">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button class="btn-item-delete p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition-colors" data-id="${item.id}" title="ลบ">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                ${schedPill ? `<div>${schedPill}</div>` : ''}
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug break-words">${item.title}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1 line-clamp-2">${item.desc || 'ไม่มีคำอธิบายเพิ่มเติม'}</p>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center gap-1.5">
+                <a href="${item.url}" target="_blank" class="flex-1 py-2 px-3.5 rounded-full bg-gradient-to-r ${itemSt.grad} text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm touch-press">
+                  <span>เปิดระบบ</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+                <button class="btn-view-qr neu-btn w-9 h-9 rounded-full text-sky-600 dark:text-sky-400 flex items-center justify-center touch-press flex-shrink-0" data-id="${item.id}" title="แสดง QR Code">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                </button>
+                <button class="btn-copy-url neu-btn w-9 h-9 rounded-full text-slate-500 hover:text-slate-700 dark:text-slate-300 flex items-center justify-center touch-press flex-shrink-0" data-url="${item.url}" title="คัดลอกลิงก์">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+              </div>
+            `;
+          }
+          listContainer.appendChild(card);
+        });
 
-            <!-- Title, Due Badge & Description -->
-            ${scheduleBadgeHtml}
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 leading-snug mb-1.5 break-words">
-              ${item.title}
-            </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4 break-words">
-              ${item.desc || 'ไม่มีคำอธิบายเพิ่มเติม'}
-            </p>
-          </div>
-
-          <!-- Bottom Action Buttons: Open, QR Modal, and Copy -->
-          <div class="pt-3.5 border-t border-slate-200/60 dark:border-slate-800/80 flex items-center gap-2">
-            <a href="${item.url}" target="_blank" class="flex-1 py-2.5 px-4 rounded-full mint-pill-btn text-white text-xs font-semibold flex items-center justify-center gap-2 transition-transform touch-press">
-              <span>เปิดระบบ</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </a>
-            <button class="btn-view-qr neu-btn w-9 h-9 rounded-full text-teal-600 dark:text-teal-400 flex items-center justify-center transition-all touch-press flex-shrink-0" data-id="${item.id}" title="แสดง QR Code สำหรับสแกน">
-              <i data-lucide="qr-code" class="w-4 h-4"></i>
-            </button>
-            <button class="btn-copy-url neu-btn w-9 h-9 rounded-full text-slate-500 hover:text-slate-700 dark:text-slate-400 flex items-center justify-center transition-all touch-press flex-shrink-0" data-url="${item.url}" title="คัดลอกลิงก์">
-              <i data-lucide="copy" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-
-        grid.appendChild(card);
+        sectionWrap.appendChild(listContainer);
+        grid.appendChild(sectionWrap);
       });
 
       // Bind Event Listeners on newly rendered buttons
