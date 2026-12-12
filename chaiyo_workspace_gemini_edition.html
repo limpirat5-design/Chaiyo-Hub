@@ -213,6 +213,16 @@
       box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.22);
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
+    @media (max-width: 480px) {
+      .sa-squircle {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        font-size: 21px;
+      }
+      .gm-card { border-radius: 18px; }
+      .sa-hero-banner { border-radius: 22px; }
+    }
     .sa-squircle-wrap:hover .sa-squircle {
       transform: translateY(-3px) scale(1.04);
       box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.28);
@@ -742,35 +752,39 @@
           </div>
         </div>
 
-        <!-- 2. Super-App 7-Tool Color-Coded Quick Icon Row -->
-        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2.5 sm:gap-3 px-1">
-          <button onclick="switchView('checklist')" class="sa-squircle-wrap flex flex-col items-center gap-2 text-center group">
+        <!-- 2. Super-App 7-Tool Color-Coded Quick Icon Row (+8th Add button on mobile for symmetric 4x2) -->
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2.5 sm:gap-3 px-0.5">
+          <button onclick="switchView('checklist')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-emerald">✅</div>
             <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">เช็คลิสต์</span>
           </button>
-          <button onclick="switchView('notes')" class="sa-squircle-wrap flex flex-col items-center gap-2 text-center group">
+          <button onclick="switchView('notes')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-rose">📝</div>
             <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">โน้ต/Email</span>
           </button>
-          <button onclick="switchView('manager')" class="sa-squircle-wrap flex flex-col items-center gap-2 text-center group">
+          <button onclick="switchView('manager')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-indigo">🛡️</div>
             <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">ผู้จัดการเขต</span>
           </button>
-          <button onclick="switchView('qrhub')" class="sa-squircle-wrap flex flex-col items-center gap-2 text-center group">
+          <button onclick="switchView('qrhub')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-teal">🔗</div>
             <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">ลิงก์ & QR</span>
           </button>
-          <button onclick="switchView('iir')" class="sa-squircle-wrap flex flex-col items-center gap-2 text-center group">
+          <button onclick="switchView('iir')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-sky">📊</div>
             <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">IIR / DSR</span>
           </button>
-          <button onclick="switchView('land')" class="sa-squircle-wrap flex flex-col items-center gap-2 text-center group">
+          <button onclick="switchView('land')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-amber">🗺️</div>
             <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">ตีเส้นที่ดิน</span>
           </button>
-          <button onclick="switchView('docs')" class="sa-squircle-wrap flex flex-col items-center gap-2 text-center group">
+          <button onclick="switchView('docs')" class="sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
             <div class="sa-squircle sa-grad-violet">📄</div>
             <span class="text-[11px] sm:text-xs font-bold text-[var(--gm-text)] leading-tight">จัดการ PDF</span>
+          </button>
+          <button onclick="openAddToolModal()" class="sm:hidden sa-squircle-wrap flex flex-col items-center gap-1.5 text-center group">
+            <div class="sa-squircle bg-[var(--gm-surface)] border border-[var(--gm-border)] text-[var(--gm-accent)]">＋</div>
+            <span class="text-[11px] font-bold text-[var(--gm-text-sub)] leading-tight">เพิ่มเครื่องมือ</span>
           </button>
         </div>
 
@@ -958,7 +972,7 @@
     <!-- =======================================================================
          VIEW 1: TOOL A — คำนวณ IIR / DSR & โพย V.8 / MOBIUS
          ======================================================================= -->
-    <section id="view-iir" class="app-view hidden flex-1 overflow-y-auto px-3.5 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-10">
+    <section id="view-iir" class="app-view hidden flex-1 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 pb-28 lg:pb-10">
       <div class="max-w-[1320px] mx-auto space-y-4">
 
         <!-- Unified Tool Header & Case Presets -->
@@ -986,9 +1000,9 @@
           <div class="lg:col-span-7 space-y-4">
             <!-- 3 Modes Unified Segmented Switcher -->
             <div class="gm-segmented grid grid-cols-3 gap-1">
-              <button id="iirMode_single" onclick="setIirMode('single')" class="gm-seg-btn is-active min-h-[42px] py-2 px-2 text-xs sm:text-sm">1. ผู้กู้เดี่ยว</button>
-              <button id="iirMode_separate" onclick="setIirMode('separate')" class="gm-seg-btn min-h-[42px] py-2 px-2 text-xs sm:text-sm">2. แยกประเมินผู้ค้ำ</button>
-              <button id="iirMode_combined" onclick="setIirMode('combined')" class="gm-seg-btn min-h-[42px] py-2 px-2 text-xs sm:text-sm">3. รวมรายได้ผู้ค้ำ</button>
+              <button id="iirMode_single" onclick="setIirMode('single')" class="gm-seg-btn is-active min-h-[44px] py-2 px-1.5 sm:px-2 text-[11px] sm:text-sm leading-tight">1. ผู้กู้เดี่ยว</button>
+              <button id="iirMode_separate" onclick="setIirMode('separate')" class="gm-seg-btn min-h-[44px] py-2 px-1.5 sm:px-2 text-[11px] sm:text-sm leading-tight">2. แยกผู้ค้ำ</button>
+              <button id="iirMode_combined" onclick="setIirMode('combined')" class="gm-seg-btn min-h-[44px] py-2 px-1.5 sm:px-2 text-[11px] sm:text-sm leading-tight">3. รวมผู้ค้ำ</button>
             </div>
 
             <!-- PART 1: CHAIYO LOAN (2.2) -->
@@ -1405,11 +1419,11 @@
         </div>
 
         <div class="gm-segmented grid grid-cols-5 gap-1 max-w-4xl mx-auto">
-          <button id="ltBtn_boundary" onclick="selectLandTool('boundary')" class="gm-seg-btn is-active py-2 px-1 text-[11px] sm:text-xs">1. จุดหมุด/เส้น</button>
-          <button id="ltBtn_arrow" onclick="selectLandTool('arrow')" class="gm-seg-btn py-2 px-1 text-[11px] sm:text-xs">2. ลูกศรชี้</button>
-          <button id="ltBtn_text" onclick="selectLandTool('text')" class="gm-seg-btn py-2 px-1 text-[11px] sm:text-xs">3. ใส่ข้อความ</button>
-          <button id="ltBtn_calc" onclick="selectLandTool('calc')" class="gm-seg-btn py-2 px-1 text-[11px] sm:text-xs">4. คำนวณพื้นที่</button>
-          <button id="ltBtn_move" onclick="selectLandTool('move')" class="gm-seg-btn py-2 px-1 text-[11px] sm:text-xs">5. ย้าย/แก้ไข</button>
+          <button id="ltBtn_boundary" onclick="selectLandTool('boundary')" class="gm-seg-btn is-active min-h-[42px] py-2 px-1 text-[11px] sm:text-xs leading-tight"><span class="sm:hidden">📍 หมุด</span><span class="hidden sm:inline">1. จุดหมุด/เส้น</span></button>
+          <button id="ltBtn_arrow" onclick="selectLandTool('arrow')" class="gm-seg-btn min-h-[42px] py-2 px-1 text-[11px] sm:text-xs leading-tight"><span class="sm:hidden">➡️ ชี้</span><span class="hidden sm:inline">2. ลูกศรชี้</span></button>
+          <button id="ltBtn_text" onclick="selectLandTool('text')" class="gm-seg-btn min-h-[42px] py-2 px-1 text-[11px] sm:text-xs leading-tight"><span class="sm:hidden">🏷️ ป้าย</span><span class="hidden sm:inline">3. ใส่ข้อความ</span></button>
+          <button id="ltBtn_calc" onclick="selectLandTool('calc')" class="gm-seg-btn min-h-[42px] py-2 px-1 text-[11px] sm:text-xs leading-tight"><span class="sm:hidden">📐 พื้นที่</span><span class="hidden sm:inline">4. คำนวณพื้นที่</span></button>
+          <button id="ltBtn_move" onclick="selectLandTool('move')" class="gm-seg-btn min-h-[42px] py-2 px-1 text-[11px] sm:text-xs leading-tight"><span class="sm:hidden">✋ ย้าย</span><span class="hidden sm:inline">5. ย้าย/แก้ไข</span></button>
         </div>
       </div>
     </section>
@@ -1972,11 +1986,17 @@
           </div>
         </div>
 
+        <!-- Mobile Master-Detail Switcher for Notes (< lg only) -->
+        <div id="notesMobileSwitch" class="lg:hidden gm-segmented grid grid-cols-2 gap-1">
+          <button id="nmTab_list" onclick="setNotesMobilePane('list')" class="gm-seg-btn is-active min-h-[40px] py-2 text-xs">📋 รายการโน้ต</button>
+          <button id="nmTab_editor" onclick="setNotesMobilePane('editor')" class="gm-seg-btn min-h-[40px] py-2 text-xs">✏️ แก้ไขโน้ตที่เลือก</button>
+        </div>
+
         <!-- 2-Column Workspace: Left Notes List + Right Editor -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
           <!-- LEFT 4 COLS: Search, Filter & Notes List -->
-          <div class="lg:col-span-4 gm-card p-3.5 sm:p-4 space-y-3">
+          <div id="notesListPane" class="lg:col-span-4 gm-card p-3.5 sm:p-4 space-y-3">
             <div class="gm-field">
               <span class="pl-3 text-sm text-[var(--gm-text-sub)]">🔍</span>
               <input id="notesSearchInput" type="text" oninput="renderNotesList()" placeholder="ค้นหาหัวข้อ เนื้อหา หรือผู้รับ..." class="gm-input text-sm font-normal" />
@@ -1999,7 +2019,9 @@
           </div>
 
           <!-- RIGHT 8 COLS: Rich Note & Email Editor + Image Attachments -->
-          <div class="lg:col-span-8 gm-card p-4 sm:p-6 space-y-4">
+          <div id="notesEditorPane" class="hidden lg:block lg:col-span-8 gm-card p-4 sm:p-6 space-y-4">
+            <!-- Mobile Back to Notes List Button -->
+            <button onclick="setNotesMobilePane('list')" class="lg:hidden gm-btn gm-btn-soft px-3.5 py-1.5 text-xs">← กลับไปรายการโน้ต</button>
             <!-- Empty state if no note selected -->
             <div id="notesEmptyEditor" class="hidden py-14 text-center space-y-3">
               <div class="text-4xl">📝</div>
@@ -2101,26 +2123,23 @@
     <!-- Dynamic Custom Tools Container (iframe / Blob URL) -->
     <div id="customViewsContainer" class="hidden flex-1 flex-col overflow-hidden"></div>
 
-    <!-- Mobile Super-App Bottom Navigation Bar -->
-    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 sa-bottom-nav px-1.5 pt-1.5 pb-1 safe-bottom">
-      <div class="grid grid-cols-6 gap-0.5 max-w-md mx-auto">
-        <button id="mbNav_hub" onclick="switchView('hub')" class="sa-bnav-btn is-active flex flex-col items-center justify-center py-1 gap-0.5 text-[10px]">
-          <span class="text-base leading-none">🏠</span><span>หน้าแรก</span>
+    <!-- Mobile Super-App Bottom Navigation Bar (5 Roomy Thumb-Friendly Tabs) -->
+    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 sa-bottom-nav px-2 pt-1.5 pb-1 safe-bottom">
+      <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+        <button id="mbNav_hub" onclick="switchView('hub')" class="sa-bnav-btn is-active flex flex-col items-center justify-center py-1.5 gap-0.5 text-[10px]">
+          <span class="text-lg leading-none">🏠</span><span>หน้าแรก</span>
         </button>
-        <button id="mbNav_checklist" onclick="switchView('checklist')" class="sa-bnav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[10px]">
-          <span class="text-base leading-none">✅</span><span>เช็คลิสต์</span>
+        <button id="mbNav_checklist" onclick="switchView('checklist')" class="sa-bnav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-[10px]">
+          <span class="text-lg leading-none">✅</span><span>เช็คลิสต์</span>
         </button>
-        <button id="mbNav_qrhub" onclick="switchView('qrhub')" class="sa-bnav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[10px]">
-          <span class="text-base leading-none">🔗</span><span>ลิงก์/QR</span>
+        <button id="mbNav_notes" onclick="switchView('notes')" class="sa-bnav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-[10px]">
+          <span class="text-lg leading-none">📝</span><span>โน้ต</span>
         </button>
-        <button id="mbNav_iir" onclick="switchView('iir')" class="sa-bnav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[10px]">
-          <span class="text-base leading-none">📊</span><span>IIR/DSR</span>
+        <button id="mbNav_qrhub" onclick="switchView('qrhub')" class="sa-bnav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-[10px]">
+          <span class="text-lg leading-none">🔗</span><span>ลิงก์/QR</span>
         </button>
-        <button id="mbNav_land" onclick="switchView('land')" class="sa-bnav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[10px]">
-          <span class="text-base leading-none">🗺️</span><span>ที่ดิน</span>
-        </button>
-        <button id="mbNav_docs" onclick="switchView('docs')" class="sa-bnav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[10px]">
-          <span class="text-base leading-none">📄</span><span>PDF</span>
+        <button id="mbNav_more" onclick="openMobileSidebar()" class="sa-bnav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-[10px]">
+          <span class="text-lg leading-none">☰</span><span>ทั้งหมด</span>
         </button>
       </div>
     </nav>
@@ -2834,7 +2853,7 @@
       // Hide bottom nav on views that have their own dedicated bottom bar or full-screen iframe
       const hideOnMobile = ['iir', 'land', 'checklist', 'qrhub', 'manager'].includes(activeViewId);
       nav.classList.toggle('hidden', hideOnMobile);
-      ['hub', 'checklist', 'qrhub', 'iir', 'land', 'docs'].forEach(id => {
+      ['hub', 'checklist', 'notes', 'qrhub'].forEach(id => {
         const btn = document.getElementById('mbNav_' + id);
         if (btn) btn.classList.toggle('is-active', activeViewId === id);
       });
@@ -4079,8 +4098,8 @@
       landTool = t; landPendingArrow = null; landAimPos = null; if (t === 'boundary') landBoundaryColor = '#ff1e00'; hideLandLoupe();
       ['boundary','arrow','text','calc','move'].forEach(k => {
         document.getElementById('ltBtn_' + k).className = k === t
-          ? 'gm-seg-btn is-active py-2 px-1 text-[11px] sm:text-xs'
-          : 'gm-seg-btn py-2 px-1 text-[11px] sm:text-xs';
+          ? 'gm-seg-btn is-active min-h-[42px] py-2 px-1 text-[11px] sm:text-xs leading-tight'
+          : 'gm-seg-btn min-h-[42px] py-2 px-1 text-[11px] sm:text-xs leading-tight';
       });
       document.getElementById('landSubBoundary').className = t === 'boundary' ? 'flex items-center gap-1.5' : 'hidden';
       document.getElementById('landSubArrow').className = t === 'arrow' ? 'flex items-center gap-1.5' : 'hidden';
@@ -4852,10 +4871,28 @@
       }).join('');
     }
 
+    function setNotesMobilePane(pane) {
+      const listEl = document.getElementById('notesListPane');
+      const editEl = document.getElementById('notesEditorPane');
+      const tabL = document.getElementById('nmTab_list');
+      const tabE = document.getElementById('nmTab_editor');
+      if (!listEl || !editEl) return;
+      if (pane === 'editor') {
+        listEl.classList.add('hidden', 'lg:block');
+        editEl.classList.remove('hidden');
+      } else {
+        listEl.classList.remove('hidden');
+        editEl.classList.add('hidden', 'lg:block');
+      }
+      if (tabL) tabL.className = pane === 'list' ? 'gm-seg-btn is-active min-h-[40px] py-2 text-xs' : 'gm-seg-btn min-h-[40px] py-2 text-xs';
+      if (tabE) tabE.className = pane === 'editor' ? 'gm-seg-btn is-active min-h-[40px] py-2 text-xs' : 'gm-seg-btn min-h-[40px] py-2 text-xs';
+    }
+
     function selectNoteById(id) {
       activeNoteId = id;
       renderNotesList();
       loadActiveNoteIntoEditor();
+      if (window.innerWidth < 1024) setNotesMobilePane('editor');
     }
 
     async function createNewNote(cat = 'note') {
@@ -4878,6 +4915,7 @@
       await saveNoteToStorage(n);
       renderNotesList();
       loadActiveNoteIntoEditor();
+      if (window.innerWidth < 1024) setNotesMobilePane('editor');
       setTimeout(() => { const el = document.getElementById('noteTitleInput'); if (el) { el.focus(); el.select(); } }, 40);
       showToast(cat === 'email' ? 'สร้างร่าง Email ใหม่แล้ว' : 'สร้างโน้ตใหม่แล้ว', '📝');
     }

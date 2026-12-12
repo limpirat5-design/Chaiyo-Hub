@@ -410,3 +410,40 @@ body.chaiyo-dark .neu-btn-ai {
   color: #C4B5FD !important;
   border-color: rgba(167, 139, 250, 0.35) !important;
 }
+
+/* ==========================================================================
+   MOBILE & TABLET ERGONOMIC POLISH (Checklist + Area Manager)
+   ========================================================================== */
+@media (max-width: 640px) {
+  html, body {
+    overflow-x: hidden;
+  }
+  body > header {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+  body > header .flex-wrap {
+    gap: 0.45rem !important;
+  }
+  .neu-btn,
+  .neu-btn-orange,
+  .neu-btn-indigo {
+    min-height: 38px;
+  }
+  .panel,
+  .neu-raised,
+  .neu-slot-card {
+    border-radius: 16px !important;
+  }
+  .neu-bottom-deck {
+    padding: 0.5rem 0.65rem max(0.5rem, env(safe-area-inset-bottom)) !important;
+  }
+  .neu-product-btn,
+  .neu-product-active {
+    padding: 0.45rem 0.25rem !important;
+    border-radius: 12px !important;
+  }
+  table {
+    font-size: 11px !important;
+  }
+}

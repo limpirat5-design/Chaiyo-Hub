@@ -110,3 +110,24 @@ html.dark body > header {
 body.embedded-in-chaiyo #btn-theme-toggle {
   display: none !important;
 }
+
+/* Mobile & Tablet Ergonomic Polish (QR-Hub / Branch Links) */
+@media (max-width: 640px) {
+  html, body {
+    overflow-x: hidden;
+  }
+  body > header > div > div {
+    height: auto !important;
+    min-height: 58px;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .neu-surface {
+    border-radius: 18px !important;
+  }
+  .neu-btn,
+  .mint-pill-btn {
+    min-height: 40px;
+  }
+}
