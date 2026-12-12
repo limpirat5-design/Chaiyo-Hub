@@ -213,7 +213,7 @@ body.chaiyo-dark div[class*="bg-[#e0e5ec]"] {
   background-color: var(--gm-surface) !important;
   border-color: var(--gm-border) !important;
   color: var(--gm-text) !important;
-  border-radius: 9999px !important;
+  border-radius: 14px !important;
 }
 .neu-btn:hover {
   background-color: var(--gm-surface-hover) !important;
@@ -225,7 +225,7 @@ body.chaiyo-dark div[class*="bg-[#e0e5ec]"] {
   background: var(--gm-accent-grad) !important;
   color: var(--gm-on-accent) !important;
   border: 1px solid transparent !important;
-  border-radius: 9999px !important;
+  border-radius: 14px !important;
   box-shadow: 0 4px 12px -3px var(--gm-accent-ring) !important;
 }
 .neu-btn-orange:hover {
@@ -238,21 +238,44 @@ body.chaiyo-dark div[class*="bg-[#e0e5ec]"] {
   color: var(--gm-on-accent) !important;
 }
 
-/* Unified Active Pill & Product Selector */
+/* Unified Active Pill & Product Selector (High-Contrast Text & Icon Badge) */
 .neu-pill-active,
 .neu-product-active {
   background: var(--gm-accent-grad) !important;
   border-color: transparent !important;
   color: var(--gm-on-accent) !important;
-  box-shadow: 0 4px 12px -3px var(--gm-accent-ring) !important;
+  box-shadow: 0 6px 18px -4px var(--gm-accent-ring) !important;
 }
-.neu-pill-active span,
-.neu-pill-active i,
-.neu-pill-active svg,
-.neu-product-active span,
-.neu-product-active i,
-.neu-product-active svg {
+.neu-pill-active *,
+.neu-product-active * {
   color: var(--gm-on-accent) !important;
+}
+.neu-pill-active .text-slate-500,
+.neu-pill-active .text-slate-600,
+.neu-product-active .text-slate-500 {
+  opacity: 0.88;
+}
+.neu-pill-active .neu-inset,
+.neu-pill-active .neu-raised,
+.neu-product-active .neu-inset,
+.neu-product-active .neu-raised {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow: none !important;
+}
+body.chaiyo-dark .neu-pill-active .neu-inset,
+body.chaiyo-dark .neu-pill-active .neu-raised,
+body.chaiyo-dark .neu-product-active .neu-inset,
+body.chaiyo-dark .neu-product-active .neu-raised {
+  background: rgba(7, 25, 38, 0.16) !important;
+  border-color: rgba(7, 25, 38, 0.25) !important;
+}
+
+/* Keep Setup Modal Category & Guarantor Cards Crisp Rounded Rectangles */
+#setupModalCatGrid button,
+#setupModalGuarantorNo,
+#setupModalGuarantorYes {
+  border-radius: 18px !important;
 }
 
 .neu-product-btn {
