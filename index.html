@@ -1688,6 +1688,14 @@
               <button onclick="cycleLandArrowColor()" id="btnLandArrowColor" class="gm-btn gm-btn-danger text-[11px] px-2 py-1 rounded-lg whitespace-nowrap">🎨 แดง</button>
               <button onclick="cycleLandArrowStyle()" id="btnLandArrowStyle" class="gm-btn gm-btn-secondary text-[11px] px-2 py-1 rounded-lg whitespace-nowrap">━ ทึบ</button>
             </div>
+            <div id="landSubOverlay" class="hidden items-center gap-1">
+              <label for="landOverlayInput" class="gm-btn gm-btn-primary text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap cursor-pointer">➕ แนบรูปโฉนด</label>
+              <input id="landOverlayInput" type="file" accept="image/*" class="hidden" onchange="handleLandOverlaySelected(event)" />
+              <button onclick="addLandMagnifier()" class="gm-btn gm-btn-warn text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap" title="วางแว่นขยายชี้จุดบนภาพโฉนดหรือภาพที่ดิน">🔍 แว่นขยายชี้จุด</button>
+              <button onclick="rotateLastLandOverlay()" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="หมุนรูปโฉนด 90°">🔄 หมุน</button>
+              <button onclick="scaleLastLandOverlay(-0.05)" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="ย่อรูปโฉนด">− ย่อ</button>
+              <button onclick="scaleLastLandOverlay(0.05)" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="ขยายรูปโฉนด">+ ขยาย</button>
+            </div>
             <div id="landSubText" class="hidden items-center gap-1">
               <button data-text-style="whiteBox" onclick="setLandTextStyle('whiteBox')" class="land-text-style gm-btn gm-btn-primary text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">⬜ กล่องขาว</button>
               <button data-text-style="yellowBadge" onclick="setLandTextStyle('yellowBadge')" class="land-text-style gm-btn gm-btn-warn text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">🟨 ป้ายเหลือง</button>
@@ -1710,27 +1718,31 @@
             </div>
           </div>
 
-          <!-- Tier 2: Slim 5-Tool Studio Dock -->
-          <div class="land-tool-dock grid grid-cols-5 gap-1">
+          <!-- Tier 2: Slim 6-Tool Studio Dock -->
+          <div class="land-tool-dock grid grid-cols-6 gap-1">
             <button id="ltBtn_boundary" onclick="selectLandTool('boundary')" class="land-tool-btn is-active btn-press">
               <span class="text-sm leading-none">📍</span>
-              <span class="text-[11px] leading-tight">หมุด/เส้น</span>
+              <span class="text-[10px] sm:text-[11px] leading-tight truncate">หมุด/เส้น</span>
             </button>
             <button id="ltBtn_arrow" onclick="selectLandTool('arrow')" class="land-tool-btn btn-press">
               <span class="text-sm leading-none">➡️</span>
-              <span class="text-[11px] leading-tight">ลูกศร</span>
+              <span class="text-[10px] sm:text-[11px] leading-tight truncate">ลูกศร</span>
+            </button>
+            <button id="ltBtn_overlay" onclick="selectLandTool('overlay')" class="land-tool-btn btn-press">
+              <span class="text-sm leading-none">🖼️</span>
+              <span class="text-[10px] sm:text-[11px] leading-tight truncate">แนบโฉนด</span>
             </button>
             <button id="ltBtn_text" onclick="selectLandTool('text')" class="land-tool-btn btn-press">
               <span class="text-sm leading-none">🏷️</span>
-              <span class="text-[11px] leading-tight">ข้อความ</span>
+              <span class="text-[10px] sm:text-[11px] leading-tight truncate">ข้อความ</span>
             </button>
             <button id="ltBtn_calc" onclick="selectLandTool('calc')" class="land-tool-btn btn-press">
               <span class="text-sm leading-none">📐</span>
-              <span class="text-[11px] leading-tight">พื้นที่</span>
+              <span class="text-[10px] sm:text-[11px] leading-tight truncate">พื้นที่</span>
             </button>
             <button id="ltBtn_move" onclick="selectLandTool('move')" class="land-tool-btn btn-press">
               <span class="text-sm leading-none">✋</span>
-              <span class="text-[11px] leading-tight">ย้าย/แก้</span>
+              <span class="text-[10px] sm:text-[11px] leading-tight truncate">ย้าย/แก้</span>
             </button>
           </div>
         </div>
@@ -2666,6 +2678,49 @@
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="submitLandPinModal(false)" class="gm-btn gm-btn-secondary py-2.5 text-xs">ไม่ใส่เลข (เส้นล้วน)</button>
         <button type="button" onclick="submitLandPinModal(true)" class="gm-btn gm-btn-primary py-2.5 text-xs">ตกลงใส่ป้าย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Land Overlay & Magnifier Edit Modal -->
+  <div id="landMagOverlayModal" onclick="if(event.target===this) closeLandMagOverlayModal()" class="fixed inset-0 z-50 hidden items-center justify-center gm-modal-backdrop p-4">
+    <div class="gm-modal-panel w-full max-w-sm p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="lmoHeading" class="font-bold text-base">ปรับแต่งแว่นขยายชี้จุด</h3>
+        <button type="button" onclick="deleteLandMagOverlayItem()" class="gm-btn gm-btn-danger text-xs px-3 py-1">🗑️ ลบ</button>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-[var(--gm-text-sub)] mb-1">ข้อความป้ายกำกับ (เว้นว่างได้)</label>
+        <div class="gm-field"><input id="lmoLabelInput" type="text" placeholder="เช่น เส้นเขตด้านนี้ / ภาพโฉนด" class="gm-input text-xs font-bold" /></div>
+      </div>
+      <div id="lmoMagControls" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--gm-text-sub)] mb-1">กำลังขยาย (Zoom)</label>
+            <select id="lmoMagZoom" class="gm-select text-xs">
+              <option value="2">2x (มุมกว้าง)</option>
+              <option value="3" selected>3x (แนะนำ)</option>
+              <option value="4.5">4.5x (ซูมลึก)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[var(--gm-text-sub)] mb-1">ขนาดวงแว่นขยาย</label>
+            <select id="lmoMagSize" class="gm-select text-xs">
+              <option value="0.09">เล็ก</option>
+              <option value="0.125" selected>กลาง (แนะนำ)</option>
+              <option value="0.165">ใหญ่</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="lmoOverlayControls" class="hidden grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="rotateEditingLandOverlay()" class="gm-btn gm-btn-secondary py-2 text-xs">🔄 หมุน 90°</button>
+        <button type="button" onclick="scaleEditingLandOverlay(-0.05)" class="gm-btn gm-btn-secondary py-2 text-xs">− ย่อลง</button>
+        <button type="button" onclick="scaleEditingLandOverlay(0.05)" class="gm-btn gm-btn-secondary py-2 text-xs">+ ขยายขึ้น</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeLandMagOverlayModal()" class="gm-btn gm-btn-secondary py-2 text-xs">ยกเลิก</button>
+        <button type="button" onclick="saveLandMagOverlayModal()" class="gm-btn gm-btn-primary py-2 text-xs">✓ บันทึก</button>
       </div>
     </div>
   </div>
@@ -4314,6 +4369,25 @@
     let landDrag = null, landAimPos = null, landPendingArrow = null, landDownPos = null, landMoved = false;
     let landModalCb = null, landModalDelCb = null;
     let landAutoSaveTimer = null;
+    let landEditingMagOverlay = null;
+    const landOverlayImgCache = new Map();
+
+    function getLandOverlayImage(src) {
+      if (!src) return null;
+      const cached = landOverlayImgCache.get(src);
+      if (cached) return cached.complete && cached.naturalWidth > 0 ? cached : null;
+      const im = new Image();
+      im.onload = () => { if (activeViewId === 'land') renderLandCanvas(); };
+      im.src = src;
+      landOverlayImgCache.set(src, im);
+      return im.complete && im.naturalWidth > 0 ? im : null;
+    }
+
+    function serializeLandOverlays(list) {
+      return (list || []).map(o => ({
+        id: o.id, src: o.src, x: o.x, y: o.y, w: o.w, h: o.h, rot: o.rot || 0, caption: o.caption || ''
+      }));
+    }
 
     const LAND_DB_NAME = 'ChaiyoLandDB_v1';
     const LAND_DB_STORE = 'workspace';
@@ -4344,7 +4418,8 @@
             updatedAt: Date.now(),
             photos: landPhotos.map(p => ({
               id: p.id, name: p.name, src: p.img ? p.img.src : '',
-              polylines: p.polylines || [], arrows: p.arrows || [], textAnnotations: p.textAnnotations || []
+              polylines: p.polylines || [], arrows: p.arrows || [], textAnnotations: p.textAnnotations || [],
+              overlays: serializeLandOverlays(p.overlays), magnifiers: p.magnifiers || []
             }))
           };
           const db = await openLandDB();
@@ -4396,6 +4471,8 @@
                 polylines: item.polylines || [{ points: [], closed: true, color: '#ff1e00', widthScale: 1 }],
                 arrows: item.arrows || [],
                 textAnnotations: item.textAnnotations || [],
+                overlays: serializeLandOverlays(item.overlays),
+                magnifiers: item.magnifiers || [],
                 history: [],
                 redoHistory: []
               });
@@ -4551,27 +4628,193 @@
     }
 
     function selectLandTool(t) {
-      landTool = t; landPendingArrow = null; landAimPos = null; if (t === 'boundary') landBoundaryColor = '#ff1e00'; hideLandLoupe();
-      ['boundary','arrow','text','calc','move'].forEach(k => {
-        document.getElementById('ltBtn_' + k).className = k === t
-          ? 'land-tool-btn is-active btn-press'
-          : 'land-tool-btn btn-press';
+      landTool = t; landPendingArrow = null; landAimPos = null; hideLandLoupe();
+      ['boundary','arrow','overlay','text','calc','move'].forEach(k => {
+        const el = document.getElementById('ltBtn_' + k);
+        if (el) el.className = k === t ? 'land-tool-btn is-active btn-press' : 'land-tool-btn btn-press';
       });
-      document.getElementById('landSubBoundary').className = t === 'boundary' ? 'flex items-center gap-1.5' : 'hidden';
-      document.getElementById('landSubArrow').className = t === 'arrow' ? 'flex items-center gap-1.5' : 'hidden';
-      document.getElementById('landSubText').className = t === 'text' ? 'flex items-center gap-1.5' : 'hidden';
-      document.getElementById('landSubCalc').className = t === 'calc' ? 'flex items-center gap-1.5' : 'hidden';
-      document.getElementById('landSubMove').className = t === 'move' ? 'flex items-center gap-1.5' : 'hidden';
+      document.getElementById('landSubBoundary').className = t === 'boundary' ? 'flex items-center gap-1' : 'hidden';
+      document.getElementById('landSubArrow').className = t === 'arrow' ? 'flex items-center gap-1' : 'hidden';
+      document.getElementById('landSubOverlay').className = t === 'overlay' ? 'flex items-center gap-1' : 'hidden';
+      document.getElementById('landSubText').className = t === 'text' ? 'flex items-center gap-1' : 'hidden';
+      document.getElementById('landSubCalc').className = t === 'calc' ? 'flex items-center gap-1' : 'hidden';
+      document.getElementById('landSubMove').className = t === 'move' ? 'flex items-center gap-1' : 'hidden';
       const guides = {
-        boundary: 'แตะหรือลากเพื่อเล็งจุดหมุด (มีแว่นขยาย 2.5x) • แตะจุดเดิมเพื่อแก้เลขหมุด',
+        boundary: landBoundaryMode === 'line'
+          ? 'โหมดเส้นล้วน: แตะลากต่อเนื่องได้เลย ไม่มีจุดกลม • ชิดขอบภาพดูดชนขอบอัตโนมัติ'
+          : 'โหมดปักหมุด • ลากชิดขอบภาพจะดูดชนขอบอัตโนมัติ • แตะจุดเดิมเพื่อแก้/ซ่อนจุด',
         arrow: 'แตะจุดเริ่มต้นแล้วลากไปปลายลูกศร • แตะลูกศรเดิมเพื่อแก้ข้อความ',
+        overlay: 'แนบภาพโฉนดแล้วลากย้าย/ย่อขยายมุมขวาล่าง • ใช้ "🔍 แว่นขยายชี้จุด" ซูมชี้เส้นเขตได้!',
         text: 'แตะตำแหน่งที่ต้องการวางป้ายข้อความบนภาพ',
-        calc: 'กด "เครื่องคำนวณที่ดิน & บ้าน" เพื่อแปะการ์ดสรุป หรือ "ตีกรอบตัวบ้าน" สีเหลือง',
-        move: 'ลากจุดหมุดหรือป้ายเพื่อย้ายตำแหน่ง • แตะ 1 ครั้งเพื่อแก้ไขหรือลบ'
+        calc: 'กด "คำนวณที่ดิน & บ้าน" เพื่อแปะการ์ดสรุป หรือ "ตีกรอบบ้าน" สีเหลือง',
+        move: 'ลากจุด/ป้าย/รูปโฉนด/แว่นขยายเพื่อย้าย • แตะ 1 ครั้งเพื่อแก้ไขหรือลบ'
       };
       const gp = document.getElementById('landGuidePill');
       if (gp && guides[t]) gp.textContent = guides[t];
       renderLandCanvas();
+    }
+
+    async function handleLandOverlaySelected(e) {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      const p = getActiveLandPhoto();
+      if (!f || !p) return;
+      try {
+        const imgObj = await loadImageFromFile(f);
+        // Resize inset image neatly to max 1000px for crisp zoom & fast storage
+        const maxSide = 1000;
+        let iw = imgObj.width, ih = imgObj.height;
+        if (Math.max(iw, ih) > maxSide) {
+          const s = maxSide / Math.max(iw, ih);
+          iw = Math.round(iw * s); ih = Math.round(ih * s);
+        }
+        const c = document.createElement('canvas'); c.width = iw; c.height = ih;
+        const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, iw, ih); g.drawImage(imgObj, 0, 0, iw, ih);
+        const dataUrl = c.toDataURL('image/jpeg', 0.88);
+        getLandOverlayImage(dataUrl);
+        if (!p.overlays) p.overlays = [];
+        pushLandHistory(p);
+        const canvasAspect = p.img.width / p.img.height;
+        const ovAspect = iw / ih;
+        const normW = 0.32;
+        const normH = Math.min(0.48, (normW * canvasAspect) / ovAspect);
+        const finalW = (normH * ovAspect) / canvasAspect;
+        p.overlays.push({
+          id: 'ov_' + Date.now(),
+          src: dataUrl,
+          x: Math.max(0.03, 0.97 - finalW),
+          y: 0.04,
+          w: finalW,
+          h: normH,
+          rot: 0,
+          caption: '📄 ภาพโฉนด'
+        });
+        renderLandCanvas();
+        scheduleLandAutoSave();
+        showToast('แนบภาพโฉนดแล้ว! ลากย้าย ย่อขยายมุมขวาล่าง หรือกด "🔍 แว่นขยายชี้จุด" ได้เลย', '🖼️');
+      } catch (err) {
+        showToast('ไม่สามารถเปิดรูปภาพนี้ได้', '⚠️');
+      }
+    }
+
+    function addLandMagnifier() {
+      const p = getActiveLandPhoto();
+      if (!p) return;
+      if (!p.magnifiers) p.magnifiers = [];
+      pushLandHistory(p);
+      // If an overlay (deed) exists, default target right onto the center of the latest deed!
+      const lastOv = (p.overlays && p.overlays.length) ? p.overlays[p.overlays.length - 1] : null;
+      const srcX = lastOv ? Math.min(0.92, Math.max(0.08, lastOv.x + lastOv.w * 0.5)) : 0.50;
+      const srcY = lastOv ? Math.min(0.92, Math.max(0.08, lastOv.y + lastOv.h * 0.5)) : 0.50;
+      const lensX = srcX > 0.5 ? Math.max(0.20, srcX - 0.28) : Math.min(0.80, srcX + 0.28);
+      const lensY = srcY > 0.5 ? Math.max(0.22, srcY - 0.22) : Math.min(0.76, srcY + 0.26);
+      p.magnifiers.push({
+        id: 'mag_' + Date.now(),
+        srcX, srcY, lensX, lensY,
+        radius: 0.125,
+        zoom: 3,
+        color: '#ff1e00',
+        label: lastOv ? 'เส้นเขตด้านนี้' : 'ขยายจุดสำคัญ'
+      });
+      renderLandCanvas();
+      scheduleLandAutoSave();
+      showToast('วางแว่นขยายแล้ว! ลากวงกลมเล็กไปชี้เส้นเขตบนโฉนด และลากวงใหญ่ไปวางตำแหน่งที่ต้องการ', '🔍');
+    }
+
+    function rotateLastLandOverlay() {
+      const p = getActiveLandPhoto();
+      if (!p || !p.overlays || !p.overlays.length) return showToast('กรุณาแนบรูปโฉนดก่อนครับ', 'ℹ️');
+      pushLandHistory(p);
+      const ov = p.overlays[p.overlays.length - 1];
+      ov.rot = ((ov.rot || 0) + 90) % 360;
+      const canvasAspect = p.img.width / p.img.height;
+      const oldW = ov.w, oldH = ov.h;
+      ov.w = (oldH / canvasAspect);
+      ov.h = (oldW * canvasAspect);
+      renderLandCanvas(); scheduleLandAutoSave();
+    }
+
+    function scaleLastLandOverlay(delta) {
+      const p = getActiveLandPhoto();
+      if (!p || !p.overlays || !p.overlays.length) return showToast('กรุณาแนบรูปโฉนดก่อนครับ', 'ℹ️');
+      pushLandHistory(p);
+      const ov = p.overlays[p.overlays.length - 1];
+      const nextW = Math.max(0.12, Math.min(0.75, ov.w + delta));
+      const ratio = nextW / ov.w;
+      ov.w = nextW;
+      ov.h = Math.max(0.10, Math.min(0.80, ov.h * ratio));
+      renderLandCanvas(); scheduleLandAutoSave();
+    }
+
+    function openLandMagOverlayModal(kind, idx) {
+      const p = getActiveLandPhoto();
+      if (!p) return;
+      landEditingMagOverlay = { kind, idx };
+      const isMag = kind === 'mag';
+      const item = isMag ? p.magnifiers[idx] : p.overlays[idx];
+      if (!item) return;
+      document.getElementById('lmoHeading').textContent = isMag ? '🔍 ปรับแต่งแว่นขยายชี้จุด' : '🖼️ ปรับแต่งภาพโฉนดที่แนบ';
+      document.getElementById('lmoLabelInput').value = isMag ? (item.label || '') : (item.caption || '');
+      document.getElementById('lmoMagControls').classList.toggle('hidden', !isMag);
+      document.getElementById('lmoOverlayControls').classList.toggle('hidden', isMag);
+      if (isMag) {
+        document.getElementById('lmoMagZoom').value = String(item.zoom || 3);
+        document.getElementById('lmoMagSize').value = String(item.radius || 0.125);
+      }
+      const m = document.getElementById('landMagOverlayModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeLandMagOverlayModal() {
+      document.getElementById('landMagOverlayModal').classList.add('hidden');
+      landEditingMagOverlay = null;
+    }
+    function saveLandMagOverlayModal() {
+      const p = getActiveLandPhoto();
+      if (!p || !landEditingMagOverlay) return closeLandMagOverlayModal();
+      const { kind, idx } = landEditingMagOverlay;
+      pushLandHistory(p);
+      const label = document.getElementById('lmoLabelInput').value.trim();
+      if (kind === 'mag' && p.magnifiers[idx]) {
+        p.magnifiers[idx].label = label;
+        p.magnifiers[idx].zoom = parseFloat(document.getElementById('lmoMagZoom').value) || 3;
+        p.magnifiers[idx].radius = parseFloat(document.getElementById('lmoMagSize').value) || 0.125;
+      } else if (kind === 'overlay' && p.overlays[idx]) {
+        p.overlays[idx].caption = label;
+      }
+      renderLandCanvas(); scheduleLandAutoSave(); closeLandMagOverlayModal();
+    }
+    function rotateEditingLandOverlay() {
+      const p = getActiveLandPhoto();
+      if (!p || !landEditingMagOverlay || landEditingMagOverlay.kind !== 'overlay') return;
+      const ov = p.overlays[landEditingMagOverlay.idx];
+      if (!ov) return;
+      pushLandHistory(p);
+      ov.rot = ((ov.rot || 0) + 90) % 360;
+      const canvasAspect = p.img.width / p.img.height;
+      const oldW = ov.w, oldH = ov.h;
+      ov.w = oldH / canvasAspect; ov.h = oldW * canvasAspect;
+      renderLandCanvas(); scheduleLandAutoSave();
+    }
+    function scaleEditingLandOverlay(delta) {
+      const p = getActiveLandPhoto();
+      if (!p || !landEditingMagOverlay || landEditingMagOverlay.kind !== 'overlay') return;
+      const ov = p.overlays[landEditingMagOverlay.idx];
+      if (!ov) return;
+      pushLandHistory(p);
+      const nextW = Math.max(0.12, Math.min(0.75, ov.w + delta));
+      const ratio = nextW / ov.w;
+      ov.w = nextW; ov.h = Math.max(0.10, Math.min(0.80, ov.h * ratio));
+      renderLandCanvas(); scheduleLandAutoSave();
+    }
+    function deleteLandMagOverlayItem() {
+      const p = getActiveLandPhoto();
+      if (!p || !landEditingMagOverlay) return closeLandMagOverlayModal();
+      const { kind, idx } = landEditingMagOverlay;
+      pushLandHistory(p);
+      if (kind === 'mag') p.magnifiers.splice(idx, 1);
+      else if (kind === 'overlay') p.overlays.splice(idx, 1);
+      renderLandCanvas(); scheduleLandAutoSave(); closeLandMagOverlayModal();
+      showToast(kind === 'mag' ? 'ลบแว่นขยายแล้ว' : 'ลบรูปโฉนดที่แนบแล้ว', '🗑️');
     }
     function setLandArrowPreset(p) {
       landArrowPreset = p;
@@ -4667,7 +4910,10 @@
     function toggleLandLoop() { const p = getActiveLandPhoto(); if (!p || !p.polylines.length) return; pushLandHistory(p); const poly = p.polylines[p.polylines.length - 1]; poly.closed = !poly.closed; document.getElementById('btnLandLoop').textContent = `🔗 ปิดกรอบ: ${poly.closed ? 'เปิด' : 'ปิด'}`; renderLandCanvas(); scheduleLandAutoSave(); }
     function pushLandHistory(p) {
       if (!p.history) p.history = [];
-      p.history.push(JSON.stringify({ polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations }));
+      p.history.push(JSON.stringify({
+        polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations,
+        overlays: serializeLandOverlays(p.overlays), magnifiers: p.magnifiers || []
+      }));
       if (p.history.length > 35) p.history.shift();
       p.redoHistory = [];
     }
@@ -4675,23 +4921,31 @@
       const p = getActiveLandPhoto();
       if (!p || !p.history || !p.history.length) return showToast('ไม่มีรายการให้ย้อนกลับ', 'ℹ️');
       if (!p.redoHistory) p.redoHistory = [];
-      p.redoHistory.push(JSON.stringify({ polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations }));
+      p.redoHistory.push(JSON.stringify({
+        polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations,
+        overlays: serializeLandOverlays(p.overlays), magnifiers: p.magnifiers || []
+      }));
       const prev = JSON.parse(p.history.pop());
       p.polylines = prev.polylines; p.arrows = prev.arrows; p.textAnnotations = prev.textAnnotations || [];
+      p.overlays = prev.overlays || []; p.magnifiers = prev.magnifiers || [];
       renderLandCanvas(); scheduleLandAutoSave(); showToast('ย้อนกลับ 1 ขั้นตอน', '↩️');
     }
     function redoLandAction() {
       const p = getActiveLandPhoto();
       if (!p || !p.redoHistory || !p.redoHistory.length) return showToast('ไม่มีรายการให้ทำซ้ำ', 'ℹ️');
       if (!p.history) p.history = [];
-      p.history.push(JSON.stringify({ polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations }));
+      p.history.push(JSON.stringify({
+        polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations,
+        overlays: serializeLandOverlays(p.overlays), magnifiers: p.magnifiers || []
+      }));
       const next = JSON.parse(p.redoHistory.pop());
       p.polylines = next.polylines; p.arrows = next.arrows; p.textAnnotations = next.textAnnotations || [];
+      p.overlays = next.overlays || []; p.magnifiers = next.magnifiers || [];
       renderLandCanvas(); scheduleLandAutoSave(); showToast('ทำซ้ำ 1 ขั้นตอน', '↪️');
     }
     function openLandClearConfirm() { const m = document.getElementById('landClearModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeLandClearConfirm() { document.getElementById('landClearModal').classList.add('hidden'); }
-    function executeLandClear() { closeLandClearConfirm(); const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); p.polylines = [{ points: [], closed: true, color: landBoundaryColor, widthScale: landBoundaryWidth }]; p.arrows = []; p.textAnnotations = []; renderLandCanvas(); scheduleLandAutoSave(); showToast('ล้างเส้นทั้งหมดแล้ว', '🗑️'); }
+    function executeLandClear() { closeLandClearConfirm(); const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); p.polylines = [{ points: [], closed: true, color: landBoundaryColor, widthScale: landBoundaryWidth }]; p.arrows = []; p.textAnnotations = []; p.overlays = []; p.magnifiers = []; renderLandCanvas(); scheduleLandAutoSave(); showToast('ล้างเส้นและรูปซ้อนทั้งหมดแล้ว', '🗑️'); }
 
     function updateLandLoupe(cx, cy, nx, ny) {
       landLoupe.classList.remove('hidden'); landLoupe.classList.add('flex');
@@ -4716,9 +4970,18 @@
       return { x, y };
     }
 
-    function landHitTest(p, x, y) {
+    function landHitTest(p, x, y, allowOverlay = true) {
       const rad = 0.048;
+      // 1. Magnifier target & lens (topmost)
+      for (let i = (p.magnifiers || []).length - 1; i >= 0; i--) {
+        const m = p.magnifiers[i];
+        if (Math.hypot(x - m.srcX, y - m.srcY) < 0.042) return { type: 'magSrc', idx: i };
+        const lensR = (m.radius || 0.125) * 1.1;
+        if (Math.hypot(x - m.lensX, y - m.lensY) < lensR) return { type: 'magLens', idx: i, offX: x - m.lensX, offY: y - m.lensY };
+      }
+      // 2. Text annotations
       for (let i = (p.textAnnotations || []).length - 1; i >= 0; i--) { const t = p.textAnnotations[i]; if (Math.abs(x - t.x) < (t.isSummaryCard ? 0.16 : 0.1) && Math.abs(y - t.y) < (t.isSummaryCard ? 0.08 : 0.045)) return { type: 'text', idx: i }; }
+      // 3. Polylines & pins
       for (let pi = p.polylines.length - 1; pi >= 0; pi--) {
         const pts = p.polylines[pi].points;
         for (let i = pts.length - 1; i >= 0; i--) {
@@ -4726,11 +4989,20 @@
           if (Math.hypot(x - pts[i].x, y - pts[i].y) < rad) return { type: 'point', pi, i };
         }
       }
+      // 4. Arrows
       for (let ai = p.arrows.length - 1; ai >= 0; ai--) {
         const a = p.arrows[ai];
         if (a.text && Math.abs(x - a.labelX) < 0.1 && Math.abs(y - a.labelY) < 0.045) return { type: 'arrowLabel', ai };
         if (Math.hypot(x - a.startX, y - a.startY) < rad) return { type: 'arrowStart', ai };
         if (Math.hypot(x - a.endX, y - a.endY) < rad) return { type: 'arrowEnd', ai };
+      }
+      // 5. Inset Overlay images (resize handle + body) — only hit when in overlay/move tool so user can draw lines ON TOP of deed!
+      if (allowOverlay) {
+        for (let i = (p.overlays || []).length - 1; i >= 0; i--) {
+          const ov = p.overlays[i];
+          if (Math.hypot(x - (ov.x + ov.w), y - (ov.y + ov.h)) < 0.045) return { type: 'overlayResize', idx: i };
+          if (x >= ov.x && x <= ov.x + ov.w && y >= ov.y && y <= ov.y + ov.h) return { type: 'overlay', idx: i, offX: x - ov.x, offY: y - ov.y };
+        }
       }
       return null;
     }
@@ -4742,11 +5014,12 @@
         const p = getActiveLandPhoto(); if (!p) return;
         landPointerActive = true;
         const { x, y } = getLandNorm(cx, cy); landDownPos = { x, y }; landMoved = false;
-        const hit = landHitTest(p, x, y);
-        if (landTool === 'move' || (hit && landTool === 'boundary')) {
+        const allowOv = (landTool === 'move' || landTool === 'overlay');
+        const hit = landHitTest(p, x, y, allowOv);
+        if (landTool === 'move' || landTool === 'overlay' || (hit && landTool === 'boundary')) {
           if (hit) {
             pushLandHistory(p); landDrag = hit;
-            if (['point','arrowStart','arrowEnd'].includes(hit.type)) updateLandLoupe(cx, cy, x, y);
+            if (['point','arrowStart','arrowEnd','magSrc'].includes(hit.type)) updateLandLoupe(cx, cy, x, y);
           } else if (landTool === 'move' && landZoom > 1) {
             landPanDrag = { startX: cx, startY: cy, origX: landPanX, origY: landPanY };
           }
@@ -4787,6 +5060,31 @@
         else if (landDrag.type === 'arrowEnd') { p.arrows[landDrag.ai].endX = x; p.arrows[landDrag.ai].endY = y; renderLandCanvas(); updateLandLoupe(cx, cy, x, y); }
         else if (landDrag.type === 'arrowLabel') { p.arrows[landDrag.ai].labelX = x; p.arrows[landDrag.ai].labelY = y; renderLandCanvas(); }
         else if (landDrag.type === 'text') { p.textAnnotations[landDrag.idx].x = x; p.textAnnotations[landDrag.idx].y = y; renderLandCanvas(); }
+        else if (landDrag.type === 'overlay') {
+          const ov = p.overlays[landDrag.idx];
+          ov.x = Math.max(0, Math.min(1 - ov.w, x - (landDrag.offX || 0)));
+          ov.y = Math.max(0, Math.min(1 - ov.h, y - (landDrag.offY || 0)));
+          renderLandCanvas();
+        }
+        else if (landDrag.type === 'overlayResize') {
+          const ov = p.overlays[landDrag.idx];
+          const newW = Math.max(0.10, Math.min(0.85, x - ov.x));
+          const ratio = newW / (ov.w || 0.25);
+          ov.w = newW;
+          ov.h = Math.max(0.08, Math.min(0.85, ov.h * ratio));
+          renderLandCanvas();
+        }
+        else if (landDrag.type === 'magSrc') {
+          const m = p.magnifiers[landDrag.idx];
+          m.srcX = x; m.srcY = y;
+          renderLandCanvas(); updateLandLoupe(cx, cy, x, y);
+        }
+        else if (landDrag.type === 'magLens') {
+          const m = p.magnifiers[landDrag.idx];
+          m.lensX = Math.max(0.06, Math.min(0.94, x - (landDrag.offX || 0)));
+          m.lensY = Math.max(0.06, Math.min(0.94, y - (landDrag.offY || 0)));
+          renderLandCanvas();
+        }
       };
       const onUp = (cx, cy) => {
         if (!landPointerActive) return;
@@ -4898,7 +5196,116 @@
           onOk: (use, val) => { if (!use || !val.trim()) return; pushLandHistory(p); t.text = val.trim(); renderLandCanvas(); scheduleLandAutoSave(); },
           onDel: () => { pushLandHistory(p); p.textAnnotations.splice(hit.idx, 1); renderLandCanvas(); scheduleLandAutoSave(); }
         });
+      } else if (hit.type === 'magLens' || hit.type === 'magSrc') {
+        openLandMagOverlayModal('mag', hit.idx);
+      } else if (hit.type === 'overlay' || hit.type === 'overlayResize') {
+        openLandMagOverlayModal('overlay', hit.idx);
       }
+    }
+
+    function drawLandOverlayItem(c, ov, w, h, sc, showHandle) {
+      const im = getLandOverlayImage(ov.src);
+      const ox = ov.x * w, oy = ov.y * h, ow = ov.w * w, oh = ov.h * h;
+      c.save();
+      c.shadowColor = 'rgba(15, 23, 42, 0.38)'; c.shadowBlur = 14 * sc; c.shadowOffsetY = 4 * sc;
+      c.fillStyle = '#ffffff';
+      const pad = 6 * sc;
+      c.beginPath(); c.roundRect(ox - pad, oy - pad, ow + pad * 2, oh + pad * 2, 10 * sc); c.fill();
+      c.shadowColor = 'transparent';
+      c.lineWidth = 2.5 * sc; c.strokeStyle = '#0284c7'; c.stroke();
+      if (im) {
+        c.save();
+        c.beginPath(); c.roundRect(ox, oy, ow, oh, 6 * sc); c.clip();
+        const rot = (ov.rot || 0) * Math.PI / 180;
+        c.translate(ox + ow / 2, oy + oh / 2);
+        c.rotate(rot);
+        if ((ov.rot || 0) % 180 === 90) c.drawImage(im, -oh / 2, -ow / 2, oh, ow);
+        else c.drawImage(im, -ow / 2, -oh / 2, ow, oh);
+        c.restore();
+      }
+      if (ov.caption) {
+        c.font = `700 ${Math.round(16 * sc)}px ${LAND_CANVAS_FONT}`;
+        const tw = getLandTextWidth(c, ov.caption) + 22 * sc;
+        const th = 28 * sc;
+        const cx = ox + ow / 2, cy = oy + oh + pad + th / 2 + 4 * sc;
+        c.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        c.beginPath(); c.roundRect(cx - tw / 2, cy - th / 2, tw, th, 8 * sc); c.fill();
+        c.fillStyle = '#ffffff';
+        drawLandCenteredText(c, ov.caption, cx, cy);
+      }
+      if (showHandle) {
+        c.fillStyle = '#0284c7';
+        c.beginPath(); c.arc(ox + ow, oy + oh, 10 * sc, 0, Math.PI * 2); c.fill();
+        c.lineWidth = 2.5 * sc; c.strokeStyle = '#ffffff'; c.stroke();
+      }
+      c.restore();
+    }
+
+    function drawLandMagnifierItem(c, snapCanvas, m, w, h, sc) {
+      const sx = m.srcX * w, sy = m.srcY * h;
+      const lx = m.lensX * w, ly = m.lensY * h;
+      const minDim = Math.min(w, h);
+      const R = (m.radius || 0.125) * minDim;
+      const zoom = m.zoom || 3;
+      const col = m.color || '#ff1e00';
+      const targetR = Math.max(10, R / zoom);
+      c.save();
+      // Connecting pointer line from target ring edge to lens edge
+      const ang = Math.atan2(ly - sy, lx - sx);
+      const dist = Math.hypot(lx - sx, ly - sy);
+      if (dist > targetR + R * 0.8) {
+        c.beginPath();
+        c.moveTo(sx + Math.cos(ang) * targetR, sy + Math.sin(ang) * targetR);
+        c.lineTo(lx - Math.cos(ang) * R, ly - Math.sin(ang) * R);
+        c.strokeStyle = col; c.lineWidth = Math.max(3.5, 5 * sc); c.lineCap = 'round'; c.stroke();
+      }
+      // Small target ring on deed/photo
+      c.beginPath(); c.arc(sx, sy, targetR, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(255, 30, 0, 0.10)'; c.fill();
+      c.lineWidth = Math.max(2.5, 3.5 * sc); c.strokeStyle = col; c.stroke();
+      // Magnified lens circle with shadow
+      c.save();
+      c.shadowColor = 'rgba(15, 23, 42, 0.42)'; c.shadowBlur = 16 * sc; c.shadowOffsetY = 5 * sc;
+      c.beginPath(); c.arc(lx, ly, R, 0, Math.PI * 2);
+      c.fillStyle = '#0f172a'; c.fill();
+      c.restore();
+      // Clip and draw magnified snapshot inside lens
+      c.save();
+      c.beginPath(); c.arc(lx, ly, R - 3 * sc, 0, Math.PI * 2); c.clip();
+      const sw = (R * 2) / zoom, sh = (R * 2) / zoom;
+      c.drawImage(snapCanvas, sx - sw / 2, sy - sh / 2, sw, sh, lx - R, ly - R, R * 2, R * 2);
+      // Crisp center reticle dot inside lens
+      c.beginPath(); c.arc(lx, ly, 4.5 * sc, 0, Math.PI * 2);
+      c.fillStyle = col; c.fill();
+      c.lineWidth = 1.5 * sc; c.strokeStyle = '#ffffff'; c.stroke();
+      c.restore();
+      // Outer crisp white + colored bezel
+      c.beginPath(); c.arc(lx, ly, R, 0, Math.PI * 2);
+      c.lineWidth = Math.max(5, 7 * sc); c.strokeStyle = '#ffffff'; c.stroke();
+      c.beginPath(); c.arc(lx, ly, R + 2 * sc, 0, Math.PI * 2);
+      c.lineWidth = Math.max(2.5, 3.5 * sc); c.strokeStyle = col; c.stroke();
+      // Zoom badge at top of lens
+      const zTxt = `${zoom}x`;
+      c.font = `800 ${Math.round(14 * sc)}px ${LAND_CANVAS_FONT}`;
+      const zw = getLandTextWidth(c, zTxt) + 16 * sc, zh = 22 * sc;
+      c.fillStyle = col;
+      c.beginPath(); c.roundRect(lx - zw / 2, ly - R - zh / 2, zw, zh, 99); c.fill();
+      c.fillStyle = '#ffffff';
+      drawLandCenteredText(c, zTxt, lx, ly - R);
+      // Optional caption pill below lens
+      if (m.label) {
+        c.font = `800 ${Math.round(18 * sc)}px ${LAND_CANVAS_FONT}`;
+        const lw = getLandTextWidth(c, m.label) + 26 * sc, lh = 32 * sc;
+        const by = ly + R + lh / 2 + 6 * sc;
+        c.fillStyle = '#ffffff';
+        c.shadowColor = 'rgba(0,0,0,0.28)'; c.shadowBlur = 8 * sc;
+        c.beginPath(); c.roundRect(lx - lw / 2, by - lh / 2, lw, lh, 9 * sc); c.fill();
+        c.shadowColor = 'transparent';
+        c.lineWidth = 2 * sc; c.strokeStyle = col; c.stroke();
+        c.fillStyle = '#0f172a';
+        drawLandCenteredText(c, m.label, lx, by);
+      }
+      c.restore();
     }
 
     function renderLandCanvas(target = landCanvas, previewArrow = null) {
@@ -4908,7 +5315,11 @@
       c.clearRect(0, 0, w, h); c.drawImage(p.img, 0, 0, w, h);
       if (landHideOverlay && target === landCanvas) return;
       const sc = Math.max(0.65, Math.min(w, h) / 960);
-      if (landAimPos && target === landCanvas) { c.save(); c.beginPath(); c.arc(landAimPos.x * w, landAimPos.y * h, 12 * sc, 0, Math.PI * 2); c.fillStyle = 'rgba(255,30,0,0.45)'; c.fill(); c.lineWidth = 3 * sc; c.strokeStyle = '#fff'; c.stroke(); c.restore(); }
+      const isLive = (target === landCanvas);
+      // 1. Draw attached inset deed/map images FIRST so lines & arrows can highlight directly on top!
+      (p.overlays || []).forEach(ov => drawLandOverlayItem(c, ov, w, h, sc, isLive && (landTool === 'overlay' || landTool === 'move')));
+      if (landAimPos && isLive) { c.save(); c.beginPath(); c.arc(landAimPos.x * w, landAimPos.y * h, 12 * sc, 0, Math.PI * 2); c.fillStyle = 'rgba(255,30,0,0.45)'; c.fill(); c.lineWidth = 3 * sc; c.strokeStyle = '#fff'; c.stroke(); c.restore(); }
+      // 2. Draw polylines & pins
       p.polylines.forEach(poly => {
         const col = poly.color || '#ff1e00';
         const ws = poly.widthScale || 1;
@@ -4923,8 +5334,7 @@
           const shouldHideDot = Boolean(pt.hideDot) || (!pt.pinCode && pt.hideDot !== false);
           if (!shouldHideDot) {
             c.save(); c.beginPath(); c.arc(px, py, Math.max(8, 12 * sc), 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.restore();
-          } else if (target === landCanvas && landTool === 'move') {
-            // Subtle interactive handle ONLY in Move mode on live canvas (never in exported photo)
+          } else if (isLive && landTool === 'move') {
             c.save(); c.beginPath(); c.arc(px, py, Math.max(6, 8 * sc), 0, Math.PI * 2);
             c.fillStyle = 'rgba(255,255,255,0.65)'; c.fill();
             c.lineWidth = 2 * sc; c.strokeStyle = col; c.stroke(); c.restore();
@@ -4932,9 +5342,18 @@
           if (pt.pinCode) drawLandCallout(c, px, py, (pt.x + (pt.labelOffsetX || 0)) * w, (pt.y + (pt.labelOffsetY || -0.11)) * h, pt.pinCode, sc, col);
         });
       });
+      // 3. Draw arrows
       p.arrows.forEach(a => { drawLandArrow(c, a.startX * w, a.startY * h, a.endX * w, a.endY * h, sc, a.style === 'dashed', a.color || '#ff1e00', a.style === 'double'); if (a.text) drawLandFloatText(c, a.labelX * w, a.labelY * h, a.text, sc); });
-      (p.textAnnotations || []).forEach(t => drawLandTextBox(c, t.x * w, t.y * h, t.text, t.style || 'whiteBox', sc, t.isSummaryCard));
       if (previewArrow) drawLandArrow(c, previewArrow.startX * w, previewArrow.startY * h, previewArrow.endX * w, previewArrow.endY * h, sc, true, landArrowColor, landArrowStyle === 'double');
+      // 4. Draw magnifier callout lenses using snapshot of photo + deed + highlighted lines underneath!
+      if (p.magnifiers && p.magnifiers.length) {
+        const snap = document.createElement('canvas');
+        snap.width = w; snap.height = h;
+        snap.getContext('2d').drawImage(target, 0, 0);
+        p.magnifiers.forEach(m => drawLandMagnifierItem(c, snap, m, w, h, sc));
+      }
+      // 5. Draw text annotations on top
+      (p.textAnnotations || []).forEach(t => drawLandTextBox(c, t.x * w, t.y * h, t.text, t.style || 'whiteBox', sc, t.isSummaryCard));
     }
 
     const LAND_CANVAS_FONT = '"-apple-system", "BlinkMacSystemFont", "Thonburi", "IBM Plex Sans Thai", "Tahoma", sans-serif';
@@ -5118,7 +5537,7 @@
     function openLandBackupModal() { const m = document.getElementById('landBackupModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeLandBackupModal() { document.getElementById('landBackupModal').classList.add('hidden'); }
     function exportLandProjectJson() {
-      const payload = { version: 2, pinMemory: landPinMemory, photos: landPhotos.map(p => ({ id: p.id, name: p.name, src: p.img.src, polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations })) };
+      const payload = { version: 3, pinMemory: landPinMemory, photos: landPhotos.map(p => ({ id: p.id, name: p.name, src: p.img.src, polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations, overlays: serializeLandOverlays(p.overlays), magnifiers: p.magnifiers || [] })) };
       const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `land_marker_backup_${new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
@@ -5136,8 +5555,8 @@
           data.photos.forEach((rp, i) => {
             const img = new Image();
             img.onload = () => {
-              restored[i] = { id: rp.id, name: rp.name, img, polylines: rp.polylines || [], arrows: rp.arrows || [], textAnnotations: rp.textAnnotations || [], history: [] };
-              if (++done === data.photos.length) { landPhotos = restored; selectLandPhoto(0); closeLandBackupModal(); showToast('กู้คืนงานตีเส้นสำเร็จ!', '📥'); }
+              restored[i] = { id: rp.id, name: rp.name, img, polylines: rp.polylines || [], arrows: rp.arrows || [], textAnnotations: rp.textAnnotations || [], overlays: serializeLandOverlays(rp.overlays), magnifiers: rp.magnifiers || [], history: [], redoHistory: [] };
+              if (++done === data.photos.length) { landPhotos = restored; selectLandPhoto(0); scheduleLandAutoSave(); closeLandBackupModal(); showToast('กู้คืนงานตีเส้นสำเร็จ!', '📥'); }
             };
             img.src = rp.src;
           });
