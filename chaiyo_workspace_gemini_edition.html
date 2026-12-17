@@ -665,23 +665,22 @@
     .land-thumb-card {
       background-color: var(--gm-surface);
       border: 1.5px solid var(--gm-border);
-      border-radius: 14px;
-      padding: 4px 10px 4px 5px;
+      border-radius: 10px;
+      padding: 2px 7px 2px 3px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
       transition: all 0.16s ease;
     }
     .land-thumb-card:hover {
       border-color: var(--gm-accent);
-      transform: translateY(-1px);
       box-shadow: var(--gm-shadow-xs);
     }
     .land-thumb-card.is-active {
       background: linear-gradient(90deg, var(--gm-accent-soft) 0%, rgba(16, 185, 129, 0.08) 100%);
       border-color: var(--gm-accent);
-      box-shadow: 0 4px 12px -4px var(--gm-accent-ring);
+      box-shadow: 0 3px 10px -3px var(--gm-accent-ring);
     }
     .land-floating-hud {
       background-color: var(--gm-header-bg);
@@ -693,29 +692,29 @@
     .land-dock-shell {
       background-color: var(--gm-surface);
       border-top: 1px solid var(--gm-border);
-      box-shadow: 0 -8px 24px -10px rgba(15, 23, 42, 0.10);
+      box-shadow: 0 -6px 18px -8px rgba(15, 23, 42, 0.10);
     }
     .land-subbar {
       background-color: var(--gm-surface-muted);
       border: 1px solid var(--gm-border);
-      border-radius: 16px;
-      padding: 5px 8px;
+      border-radius: 12px;
+      padding: 3px 6px;
     }
     .land-tool-dock {
       background-color: var(--gm-surface-muted);
       border: 1px solid var(--gm-border);
-      border-radius: 18px;
-      padding: 4px;
+      border-radius: 14px;
+      padding: 3px;
     }
     .land-tool-btn {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      min-height: 48px;
-      padding: 6px 4px;
-      border-radius: 14px;
+      gap: 4px;
+      min-height: 34px;
+      padding: 4px 6px;
+      border-radius: 10px;
       color: var(--gm-text-sub);
       font-weight: 600;
       transition: all 0.16s ease;
@@ -1606,50 +1605,29 @@
     </section>
 
     <!-- =======================================================================
-         VIEW 2: TOOL B — ตีเส้นที่ดิน & ปักหลักหมุด (Modern Photo & Land Studio)
+         VIEW 2: TOOL B — ตีเส้นที่ดิน & ปักหลักหมุด (Compact Pro Photo Studio)
          ======================================================================= -->
     <section id="view-land" class="app-view hidden flex-1 min-h-0 flex flex-col bg-[var(--gm-bg)] text-[var(--gm-text)] overflow-hidden">
-      <!-- Compact Studio Top Chrome (Collapsible for Full-Screen Canvas) -->
-      <div id="landTopChrome" class="shrink-0">
-        <!-- Modern Studio Top Header -->
-        <div class="land-studio-header px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="gm-icon-badge sa-grad-amber !w-8 !h-8 !rounded-xl text-sm shadow-sm shrink-0">🗺️</div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <h2 class="text-xs sm:text-sm font-extrabold tracking-tight truncate">ตีเส้นที่ดิน & ปักหลักหมุด</h2>
-                <span id="landPhotoCounter" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--gm-accent-soft)] text-[var(--gm-accent-text)] truncate">พร้อมใช้งาน</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <label for="landFileInput" class="gm-btn gm-btn-primary text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl shadow-sm cursor-pointer">
-              <span>📸</span><span class="hidden sm:inline">เพิ่มรูป</span>
-            </label>
-            <input id="landFileInput" type="file" accept="image/*" multiple class="hidden" onchange="handleLandFilesSelected(event)" />
-
-            <button onclick="shareLandPhotos()" class="gm-btn gm-btn-success text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm" title="แชร์รูปทั้งหมดเข้า LINE">
-              <span>📲</span><span class="hidden md:inline">LINE</span>
-            </button>
-
-            <div class="land-action-group">
-              <button onclick="downloadCurrentLandPhoto()" class="gm-btn gm-btn-ghost text-xs font-semibold px-2 py-1 rounded-lg" title="บันทึกรูปปัจจุบันลงเครื่อง">
-                <span>💾</span><span class="hidden sm:inline">เซฟ</span>
-              </button>
-              <button id="btnLandZip" onclick="downloadAllLandZip()" class="gm-btn gm-btn-warn text-xs font-bold px-2 py-1 rounded-lg" title="ดาวน์โหลดทุกรูปเป็นไฟล์ .ZIP">.ZIP</button>
-              <button onclick="openLandBackupModal()" class="gm-btn gm-btn-ghost text-xs px-1.5 py-1 rounded-lg" title="สำรอง/กู้คืนโปรเจกต์ JSON">📂</button>
-            </div>
-          </div>
+      <!-- Ultra-Slim Single-Row Top Bar (Header + Filmstrip Merged = Maximum Canvas Height!) -->
+      <div id="landTopChrome" class="land-studio-header px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+          <label for="landFileInput" class="gm-btn gm-btn-primary text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm cursor-pointer shrink-0" title="เพิ่มรูปถ่ายที่ดิน">
+            <span>📸</span><span class="hidden sm:inline">เพิ่มรูป</span>
+          </label>
+          <input id="landFileInput" type="file" accept="image/*" multiple class="hidden" onchange="handleLandFilesSelected(event)" />
+          <span id="landPhotoCounter" class="hidden xl:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--gm-accent-soft)] text-[var(--gm-accent-text)] shrink-0">พร้อมใช้งาน</span>
+          <div id="landThumbStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0"></div>
         </div>
 
-        <!-- Compact Photo Filmstrip Bar -->
-        <div class="bg-[var(--gm-surface)] border-b border-[var(--gm-border)] px-3 sm:px-4 py-1 flex items-center justify-between gap-2">
-          <div id="landThumbStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
-          <div class="flex items-center gap-1.5 shrink-0 pl-1 border-l border-[var(--gm-border)]">
-            <button onclick="resetLandDemoPhotos()" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="โหลดภาพตัวอย่างใหม่">
-              <span>🔄</span><span class="hidden sm:inline">ตัวอย่าง</span>
-            </button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="shareLandPhotos()" class="gm-btn gm-btn-success text-[11px] font-bold px-2 py-1 rounded-lg shadow-sm" title="แชร์รูปทั้งหมดเข้า LINE">
+            <span>📲</span><span class="hidden md:inline">LINE</span>
+          </button>
+          <div class="land-action-group !p-0.5 !rounded-lg">
+            <button onclick="downloadCurrentLandPhoto()" class="gm-btn gm-btn-ghost text-[11px] font-semibold px-1.5 py-1 rounded-md" title="บันทึกรูปปัจจุบันลงเครื่อง">💾</button>
+            <button id="btnLandZip" onclick="downloadAllLandZip()" class="gm-btn gm-btn-warn text-[11px] font-bold px-1.5 py-1 rounded-md" title="ดาวน์โหลดทุกรูปเป็นไฟล์ .ZIP">.ZIP</button>
+            <button onclick="openLandBackupModal()" class="gm-btn gm-btn-ghost text-[11px] px-1.5 py-1 rounded-md" title="สำรอง/กู้คืนโปรเจกต์ JSON">📂</button>
+            <button onclick="resetLandDemoPhotos(true)" class="gm-btn gm-btn-ghost text-[11px] px-1.5 py-1 rounded-md" title="โหลดภาพตัวอย่างใหม่">🔄</button>
           </div>
         </div>
       </div>
@@ -1671,80 +1649,88 @@
           </div>
         </div>
 
-        <!-- Floating Dynamic Guide Pill -->
-        <div class="land-floating-hud absolute top-2 left-1/2 -translate-x-1/2 max-w-[90vw] flex items-center gap-2 px-3 py-1 rounded-full pointer-events-none">
-          <span class="w-2 h-2 rounded-full bg-[var(--gm-accent)] shrink-0"></span>
-          <span id="landGuidePill" class="text-[11px] font-semibold text-[var(--gm-text)] truncate">แตะหรือลากเพื่อเล็งจุดหมุด (แว่นขยาย 2.5x) • แตะจุดเดิมเพื่อแก้เลขหมุด</span>
+        <!-- Subtle Non-Intrusive Top-Left Guide Chip -->
+        <div class="land-floating-hud absolute top-1.5 left-2 max-w-[70vw] flex items-center gap-1.5 px-2.5 py-0.5 rounded-full pointer-events-none opacity-85">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--gm-accent)] shrink-0"></span>
+          <span id="landGuidePill" class="text-[10px] font-semibold text-[var(--gm-text)] truncate">โหมดปักหมุด • ลากชิดขอบภาพจะดูดชนขอบอัตโนมัติ</span>
         </div>
 
-        <!-- Floating Zoom + Expand Full-Canvas HUD -->
-        <div class="land-floating-hud absolute bottom-2.5 right-2.5 flex items-center gap-1 p-1 rounded-full">
-          <button id="btnLandExpandCanvas" onclick="toggleLandExpandCanvas()" class="gm-btn gm-btn-ghost px-2 h-8 rounded-full text-xs font-bold" title="ขยายพื้นที่รูปให้ใหญ่เต็มจอ">⛶</button>
-          <span class="w-[1px] h-4 bg-[var(--gm-border-strong)]"></span>
-          <button onclick="adjustLandZoom(-0.25)" class="gm-btn gm-btn-ghost w-8 h-8 rounded-full font-bold text-sm" title="ซูมออก">−</button>
-          <button onclick="resetLandZoom()" id="landZoomLabel" class="gm-btn gm-btn-ghost px-2 h-8 rounded-full text-xs font-bold text-[var(--gm-text)] min-w-[48px] mono-num" title="รีเซ็ตซูม 100%">100%</button>
-          <button onclick="adjustLandZoom(0.25)" class="gm-btn gm-btn-ghost w-8 h-8 rounded-full font-bold text-sm" title="ซูมเข้า">+</button>
+        <!-- Compact Floating Zoom + Expand Full-Canvas HUD -->
+        <div class="land-floating-hud absolute bottom-2 right-2 flex items-center gap-0.5 p-0.5 rounded-full">
+          <button id="btnLandExpandCanvas" onclick="toggleLandExpandCanvas()" class="gm-btn gm-btn-ghost px-2 h-7 rounded-full text-xs font-bold" title="ขยายพื้นที่รูปให้ใหญ่เต็มจอ">⛶</button>
+          <span class="w-[1px] h-3.5 bg-[var(--gm-border-strong)]"></span>
+          <button onclick="adjustLandZoom(-0.25)" class="gm-btn gm-btn-ghost w-7 h-7 rounded-full font-bold text-xs" title="ซูมออก">−</button>
+          <button onclick="resetLandZoom()" id="landZoomLabel" class="gm-btn gm-btn-ghost px-1.5 h-7 rounded-full text-[11px] font-bold text-[var(--gm-text)] min-w-[42px] mono-num" title="รีเซ็ตซูม 100%">100%</button>
+          <button onclick="adjustLandZoom(0.25)" class="gm-btn gm-btn-ghost w-7 h-7 rounded-full font-bold text-xs" title="ซูมเข้า">+</button>
         </div>
       </div>
 
       <!-- Compact 2-Tier Studio Bottom Dock -->
-      <div class="land-dock-shell px-2.5 sm:px-4 pt-1.5 pb-1.5 shrink-0 space-y-1.5 safe-bottom">
-        <div class="max-w-5xl mx-auto space-y-2">
-          <!-- Tier 1: Contextual Tool Sub-Options + Undo/Clear -->
-          <div class="land-subbar flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-            <div id="landSubBoundary" class="flex items-center gap-1.5">
-              <button onclick="startNewLandSegment()" class="gm-btn gm-btn-soft text-xs font-semibold px-3 py-1.5 rounded-xl whitespace-nowrap">➕ ขึ้นเส้นใหม่</button>
-              <button onclick="toggleLandLoop()" id="btnLandLoop" class="gm-btn gm-btn-secondary text-xs font-semibold px-3 py-1.5 rounded-xl whitespace-nowrap">🔗 เชื่อมปิดกรอบ: เปิด</button>
+      <div class="land-dock-shell px-2 sm:px-3.5 pt-1 pb-1 shrink-0 space-y-1 safe-bottom">
+        <div class="max-w-5xl mx-auto space-y-1">
+          <!-- Tier 1: Contextual Tool Sub-Options + Undo/Redo/Compare/Clear -->
+          <div class="land-subbar flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+            <div id="landSubBoundary" class="flex items-center gap-1">
+              <div class="inline-flex items-center bg-[var(--gm-surface)] border border-[var(--gm-border)] rounded-lg p-0.5 shrink-0">
+                <button id="btnLandModePin" onclick="setLandBoundaryMode('pin')" class="gm-btn gm-btn-primary text-[11px] font-bold px-2 py-1 rounded-md whitespace-nowrap" title="แตะวางจุดหมุดพร้อมใส่เลขหมุด">📍 ปักหมุด</button>
+                <button id="btnLandModeLine" onclick="setLandBoundaryMode('line')" class="gm-btn gm-btn-ghost text-[11px] font-semibold px-2 py-1 rounded-md whitespace-nowrap" title="ลากเส้นล้วน ไม่มีจุดกลม ไม่เด้งถามเลขหมุด">📏 เส้นล้วน</button>
+              </div>
+              <button onclick="startNewLandSegment()" class="gm-btn gm-btn-soft text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="ขึ้นเส้นใหม่แยกจากเส้นเดิม">➕ เส้นใหม่</button>
+              <button onclick="toggleLandLoop()" id="btnLandLoop" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap">🔗 ปิดกรอบ: เปิด</button>
+              <button onclick="cycleLandBoundaryColor()" id="btnLandLineColor" class="gm-btn gm-btn-danger text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="เปลี่ยนสีเส้น">🔴 แดง</button>
+              <button onclick="cycleLandBoundaryWidth()" id="btnLandLineWidth" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="ปรับความหนาเส้น">━ กลาง</button>
             </div>
-            <div id="landSubArrow" class="hidden items-center gap-1.5">
-              <button data-arrow-preset="ทางเข้าหลักทรัพย์" onclick="setLandArrowPreset('ทางเข้าหลักทรัพย์')" class="land-arrow-preset gm-btn gm-btn-primary text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">ทางเข้าหลักทรัพย์</button>
-              <button data-arrow-preset="หลักประกัน" onclick="setLandArrowPreset('หลักประกัน')" class="land-arrow-preset gm-btn gm-btn-secondary text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">หลักประกัน</button>
-              <button data-arrow-preset="สิ่งปลูกสร้าง (บ้าน)" onclick="setLandArrowPreset('สิ่งปลูกสร้าง (บ้าน)')" class="land-arrow-preset gm-btn gm-btn-secondary text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">ชี้ตัวบ้าน</button>
-              <button data-arrow-preset="CUSTOM" onclick="setLandArrowPreset('CUSTOM')" class="land-arrow-preset gm-btn gm-btn-secondary text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">✏️ พิมพ์เอง</button>
-              <button onclick="cycleLandArrowColor()" id="btnLandArrowColor" class="gm-btn gm-btn-danger text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">🎨 สี: แดง</button>
-              <button onclick="cycleLandArrowStyle()" id="btnLandArrowStyle" class="gm-btn gm-btn-secondary text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">━ เส้นทึบ</button>
+            <div id="landSubArrow" class="hidden items-center gap-1">
+              <button data-arrow-preset="ทางเข้าหลักทรัพย์" onclick="setLandArrowPreset('ทางเข้าหลักทรัพย์')" class="land-arrow-preset gm-btn gm-btn-primary text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">ทางเข้าหลักทรัพย์</button>
+              <button data-arrow-preset="หลักประกัน" onclick="setLandArrowPreset('หลักประกัน')" class="land-arrow-preset gm-btn gm-btn-secondary text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">หลักประกัน</button>
+              <button data-arrow-preset="สิ่งปลูกสร้าง (บ้าน)" onclick="setLandArrowPreset('สิ่งปลูกสร้าง (บ้าน)')" class="land-arrow-preset gm-btn gm-btn-secondary text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">ชี้ตัวบ้าน</button>
+              <button data-arrow-preset="CUSTOM" onclick="setLandArrowPreset('CUSTOM')" class="land-arrow-preset gm-btn gm-btn-secondary text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">✏️ พิมพ์เอง</button>
+              <button onclick="cycleLandArrowColor()" id="btnLandArrowColor" class="gm-btn gm-btn-danger text-[11px] px-2 py-1 rounded-lg whitespace-nowrap">🎨 แดง</button>
+              <button onclick="cycleLandArrowStyle()" id="btnLandArrowStyle" class="gm-btn gm-btn-secondary text-[11px] px-2 py-1 rounded-lg whitespace-nowrap">━ ทึบ</button>
             </div>
-            <div id="landSubText" class="hidden items-center gap-1.5">
-              <button data-text-style="whiteBox" onclick="setLandTextStyle('whiteBox')" class="land-text-style gm-btn gm-btn-primary text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">⬜ กล่องขาว</button>
-              <button data-text-style="yellowBadge" onclick="setLandTextStyle('yellowBadge')" class="land-text-style gm-btn gm-btn-warn text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">🟨 ป้ายเหลือง</button>
-              <button data-text-style="redTag" onclick="setLandTextStyle('redTag')" class="land-text-style gm-btn gm-btn-danger text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">🟥 ป้ายแดง</button>
-              <button data-text-style="floatingText" onclick="setLandTextStyle('floatingText')" class="land-text-style gm-btn gm-btn-secondary text-xs px-3 py-1.5 rounded-xl whitespace-nowrap">🔤 ตัวหนังสือลอย</button>
+            <div id="landSubText" class="hidden items-center gap-1">
+              <button data-text-style="whiteBox" onclick="setLandTextStyle('whiteBox')" class="land-text-style gm-btn gm-btn-primary text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">⬜ กล่องขาว</button>
+              <button data-text-style="yellowBadge" onclick="setLandTextStyle('yellowBadge')" class="land-text-style gm-btn gm-btn-warn text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">🟨 ป้ายเหลือง</button>
+              <button data-text-style="redTag" onclick="setLandTextStyle('redTag')" class="land-text-style gm-btn gm-btn-danger text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">🟥 ป้ายแดง</button>
+              <button data-text-style="floatingText" onclick="setLandTextStyle('floatingText')" class="land-text-style gm-btn gm-btn-secondary text-[11px] px-2.5 py-1 rounded-lg whitespace-nowrap">🔤 ลอย</button>
             </div>
-            <div id="landSubCalc" class="hidden items-center gap-1.5">
-              <button onclick="openLandAreaModal()" class="gm-btn gm-btn-success text-xs font-bold px-3.5 py-1.5 rounded-xl whitespace-nowrap">📐 เครื่องคำนวณที่ดิน & บ้าน</button>
-              <button onclick="startLandHouseOutline()" class="gm-btn gm-btn-warn text-xs font-bold px-3.5 py-1.5 rounded-xl whitespace-nowrap">🏠 ตีกรอบตัวบ้าน (สีเหลือง)</button>
+            <div id="landSubCalc" class="hidden items-center gap-1">
+              <button onclick="openLandAreaModal()" class="gm-btn gm-btn-success text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">📐 คำนวณที่ดิน & บ้าน</button>
+              <button onclick="startLandHouseOutline()" class="gm-btn gm-btn-warn text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">🏠 ตีกรอบบ้าน (เหลือง)</button>
             </div>
-            <div id="landSubMove" class="hidden items-center gap-1.5">
-              <span class="text-xs font-medium text-[var(--gm-text-sub)] px-2 whitespace-nowrap">✋ ลากจุดหมุด/ป้ายเพื่อย้ายตำแหน่ง • แตะ 1 ครั้งเพื่อแก้ไขหรือลบ</span>
+            <div id="landSubMove" class="hidden items-center gap-1">
+              <span class="text-[11px] font-medium text-[var(--gm-text-sub)] px-1.5 whitespace-nowrap">✋ ลากจุด/ป้ายเพื่อย้าย • แตะ 1 ครั้งเพื่อแก้ไข/ซ่อนจุด/ลบ</span>
             </div>
 
-            <div class="flex items-center gap-1.5 ml-auto pl-2 border-l border-[var(--gm-border)] shrink-0">
-              <button onclick="undoLandAction()" class="gm-btn gm-btn-secondary text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap" title="ย้อนกลับ 1 ขั้นตอน">↩️ <span class="hidden sm:inline">ย้อนกลับ</span></button>
-              <button onclick="openLandClearConfirm()" class="gm-btn gm-btn-danger text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl whitespace-nowrap" title="ล้างเส้นทั้งหมดในรูปนี้">🗑️ <span class="hidden sm:inline">ล้างเส้น</span></button>
+            <div class="flex items-center gap-1 ml-auto pl-1.5 border-l border-[var(--gm-border)] shrink-0">
+              <button onclick="undoLandAction()" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="ย้อนกลับ (Undo)">↩️</button>
+              <button onclick="redoLandAction()" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="ทำซ้ำ (Redo)">↪️</button>
+              <button onmousedown="setLandOriginalPreview(true)" onmouseup="setLandOriginalPreview(false)" onmouseleave="setLandOriginalPreview(false)" ontouchstart="event.preventDefault(); setLandOriginalPreview(true)" ontouchend="setLandOriginalPreview(false)" class="gm-btn gm-btn-secondary text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="กดค้างเพื่อดูภาพต้นฉบับ">👁️</button>
+              <button onclick="openLandClearConfirm()" class="gm-btn gm-btn-danger text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap" title="ล้างเส้นทั้งหมดในรูปนี้">🗑️</button>
             </div>
           </div>
 
-          <!-- Tier 2: 5-Tool Studio Dock -->
+          <!-- Tier 2: Slim 5-Tool Studio Dock -->
           <div class="land-tool-dock grid grid-cols-5 gap-1">
             <button id="ltBtn_boundary" onclick="selectLandTool('boundary')" class="land-tool-btn is-active btn-press">
-              <span class="text-base sm:text-lg leading-none">📍</span>
-              <span class="text-[10px] sm:text-xs leading-tight">หมุด/เส้น</span>
+              <span class="text-sm leading-none">📍</span>
+              <span class="text-[11px] leading-tight">หมุด/เส้น</span>
             </button>
             <button id="ltBtn_arrow" onclick="selectLandTool('arrow')" class="land-tool-btn btn-press">
-              <span class="text-base sm:text-lg leading-none">➡️</span>
-              <span class="text-[10px] sm:text-xs leading-tight">ลูกศรชี้</span>
+              <span class="text-sm leading-none">➡️</span>
+              <span class="text-[11px] leading-tight">ลูกศร</span>
             </button>
             <button id="ltBtn_text" onclick="selectLandTool('text')" class="land-tool-btn btn-press">
-              <span class="text-base sm:text-lg leading-none">🏷️</span>
-              <span class="text-[10px] sm:text-xs leading-tight">ข้อความ</span>
+              <span class="text-sm leading-none">🏷️</span>
+              <span class="text-[11px] leading-tight">ข้อความ</span>
             </button>
             <button id="ltBtn_calc" onclick="selectLandTool('calc')" class="land-tool-btn btn-press">
-              <span class="text-base sm:text-lg leading-none">📐</span>
-              <span class="text-[10px] sm:text-xs leading-tight">คำนวณพื้นที่</span>
+              <span class="text-sm leading-none">📐</span>
+              <span class="text-[11px] leading-tight">พื้นที่</span>
             </button>
             <button id="ltBtn_move" onclick="selectLandTool('move')" class="land-tool-btn btn-press">
-              <span class="text-base sm:text-lg leading-none">✋</span>
-              <span class="text-[10px] sm:text-xs leading-tight">ย้าย/แก้ไข</span>
+              <span class="text-sm leading-none">✋</span>
+              <span class="text-[11px] leading-tight">ย้าย/แก้</span>
             </button>
           </div>
         </div>
@@ -2673,8 +2659,12 @@
         <button type="button" onclick="pickLandTextPreset('ถนนสาธารณะประโยชน์')" class="gm-btn gm-btn-secondary px-3 py-1.5 text-xs">ถนนสาธารณะประโยชน์</button>
         <button type="button" onclick="pickLandTextPreset('ทางภาระจำยอม')" class="gm-btn gm-btn-secondary px-3 py-1.5 text-xs">ทางภาระจำยอม</button>
       </div>
+      <label id="lpHideDotWrap" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] text-xs font-semibold cursor-pointer select-none">
+        <input id="lpHideDotChk" type="checkbox" class="w-4 h-4 accent-[var(--gm-accent)]" />
+        <span>ซ่อนจุดกลมที่จุดนี้ (แสดงเฉพาะเส้น เช่น จุดที่ลากไปชนขอบภาพ)</span>
+      </label>
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="submitLandPinModal(false)" class="gm-btn gm-btn-secondary py-2.5 text-xs">ไม่ต้องใส่ป้าย</button>
+        <button type="button" onclick="submitLandPinModal(false)" class="gm-btn gm-btn-secondary py-2.5 text-xs">ไม่ใส่เลข (เส้นล้วน)</button>
         <button type="button" onclick="submitLandPinModal(true)" class="gm-btn gm-btn-primary py-2.5 text-xs">ตกลงใส่ป้าย</button>
       </div>
     </div>
@@ -4315,6 +4305,7 @@
     const landLoupeCtx = document.getElementById('landLoupeCanvas').getContext('2d');
 
     let landPhotos = [], landActiveIdx = -1, landTool = 'boundary';
+    let landBoundaryMode = 'pin', landBoundaryWidth = 1.0, landHideOverlay = false;
     let landArrowPreset = 'ทางเข้าหลักทรัพย์', landArrowColor = '#ff1e00', landArrowStyle = 'solid';
     let landTextStyle = 'whiteBox', landBoundaryColor = '#ff1e00', landAreaMode = 'deed';
     let landPinMemory = ['2ค8930', '2ค8963', '2ค8284', '2ค9824'], landLastPrefix = '2ค';
@@ -4322,6 +4313,106 @@
     let landPinchDist = 0, landPinchZoom = 1, landPinchPanX = 0, landPinchPanY = 0, landPinchMidX = 0, landPinchMidY = 0, landIsPinch = false;
     let landDrag = null, landAimPos = null, landPendingArrow = null, landDownPos = null, landMoved = false;
     let landModalCb = null, landModalDelCb = null;
+    let landAutoSaveTimer = null;
+
+    const LAND_DB_NAME = 'ChaiyoLandDB_v1';
+    const LAND_DB_STORE = 'workspace';
+
+    function openLandDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(LAND_DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(LAND_DB_STORE)) db.createObjectStore(LAND_DB_STORE, { keyPath: 'key' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function scheduleLandAutoSave() {
+      clearTimeout(landAutoSaveTimer);
+      landAutoSaveTimer = setTimeout(async () => {
+        try {
+          if (!landPhotos.length) return;
+          const isDemoOnly = landPhotos.every(p => String(p.id || '').startsWith('demo-')) && landPhotos.every(p => !(p.history && p.history.length));
+          if (isDemoOnly) return;
+          const payload = {
+            key: 'latest',
+            activeIdx: landActiveIdx,
+            updatedAt: Date.now(),
+            photos: landPhotos.map(p => ({
+              id: p.id, name: p.name, src: p.img ? p.img.src : '',
+              polylines: p.polylines || [], arrows: p.arrows || [], textAnnotations: p.textAnnotations || []
+            }))
+          };
+          const db = await openLandDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(LAND_DB_STORE, 'readwrite');
+            tx.objectStore(LAND_DB_STORE).put(payload);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch (e) {}
+      }, 750);
+    }
+
+    async function clearLandAutoSaveDB() {
+      try {
+        const db = await openLandDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(LAND_DB_STORE, 'readwrite');
+          tx.objectStore(LAND_DB_STORE).delete('latest');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {}
+    }
+
+    async function restoreLandWorkspaceFromDB() {
+      try {
+        const db = await openLandDB();
+        const saved = await new Promise((resolve, reject) => {
+          const tx = db.transaction(LAND_DB_STORE, 'readonly');
+          const req = tx.objectStore(LAND_DB_STORE).get('latest');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (!saved || !Array.isArray(saved.photos) || !saved.photos.length) return false;
+        const loaded = [];
+        for (const item of saved.photos) {
+          if (!item.src) continue;
+          await new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => {
+              loaded.push({
+                id: item.id || ('lp-' + Date.now()),
+                name: item.name || 'รูปที่ดิน',
+                img,
+                polylines: item.polylines || [{ points: [], closed: true, color: '#ff1e00', widthScale: 1 }],
+                arrows: item.arrows || [],
+                textAnnotations: item.textAnnotations || [],
+                history: [],
+                redoHistory: []
+              });
+              resolve();
+            };
+            img.onerror = () => resolve();
+            img.src = item.src;
+          });
+        }
+        if (!loaded.length) return false;
+        landPhotos = loaded;
+        selectLandPhoto(Math.max(0, Math.min(loaded.length - 1, saved.activeIdx || 0)));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
 
     function createDemoLandImg(scene) {
       const c = document.createElement('canvas'); c.width = 1280; c.height = 960;
@@ -4352,21 +4443,22 @@
       return c.toDataURL('image/jpeg', 0.9);
     }
 
-    function resetLandDemoPhotos() {
+    function resetLandDemoPhotos(clearSaved = false) {
+      if (clearSaved) clearLandAutoSaveDB();
       landPhotos = [];
       const img1 = new Image(), img2 = new Image();
       img1.onload = () => {
-        landPhotos.push({ id: 'demo-1', name: 'มุมที่1_หลักหมุดหน้าแปลง', img: img1, polylines: [{ closed: true, color: '#ff1e00', points: [
+        landPhotos.push({ id: 'demo-1', name: 'มุมที่1_หลักหมุดหน้าแปลง', img: img1, polylines: [{ closed: true, color: '#ff1e00', widthScale: 1, points: [
           { x: 0.05, y: 0.55, pinCode: '2ค8963', labelOffsetX: 0.03, labelOffsetY: -0.11 },
           { x: 0.60, y: 0.53, pinCode: '2ค8284', labelOffsetX: 0, labelOffsetY: -0.11 },
           { x: 0.94, y: 0.54, pinCode: '2ค9824', labelOffsetX: -0.03, labelOffsetY: -0.11 },
           { x: 0.72, y: 0.60, pinCode: '2ค8930', labelOffsetX: 0, labelOffsetY: -0.11 }
-        ]}], arrows: [], textAnnotations: [], history: [] });
+        ]}], arrows: [], textAnnotations: [], history: [], redoHistory: [] });
         img2.onload = () => {
-          landPhotos.push({ id: 'demo-2', name: 'มุมที่2_ทางเข้าหลักทรัพย์', img: img2, polylines: [{ closed: false, color: '#ff1e00', points: [
-            { x: 0.04, y: 0.49, pinCode: '', labelOffsetX: 0, labelOffsetY: -0.11 },
+          landPhotos.push({ id: 'demo-2', name: 'มุมที่2_ทางเข้าหลักทรัพย์', img: img2, polylines: [{ closed: false, color: '#ff1e00', widthScale: 1, points: [
+            { x: 0.00, y: 0.49, pinCode: '', hideDot: true, labelOffsetX: 0, labelOffsetY: -0.11 },
             { x: 0.51, y: 0.46, pinCode: '2ค8930', labelOffsetX: 0, labelOffsetY: -0.11 }
-          ]}], arrows: [{ startX: 0.48, startY: 0.94, endX: 0.58, endY: 0.44, text: 'ทางเข้าหลักทรัพย์', labelX: 0.42, labelY: 0.62, color: '#ff1e00', style: 'solid' }], textAnnotations: [], history: [] });
+          ]}], arrows: [{ startX: 0.48, startY: 0.94, endX: 0.58, endY: 0.44, text: 'ทางเข้าหลักทรัพย์', labelX: 0.42, labelY: 0.62, color: '#ff1e00', style: 'solid' }], textAnnotations: [], history: [], redoHistory: [] });
           selectLandPhoto(0);
         };
         img2.src = createDemoLandImg(2);
@@ -4383,8 +4475,8 @@
         r.onload = ev => {
           const img = new Image();
           img.onload = () => {
-            landPhotos.push({ id: 'lp-' + Date.now() + '-' + i, name: f.name.replace(/\.[^/.]+$/, ''), img, polylines: [{ points: [], closed: true, color: '#ff1e00' }], arrows: [], textAnnotations: [], history: [] });
-            if (++loaded === files.length) { selectLandPhoto(startIdx); showToast(`เพิ่มรูปถ่ายที่ดิน ${files.length} ใบเรียบร้อย`, '📸'); }
+            landPhotos.push({ id: 'lp-' + Date.now() + '-' + i, name: f.name.replace(/\.[^/.]+$/, ''), img, polylines: [{ points: [], closed: true, color: landBoundaryColor, widthScale: landBoundaryWidth }], arrows: [], textAnnotations: [], history: [], redoHistory: [] });
+            if (++loaded === files.length) { selectLandPhoto(startIdx); scheduleLandAutoSave(); showToast(`เพิ่มรูปถ่ายที่ดิน ${files.length} ใบเรียบร้อย`, '📸'); }
           };
           img.src = ev.target.result;
         };
@@ -4400,17 +4492,30 @@
       const p = getActiveLandPhoto(); landCanvas.width = p.img.width; landCanvas.height = p.img.height;
       fitLandCanvas(); renderLandThumbs(); renderLandCanvas();
     }
+    function renameLandPhoto(idx, ev) {
+      if (ev) ev.stopPropagation();
+      const p = landPhotos[idx];
+      if (!p) return;
+      const next = prompt('ตั้งชื่อรูปภาพสำหรับส่งออก (.ZIP / LINE):', p.name || '');
+      if (next && next.trim()) {
+        p.name = next.trim();
+        renderLandThumbs();
+        scheduleLandAutoSave();
+        showToast(`เปลี่ยนชื่อเป็น "${p.name}" แล้ว`, '✏️');
+      }
+    }
     function renderLandThumbs() {
       document.getElementById('landThumbStrip').innerHTML = landPhotos.map((p, idx) => `
-        <button onclick="selectLandPhoto(${idx})" class="land-thumb-card btn-press ${idx === landActiveIdx ? 'is-active' : ''}">
+        <div onclick="selectLandPhoto(${idx})" class="land-thumb-card btn-press cursor-pointer ${idx === landActiveIdx ? 'is-active' : ''}">
           <div class="relative shrink-0">
-            <img src="${p.img.src}" class="w-10 h-7 object-cover rounded-lg border border-[var(--gm-border)] block" />
-            <span class="absolute -top-1 -left-1 w-4 h-4 rounded-full text-[9px] font-extrabold flex items-center justify-center shadow-sm ${idx === landActiveIdx ? 'bg-[var(--gm-accent)] text-white' : 'bg-slate-800/80 text-white'}">${idx + 1}</span>
+            <img src="${p.img.src}" class="w-8 h-6 object-cover rounded-md border border-[var(--gm-border)] block" />
+            <span class="absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full text-[8px] font-extrabold flex items-center justify-center shadow-sm ${idx === landActiveIdx ? 'bg-[var(--gm-accent)] text-white' : 'bg-slate-800/80 text-white'}">${idx + 1}</span>
           </div>
-          <span class="text-[11px] max-w-[110px] truncate ${idx === landActiveIdx ? 'font-bold text-[var(--gm-accent-text)]' : 'font-medium text-[var(--gm-text-sub)]'}">${p.name}</span>
-        </button>
+          <span class="text-[11px] max-w-[92px] truncate ${idx === landActiveIdx ? 'font-bold text-[var(--gm-accent-text)]' : 'font-medium text-[var(--gm-text-sub)]'}">${escHtml(p.name)}</span>
+          ${idx === landActiveIdx ? `<button type="button" onclick="renameLandPhoto(${idx}, event)" class="text-[10px] px-1 rounded hover:bg-[var(--gm-surface)] text-[var(--gm-accent-text)]" title="แก้ชื่อรูปนี้">✏️</button>` : ''}
+        </div>
       `).join('');
-      document.getElementById('landPhotoCounter').textContent = `ทั้งหมด ${landPhotos.length} รูป • กำลังแก้ไขรูปที่ ${landActiveIdx + 1}`;
+      document.getElementById('landPhotoCounter').textContent = `${landActiveIdx + 1}/${landPhotos.length} รูป`;
     }
     function fitLandCanvas() {
       const p = getActiveLandPhoto(), vp = document.getElementById('landViewport');
@@ -4503,14 +4608,90 @@
       });
       showToast('เปลี่ยนสไตล์กล่องข้อความแล้ว', '🏷️');
     }
-    function startNewLandSegment() { const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); p.polylines.push({ points: [], closed: false, color: '#ff1e00' }); renderLandCanvas(); showToast('เริ่มเส้นใหม่แล้ว', '✨'); }
-    function startLandHouseOutline() { const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); p.polylines.push({ points: [], closed: true, color: '#facc15' }); selectLandTool('boundary'); landBoundaryColor = '#facc15'; showToast('แตะรอบตัวบ้านเพื่อตีเส้นสีเหลือง', '🏠'); }
-    function toggleLandLoop() { const p = getActiveLandPhoto(); if (!p || !p.polylines.length) return; pushLandHistory(p); const poly = p.polylines[p.polylines.length - 1]; poly.closed = !poly.closed; document.getElementById('btnLandLoop').textContent = `🔗 เชื่อมปิดกรอบ: ${poly.closed ? 'เปิด' : 'ปิด'}`; renderLandCanvas(); }
-    function pushLandHistory(p) { p.history.push(JSON.stringify({ polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations })); if (p.history.length > 30) p.history.shift(); }
-    function undoLandAction() { const p = getActiveLandPhoto(); if (!p || !p.history.length) return showToast('ไม่มีรายการให้ย้อนกลับ', 'ℹ️'); const prev = JSON.parse(p.history.pop()); p.polylines = prev.polylines; p.arrows = prev.arrows; p.textAnnotations = prev.textAnnotations || []; renderLandCanvas(); showToast('ย้อนกลับ 1 ขั้นตอน', '↩️'); }
+    function setLandBoundaryMode(mode) {
+      landBoundaryMode = mode === 'line' ? 'line' : 'pin';
+      const bPin = document.getElementById('btnLandModePin');
+      const bLine = document.getElementById('btnLandModeLine');
+      if (bPin) bPin.className = landBoundaryMode === 'pin' ? 'gm-btn gm-btn-primary text-[11px] font-bold px-2 py-1 rounded-md whitespace-nowrap' : 'gm-btn gm-btn-ghost text-[11px] font-semibold px-2 py-1 rounded-md whitespace-nowrap';
+      if (bLine) bLine.className = landBoundaryMode === 'line' ? 'gm-btn gm-btn-primary text-[11px] font-bold px-2 py-1 rounded-md whitespace-nowrap' : 'gm-btn gm-btn-ghost text-[11px] font-semibold px-2 py-1 rounded-md whitespace-nowrap';
+      const gp = document.getElementById('landGuidePill');
+      if (gp) gp.textContent = landBoundaryMode === 'line'
+        ? 'โหมดเส้นล้วน: แตะลากต่อเนื่องได้เลย ไม่มีจุดกลม • ชิดขอบภาพดูดชนขอบอัตโนมัติ'
+        : 'โหมดปักหมุด • ลากชิดขอบภาพจะดูดชนขอบอัตโนมัติ • แตะจุดเดิมเพื่อแก้/ซ่อนจุด';
+      showToast(landBoundaryMode === 'line' ? 'สลับเป็นโหมดเส้นล้วน (ไม่มีจุดกลม)' : 'สลับเป็นโหมดปักหมุด', landBoundaryMode === 'line' ? '📏' : '📍');
+    }
+    function cycleLandBoundaryColor() {
+      const cols = [
+        { h: '#ff1e00', n: '🔴 แดง', cls: 'gm-btn-danger' },
+        { h: '#facc15', n: '🟡 เหลือง', cls: 'gm-btn-warn' },
+        { h: '#0ea5e9', n: '🔵 ฟ้า', cls: 'gm-btn-soft' },
+        { h: '#22c55e', n: '🟢 เขียว', cls: 'gm-btn-success' }
+      ];
+      const next = cols[(cols.findIndex(c => c.h === landBoundaryColor) + 1) % cols.length];
+      landBoundaryColor = next.h;
+      const btn = document.getElementById('btnLandLineColor');
+      if (btn) { btn.textContent = next.n; btn.className = `gm-btn ${next.cls} text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap`; }
+      const p = getActiveLandPhoto();
+      if (p && p.polylines.length) {
+        pushLandHistory(p);
+        p.polylines[p.polylines.length - 1].color = next.h;
+        renderLandCanvas();
+        scheduleLandAutoSave();
+      }
+    }
+    function cycleLandBoundaryWidth() {
+      const widths = [
+        { v: 0.65, l: '─ บาง' },
+        { v: 1.0, l: '━ กลาง' },
+        { v: 1.45, l: '▬ หนา' }
+      ];
+      const next = widths[(widths.findIndex(w => Math.abs(w.v - landBoundaryWidth) < 0.05) + 1) % widths.length];
+      landBoundaryWidth = next.v;
+      const btn = document.getElementById('btnLandLineWidth');
+      if (btn) btn.textContent = next.l;
+      const p = getActiveLandPhoto();
+      if (p && p.polylines.length) {
+        pushLandHistory(p);
+        p.polylines[p.polylines.length - 1].widthScale = next.v;
+        renderLandCanvas();
+        scheduleLandAutoSave();
+      }
+    }
+    function setLandOriginalPreview(showOriginal) {
+      if (landHideOverlay === showOriginal) return;
+      landHideOverlay = showOriginal;
+      renderLandCanvas();
+    }
+    function startNewLandSegment() { const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); p.polylines.push({ points: [], closed: false, color: landBoundaryColor, widthScale: landBoundaryWidth }); document.getElementById('btnLandLoop').textContent = '🔗 ปิดกรอบ: ปิด'; renderLandCanvas(); scheduleLandAutoSave(); showToast('เริ่มเส้นใหม่แล้ว', '✨'); }
+    function startLandHouseOutline() { const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); landBoundaryColor = '#facc15'; p.polylines.push({ points: [], closed: true, color: '#facc15', widthScale: landBoundaryWidth }); selectLandTool('boundary'); setLandBoundaryMode('line'); const cb = document.getElementById('btnLandLineColor'); if (cb) { cb.textContent = '🟡 เหลือง'; cb.className = 'gm-btn gm-btn-warn text-[11px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap'; } scheduleLandAutoSave(); showToast('แตะรอบตัวบ้านเพื่อตีเส้นสีเหลือง', '🏠'); }
+    function toggleLandLoop() { const p = getActiveLandPhoto(); if (!p || !p.polylines.length) return; pushLandHistory(p); const poly = p.polylines[p.polylines.length - 1]; poly.closed = !poly.closed; document.getElementById('btnLandLoop').textContent = `🔗 ปิดกรอบ: ${poly.closed ? 'เปิด' : 'ปิด'}`; renderLandCanvas(); scheduleLandAutoSave(); }
+    function pushLandHistory(p) {
+      if (!p.history) p.history = [];
+      p.history.push(JSON.stringify({ polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations }));
+      if (p.history.length > 35) p.history.shift();
+      p.redoHistory = [];
+    }
+    function undoLandAction() {
+      const p = getActiveLandPhoto();
+      if (!p || !p.history || !p.history.length) return showToast('ไม่มีรายการให้ย้อนกลับ', 'ℹ️');
+      if (!p.redoHistory) p.redoHistory = [];
+      p.redoHistory.push(JSON.stringify({ polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations }));
+      const prev = JSON.parse(p.history.pop());
+      p.polylines = prev.polylines; p.arrows = prev.arrows; p.textAnnotations = prev.textAnnotations || [];
+      renderLandCanvas(); scheduleLandAutoSave(); showToast('ย้อนกลับ 1 ขั้นตอน', '↩️');
+    }
+    function redoLandAction() {
+      const p = getActiveLandPhoto();
+      if (!p || !p.redoHistory || !p.redoHistory.length) return showToast('ไม่มีรายการให้ทำซ้ำ', 'ℹ️');
+      if (!p.history) p.history = [];
+      p.history.push(JSON.stringify({ polylines: p.polylines, arrows: p.arrows, textAnnotations: p.textAnnotations }));
+      const next = JSON.parse(p.redoHistory.pop());
+      p.polylines = next.polylines; p.arrows = next.arrows; p.textAnnotations = next.textAnnotations || [];
+      renderLandCanvas(); scheduleLandAutoSave(); showToast('ทำซ้ำ 1 ขั้นตอน', '↪️');
+    }
     function openLandClearConfirm() { const m = document.getElementById('landClearModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeLandClearConfirm() { document.getElementById('landClearModal').classList.add('hidden'); }
-    function executeLandClear() { closeLandClearConfirm(); const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); p.polylines = [{ points: [], closed: true, color: '#ff1e00' }]; p.arrows = []; p.textAnnotations = []; renderLandCanvas(); showToast('ล้างเส้นทั้งหมดแล้ว', '🗑️'); }
+    function executeLandClear() { closeLandClearConfirm(); const p = getActiveLandPhoto(); if (!p) return; pushLandHistory(p); p.polylines = [{ points: [], closed: true, color: landBoundaryColor, widthScale: landBoundaryWidth }]; p.arrows = []; p.textAnnotations = []; renderLandCanvas(); scheduleLandAutoSave(); showToast('ล้างเส้นทั้งหมดแล้ว', '🗑️'); }
 
     function updateLandLoupe(cx, cy, nx, ny) {
       landLoupe.classList.remove('hidden'); landLoupe.classList.add('flex');
@@ -4524,7 +4705,16 @@
       landLoupeCtx.drawImage(landCanvas, nx * landCanvas.width - sw / 2, ny * landCanvas.height - sh / 2, sw, sh, 0, 0, 128, 128);
     }
     function hideLandLoupe() { landLoupe.classList.add('hidden'); landLoupe.classList.remove('flex'); }
-    function getLandNorm(cx, cy) { const r = landCanvas.getBoundingClientRect(); return { x: Math.max(0.01, Math.min(0.99, (cx - r.left) / r.width)), y: Math.max(0.01, Math.min(0.99, (cy - r.top) / r.height)) }; }
+    function getLandNorm(cx, cy) {
+      const r = landCanvas.getBoundingClientRect();
+      let x = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+      let y = Math.max(0, Math.min(1, (cy - r.top) / r.height));
+      // Snap cleanly to photo border (0% or 100%) when near the frame edge
+      const snap = 0.018;
+      if (x < snap) x = 0; else if (x > 1 - snap) x = 1;
+      if (y < snap) y = 0; else if (y > 1 - snap) y = 1;
+      return { x, y };
+    }
 
     function landHitTest(p, x, y) {
       const rad = 0.048;
@@ -4605,21 +4795,32 @@
         hideLandLoupe(); const p = getActiveLandPhoto(); if (!p) return;
         if (landDrag && landDrag.type === 'newPin' && landAimPos) {
           const fx = landAimPos.x, fy = landAimPos.y; landAimPos = null; landDrag = null; renderLandCanvas();
-          openLandPinModal({ heading: 'ระบุเลขหลักหมุดที่ดิน', defaultVal: landLastPrefix, showPrefix: true, showPresets: false, showDel: false, onOk: (use, val) => {
+          if (landBoundaryMode === 'line') {
+            pushLandHistory(p);
+            if (!p.polylines.length) p.polylines.push({ points: [], closed: false, color: landBoundaryColor, widthScale: landBoundaryWidth });
+            p.polylines[p.polylines.length - 1].points.push({ x: fx, y: fy, pinCode: '', hideDot: true, labelOffsetX: 0, labelOffsetY: -0.11 });
+            renderLandCanvas();
+            scheduleLandAutoSave();
+            return;
+          }
+          openLandPinModal({ heading: 'ระบุเลขหลักหมุดที่ดิน', defaultVal: landLastPrefix, showPrefix: true, showPresets: false, showDel: false, showHideDot: true, hideDotVal: false, onOk: (use, val, hideDot) => {
             pushLandHistory(p); const clean = val.trim();
             if (use && clean) {
               landPinMemory = [clean, ...landPinMemory.filter(m => m !== clean)].slice(0, 10);
               try { localStorage.setItem('smart_land_pin_memory_v1', JSON.stringify(landPinMemory)); } catch (err) {}
               const m = clean.match(/^[0-9]*[ก-ฮ]+/); if (m) landLastPrefix = m[0];
             }
-            if (!p.polylines.length) p.polylines.push({ points: [], closed: true, color: landBoundaryColor });
-            p.polylines[p.polylines.length - 1].points.push({ x: fx, y: fy, pinCode: use ? clean : '', labelOffsetX: 0, labelOffsetY: -0.11 });
+            if (!p.polylines.length) p.polylines.push({ points: [], closed: true, color: landBoundaryColor, widthScale: landBoundaryWidth });
+            const hasPin = Boolean(use && clean);
+            p.polylines[p.polylines.length - 1].points.push({ x: fx, y: fy, pinCode: hasPin ? clean : '', hideDot: hasPin ? Boolean(hideDot) : true, labelOffsetX: 0, labelOffsetY: -0.11 });
             renderLandCanvas();
+            scheduleLandAutoSave();
           }});
           return;
         }
-        if (landTool === 'arrow' && landPendingArrow && landMoved && cx !== undefined) { const { x, y } = getLandNorm(cx, cy); commitLandArrow(p, landPendingArrow.x, landPendingArrow.y, x, y); landPendingArrow = null; }
+        if (landTool === 'arrow' && landPendingArrow && landMoved && cx !== undefined) { const { x, y } = getLandNorm(cx, cy); commitLandArrow(p, landPendingArrow.x, landPendingArrow.y, x, y); landPendingArrow = null; scheduleLandAutoSave(); }
         if (landDrag && !landMoved) { p.history.pop(); openLandEdit(p, landDrag); }
+        else if (landDrag && landMoved) { scheduleLandAutoSave(); }
         landDrag = null; landDownPos = null; landMoved = false;
       };
       landCanvas.addEventListener('mousedown', e => { if (e.button === 0) onDown(e.clientX, e.clientY); });
@@ -4674,21 +4875,28 @@
     function openLandEdit(p, hit) {
       if (hit.type === 'point' || hit.type === 'pinLabel') {
         const pt = p.polylines[hit.pi].points[hit.i];
-        openLandPinModal({ heading: 'แก้ไขเลขหลักหมุด', defaultVal: pt.pinCode || landLastPrefix, showPrefix: true, showPresets: false, showDel: true,
-          onOk: (use, val) => { pushLandHistory(p); pt.pinCode = use ? val.trim() : ''; renderLandCanvas(); },
-          onDel: () => { pushLandHistory(p); p.polylines[hit.pi].points.splice(hit.i, 1); renderLandCanvas(); }
+        openLandPinModal({ heading: 'แก้ไขจุด / เลขหลักหมุด', defaultVal: pt.pinCode || landLastPrefix, showPrefix: true, showPresets: false, showDel: true, showHideDot: true, hideDotVal: Boolean(pt.hideDot || !pt.pinCode),
+          onOk: (use, val, hideDot) => {
+            pushLandHistory(p);
+            const clean = val.trim();
+            const hasPin = Boolean(use && clean);
+            pt.pinCode = hasPin ? clean : '';
+            pt.hideDot = hasPin ? Boolean(hideDot) : true;
+            renderLandCanvas(); scheduleLandAutoSave();
+          },
+          onDel: () => { pushLandHistory(p); p.polylines[hit.pi].points.splice(hit.i, 1); renderLandCanvas(); scheduleLandAutoSave(); }
         });
       } else if (hit.type.startsWith('arrow')) {
         const a = p.arrows[hit.ai];
         openLandPinModal({ heading: 'แก้ไขป้ายลูกศร', defaultVal: a.text || '', showPrefix: false, showPresets: true, showDel: true,
-          onOk: (use, val) => { pushLandHistory(p); a.text = use ? val.trim() : ''; renderLandCanvas(); },
-          onDel: () => { pushLandHistory(p); p.arrows.splice(hit.ai, 1); renderLandCanvas(); }
+          onOk: (use, val) => { pushLandHistory(p); a.text = use ? val.trim() : ''; renderLandCanvas(); scheduleLandAutoSave(); },
+          onDel: () => { pushLandHistory(p); p.arrows.splice(hit.ai, 1); renderLandCanvas(); scheduleLandAutoSave(); }
         });
       } else if (hit.type === 'text') {
         const t = p.textAnnotations[hit.idx];
         openLandPinModal({ heading: 'แก้ไขป้ายข้อความ', defaultVal: t.text, showPrefix: false, showPresets: true, showDel: true,
-          onOk: (use, val) => { if (!use || !val.trim()) return; pushLandHistory(p); t.text = val.trim(); renderLandCanvas(); },
-          onDel: () => { pushLandHistory(p); p.textAnnotations.splice(hit.idx, 1); renderLandCanvas(); }
+          onOk: (use, val) => { if (!use || !val.trim()) return; pushLandHistory(p); t.text = val.trim(); renderLandCanvas(); scheduleLandAutoSave(); },
+          onDel: () => { pushLandHistory(p); p.textAnnotations.splice(hit.idx, 1); renderLandCanvas(); scheduleLandAutoSave(); }
         });
       }
     }
@@ -4698,19 +4906,29 @@
       const c = target.getContext('2d'), w = p.img.width, h = p.img.height;
       if (target.width !== w || target.height !== h) { target.width = w; target.height = h; }
       c.clearRect(0, 0, w, h); c.drawImage(p.img, 0, 0, w, h);
+      if (landHideOverlay && target === landCanvas) return;
       const sc = Math.max(0.65, Math.min(w, h) / 960);
-      if (landAimPos && target === landCanvas) { c.save(); c.beginPath(); c.arc(landAimPos.x * w, landAimPos.y * h, 14 * sc, 0, Math.PI * 2); c.fillStyle = 'rgba(255,30,0,0.45)'; c.fill(); c.lineWidth = 3 * sc; c.strokeStyle = '#fff'; c.stroke(); c.restore(); }
+      if (landAimPos && target === landCanvas) { c.save(); c.beginPath(); c.arc(landAimPos.x * w, landAimPos.y * h, 12 * sc, 0, Math.PI * 2); c.fillStyle = 'rgba(255,30,0,0.45)'; c.fill(); c.lineWidth = 3 * sc; c.strokeStyle = '#fff'; c.stroke(); c.restore(); }
       p.polylines.forEach(poly => {
         const col = poly.color || '#ff1e00';
+        const ws = poly.widthScale || 1;
         if (poly.points.length >= 2) {
           c.save(); c.beginPath(); c.moveTo(poly.points[0].x * w, poly.points[0].y * h);
           for (let i = 1; i < poly.points.length; i++) c.lineTo(poly.points[i].x * w, poly.points[i].y * h);
           if (poly.closed && poly.points.length >= 3) { c.closePath(); if (col === '#facc15') { c.fillStyle = 'rgba(250,204,21,0.18)'; c.fill(); } }
-          c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(4, 6.5 * sc); c.strokeStyle = col; c.stroke(); c.restore();
+          c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(3, 6.5 * sc * ws); c.strokeStyle = col; c.stroke(); c.restore();
         }
         poly.points.forEach(pt => {
           const px = pt.x * w, py = pt.y * h;
-          c.save(); c.beginPath(); c.arc(px, py, Math.max(9, 14 * sc), 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.restore();
+          const shouldHideDot = Boolean(pt.hideDot) || (!pt.pinCode && pt.hideDot !== false);
+          if (!shouldHideDot) {
+            c.save(); c.beginPath(); c.arc(px, py, Math.max(8, 12 * sc), 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.restore();
+          } else if (target === landCanvas && landTool === 'move') {
+            // Subtle interactive handle ONLY in Move mode on live canvas (never in exported photo)
+            c.save(); c.beginPath(); c.arc(px, py, Math.max(6, 8 * sc), 0, Math.PI * 2);
+            c.fillStyle = 'rgba(255,255,255,0.65)'; c.fill();
+            c.lineWidth = 2 * sc; c.strokeStyle = col; c.stroke(); c.restore();
+          }
           if (pt.pinCode) drawLandCallout(c, px, py, (pt.x + (pt.labelOffsetX || 0)) * w, (pt.y + (pt.labelOffsetY || -0.11)) * h, pt.pinCode, sc, col);
         });
       });
@@ -4804,12 +5022,16 @@
       c.restore();
     }
 
-    function openLandPinModal({ heading, defaultVal, showPrefix, showPresets, showDel, onOk, onDel }) {
+    function openLandPinModal({ heading, defaultVal, showPrefix, showPresets, showDel, showHideDot = false, hideDotVal = false, onOk, onDel }) {
       document.getElementById('lpHeading').textContent = heading; document.getElementById('lpInput').value = defaultVal;
       document.getElementById('lpMemoryBox').style.display = showPrefix ? 'block' : 'none';
       document.getElementById('lpPrefixBar').style.display = showPrefix ? 'grid' : 'none';
       document.getElementById('lpTextPresets').className = showPresets ? 'flex flex-wrap gap-1.5' : 'hidden';
       document.getElementById('lpDeleteBtn').classList.toggle('hidden', !showDel);
+      const hdWrap = document.getElementById('lpHideDotWrap');
+      const hdChk = document.getElementById('lpHideDotChk');
+      if (hdWrap) { hdWrap.classList.toggle('hidden', !showHideDot); hdWrap.classList.toggle('flex', Boolean(showHideDot)); }
+      if (hdChk) hdChk.checked = Boolean(hideDotVal);
       if (showPrefix) document.getElementById('lpMemoryChips').innerHTML = landPinMemory.map(pin => `<button type="button" onclick="document.getElementById('lpInput').value='${pin}'; submitLandPinModal(true);" class="gm-btn gm-btn-secondary text-xs px-2.5 py-1">📌 ${pin}</button>`).join('');
       landModalCb = onOk; landModalDelCb = onDel;
       const m = document.getElementById('landPinModal'); m.classList.remove('hidden'); m.classList.add('flex');
@@ -4817,7 +5039,12 @@
     }
     function insertLandPrefix(pf) { const i = document.getElementById('lpInput'); i.value = pf + i.value.replace(/^[0-9]*[ก-ฮ]+/, ''); i.focus(); }
     function pickLandTextPreset(t) { document.getElementById('lpInput').value = t; submitLandPinModal(true); }
-    function submitLandPinModal(use) { const val = document.getElementById('lpInput').value; document.getElementById('landPinModal').classList.add('hidden'); if (landModalCb) landModalCb(use, val); }
+    function submitLandPinModal(use) {
+      const val = document.getElementById('lpInput').value;
+      const hideDot = Boolean(document.getElementById('lpHideDotChk')?.checked);
+      document.getElementById('landPinModal').classList.add('hidden');
+      if (landModalCb) landModalCb(use, val, hideDot);
+    }
     function deleteLandItemFromModal() { document.getElementById('landPinModal').classList.add('hidden'); if (landModalDelCb) landModalDelCb(); }
 
     function openLandAreaModal() { recalcLandArea(); const m = document.getElementById('landAreaModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -5883,7 +6110,9 @@
       computeIir();
       renderWmPreview();
       setupLandCanvasEvents();
-      resetLandDemoPhotos();
+      restoreLandWorkspaceFromDB().then(restored => {
+        if (!restored) resetLandDemoPhotos(false);
+      });
 
       if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => {
