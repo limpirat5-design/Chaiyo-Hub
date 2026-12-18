@@ -3392,7 +3392,7 @@
           if (overlay) overlay.classList.add('hidden');
           syncThemeToEmbeddedFrames(document.body.classList.contains('gemini-dark'));
         };
-        frame.src = `tools/at-tracker/index.html?v=1.0.0&theme=${isDark ? 'dark' : 'light'}`;
+        frame.src = `tools/at-tracker/index.html?v=1.1.0&theme=${isDark ? 'dark' : 'light'}`;
       } else {
         syncThemeToEmbeddedFrames(isDark);
       }
@@ -6925,6 +6925,9 @@
       }
       if (event.data.action === 'switchWorkspaceView' && event.data.viewId) switchView(event.data.viewId);
       if (event.data.action === 'openCommandPalette') openCommandPalette();
+      if (event.data.action === 'chaiyoTrackUsage' && event.data.toolId) {
+        trackBranchUsage(event.data.toolId, event.data.actionType || 'action', event.data.detail || '');
+      }
     });
 
     /* =========================================================================

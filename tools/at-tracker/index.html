@@ -704,6 +704,59 @@
         .check-row input { width: 17px; height: 17px; accent-color: var(--primary); }
         .modal-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 14px; }
 
+        .archive-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: var(--surface-soft);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        .archive-tab-btn {
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 7px 6px;
+            border-radius: 9px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .archive-tab-btn.active {
+            background: var(--primary-grad);
+            color: #fff;
+        }
+        .archive-item {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .archive-item-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .stat-bar-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--border);
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0EA5E9, #10B981);
+        }
+
         /* Toast */
         .toast {
             position: fixed;
@@ -756,6 +809,8 @@
             <div class="action-row">
                 <button type="button" class="btn btn-line" id="copyLineBtn">📲 คัดลอกทวงงาน (LINE)</button>
                 <button type="button" class="btn btn-shot" id="screenshotBtn">📸 โหมดแคปหน้าจอ</button>
+                <button type="button" class="btn btn-primary" id="finishTaskBtn">✅ จบงานนี้</button>
+                <button type="button" class="btn btn-soft" id="archiveBtn">📦 ประวัติ/สถิติ (0)</button>
                 <div class="spacer"></div>
                 <button type="button" class="btn btn-soft" id="manageToggleBtn">⚙️ จัดการ</button>
             </div>
@@ -849,6 +904,37 @@
         </div>
     </div>
 
+    <!-- Modal: Finish / Close Task -->
+    <div class="modal-backdrop" id="finishTaskModal">
+        <div class="modal">
+            <div class="modal-title">✅ ยืนยันการจบงาน</div>
+            <div id="finishTaskSummary" style="font-size:0.84rem;background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="btn btn-line" id="confirmFinishCloseBtn" style="width:100%;padding:10px;">✅ จบงานและเก็บเข้าประวัติ (ซ่อนแท็บนี้)</button>
+                <button type="button" class="btn btn-primary" id="confirmFinishRestartBtn" style="width:100%;padding:10px;">🔁 จบงานเก็บประวัติ + ล้างติ๊กเริ่มรอบใหม่</button>
+                <button type="button" class="btn btn-soft" data-close="finishTaskModal" style="width:100%;padding:9px;">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Archive & Branch Statistics -->
+    <div class="modal-backdrop" id="archiveModal">
+        <div class="modal" style="max-width:540px;max-height:86vh;display:flex;flex-direction:column;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <div class="modal-title" style="margin-bottom:0;">📦 ประวัติงานที่จบแล้ว & สถิติสาขา</div>
+                <div style="display:flex;gap:5px;">
+                    <button type="button" class="btn btn-line" id="exportArchiveCsvBtn" style="padding:5px 9px;font-size:0.72rem;">📥 CSV</button>
+                    <button type="button" class="btn btn-soft" data-close="archiveModal" style="padding:5px 9px;font-size:0.72rem;">✕</button>
+                </div>
+            </div>
+            <div class="archive-tabs">
+                <button type="button" class="archive-tab-btn active" id="archTabListBtn">📋 ประวัติงานที่จบแล้ว</button>
+                <button type="button" class="archive-tab-btn" id="archTabStatsBtn">📊 สถิติ 15 สาขา</button>
+            </div>
+            <div id="archiveModalBody" style="overflow-y:auto;flex:1;padding-right:2px;"></div>
+        </div>
+    </div>
+
     <!-- Modal: Confirm -->
     <div class="modal-backdrop" id="confirmModal">
         <div class="modal">
@@ -919,7 +1005,7 @@
             }
 
             function createDefaultState() {
-                return { branches: cloneBranches(), tasks: createDefaultTasks(), activeTaskId: 't_1' };
+                return { branches: cloneBranches(), tasks: createDefaultTasks(), archivedTasks: [], activeTaskId: 't_1' };
             }
 
             function loadState() {
@@ -930,6 +1016,7 @@
                     if (!parsed || typeof parsed !== 'object') return createDefaultState();
                     if (!Array.isArray(parsed.branches) || parsed.branches.length === 0) parsed.branches = cloneBranches();
                     if (!Array.isArray(parsed.tasks) || parsed.tasks.length === 0) parsed.tasks = createDefaultTasks();
+                    if (!Array.isArray(parsed.archivedTasks)) parsed.archivedTasks = [];
                     if (!parsed.activeTaskId) parsed.activeTaskId = parsed.tasks[0].id;
                     return parsed;
                 } catch (err) {
@@ -942,7 +1029,7 @@
             }
 
             var state = loadState();
-            var ui = { viewMode: 'all', manageMode: false, shotDensity: 'normal' };
+            var ui = { viewMode: 'all', manageMode: false, shotDensity: 'normal', archiveTab: 'list' };
             var confirmCallback = null;
             var toastTimer = null;
 
@@ -1248,6 +1335,8 @@
                 document.getElementById('manageToggleBtn').classList.toggle('active', ui.manageMode);
                 document.getElementById('manageToggleBtn').textContent = ui.manageMode ? '✓ เสร็จสิ้น' : '⚙️ จัดการ';
                 document.getElementById('manageBar').classList.toggle('show', ui.manageMode);
+                var archBtn = document.getElementById('archiveBtn');
+                if (archBtn) archBtn.textContent = '📦 ประวัติ/สถิติ (' + (state.archivedTasks ? state.archivedTasks.length : 0) + ')';
 
                 var mainEl = document.getElementById('mainView');
                 mainEl.innerHTML = ui.viewMode === 'all' ? buildTableHtml(task) : buildPendingCardHtml();
@@ -1339,6 +1428,190 @@
                 openModal('branchModal');
                 setTimeout(function () { ocEl.focus(); }, 50);
             }
+
+            function buildTaskArchiveRecord(task) {
+                var st = getTaskStats(task);
+                var branchResults = state.branches.map(function (b) {
+                    var bmDone = isChecked(task, b.id, 'BM');
+                    var boDone = b.hasBO ? isChecked(task, b.id, 'BO') : true;
+                    return { id: b.id, oc: b.oc, name: b.name, done: Boolean(bmDone && boDone), bmDone: bmDone, boDone: boDone, hasBO: b.hasBO };
+                });
+                return {
+                    archiveId: 'arch_' + Date.now(),
+                    origTaskId: task.id,
+                    title: task.title,
+                    dueDate: task.dueDate || '',
+                    finishedAt: Date.now(),
+                    finishedText: getThaiTimestamp(),
+                    doneItems: st.doneItems,
+                    totalItems: st.totalItems,
+                    pendingBranches: st.pendingBranches,
+                    checks: JSON.parse(JSON.stringify(task.checks || {})),
+                    branchResults: branchResults
+                };
+            }
+
+            function finishActiveTask(restartNewRound) {
+                var task = getActiveTask();
+                if (!task) return;
+                if (!Array.isArray(state.archivedTasks)) state.archivedTasks = [];
+                var rec = buildTaskArchiveRecord(task);
+                state.archivedTasks.unshift(rec);
+
+                if (restartNewRound) {
+                    task.checks = {};
+                    showToast('เก็บประวัติ "' + task.title + '" และเริ่มรอบใหม่แล้ว!');
+                } else {
+                    if (state.tasks.length > 1) {
+                        state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
+                        state.activeTaskId = state.tasks[0].id;
+                    } else {
+                        state.tasks = [{ id: 't_' + Date.now(), title: 'งานใหม่', dueDate: '', checks: {} }];
+                        state.activeTaskId = state.tasks[0].id;
+                    }
+                    showToast('จบงาน "' + rec.title + '" และเก็บเข้าประวัติแล้ว!');
+                }
+                saveState();
+                closeModal('finishTaskModal');
+                render();
+                try {
+                    window.parent.postMessage({
+                        action: 'chaiyoTrackUsage',
+                        toolId: 'attracker',
+                        actionType: 'action',
+                        detail: (restartNewRound ? 'จบงาน+รอบใหม่: ' : 'จบงาน: ') + rec.title + ' (' + rec.doneItems + '/' + rec.totalItems + ')'
+                    }, '*');
+                } catch (e) {}
+            }
+
+            function renderArchiveModal() {
+                document.getElementById('archTabListBtn').classList.toggle('active', ui.archiveTab === 'list');
+                document.getElementById('archTabStatsBtn').classList.toggle('active', ui.archiveTab === 'stats');
+                var body = document.getElementById('archiveModalBody');
+                var list = state.archivedTasks || [];
+
+                if (!list.length) {
+                    body.innerHTML = '<div style="text-align:center;padding:28px 12px;color:var(--text-muted);font-size:0.84rem;">ยังไม่มีประวัติงานที่จบแล้ว<br>เมื่อกดปุ่ม <strong>✅ จบงานนี้</strong> ระบบจะเก็บประวัติและสรุปสถิติสาขาให้อัตโนมัติครับ</div>';
+                    return;
+                }
+
+                if (ui.archiveTab === 'list') {
+                    body.innerHTML = list.map(function (rec, idx) {
+                        var isFull = rec.pendingBranches === 0;
+                        var missingNames = (rec.branchResults || []).filter(function (br) { return !br.done; }).map(function (br) { return br.name; });
+                        return (
+                            '<div class="archive-item">' +
+                                '<div class="archive-item-head">' +
+                                    '<div>' +
+                                        '<div style="font-weight:800;font-size:0.88rem;">' + esc(rec.title) + '</div>' +
+                                        '<div style="font-size:0.72rem;color:var(--text-muted);">จบงานเมื่อ ' + esc(rec.finishedText) + (rec.dueDate ? ' • กำหนดส่ง ' + esc(formatThaiDate(rec.dueDate)) : '') + '</div>' +
+                                    '</div>' +
+                                    '<span class="mini-badge ' + (isFull ? 'mini-done' : 'mini-pending') + '">' + (isFull ? '✓ ครบ 100%' : 'ค้าง ' + rec.pendingBranches + ' สาขา') + '</span>' +
+                                '</div>' +
+                                '<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;">ทำแล้ว ' + rec.doneItems + '/' + rec.totalItems + ' รายการ' + (missingNames.length ? ' • <span style="color:var(--pending-text);">ค้าง: ' + esc(missingNames.join(', ')) + '</span>' : '') + '</div>' +
+                                '<div style="display:flex;gap:6px;justify-content:flex-end;">' +
+                                    '<button type="button" class="btn btn-soft" data-reopen-arch="' + idx + '" style="padding:4px 9px;font-size:0.72rem;">↩️ เปิดทำต่อ</button>' +
+                                    '<button type="button" class="btn btn-outline-danger" data-del-arch="' + idx + '" style="padding:4px 9px;font-size:0.72rem;">🗑️ ลบ</button>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                    }).join('');
+
+                    body.querySelectorAll('[data-reopen-arch]').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            var idx = parseInt(btn.getAttribute('data-reopen-arch'), 10);
+                            var rec = state.archivedTasks[idx];
+                            if (!rec) return;
+                            var newId = 't_' + Date.now();
+                            state.tasks.push({ id: newId, title: rec.title, dueDate: rec.dueDate || '', checks: JSON.parse(JSON.stringify(rec.checks || {})) });
+                            state.activeTaskId = newId;
+                            state.archivedTasks.splice(idx, 1);
+                            saveState(); closeModal('archiveModal'); render();
+                            showToast('เปิดงาน "' + rec.title + '" กลับมาทำต่อแล้ว');
+                        });
+                    });
+                    body.querySelectorAll('[data-del-arch]').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            var idx = parseInt(btn.getAttribute('data-del-arch'), 10);
+                            var rec = state.archivedTasks[idx];
+                            if (!rec) return;
+                            showConfirm('ลบประวัติงาน', 'ต้องการลบประวัติ "' + rec.title + '" ถาวรใช่หรือไม่?', function () {
+                                state.archivedTasks.splice(idx, 1);
+                                saveState(); render(); renderArchiveModal();
+                                showToast('ลบประวัติงานแล้ว');
+                            });
+                        });
+                    });
+                } else {
+                    // Aggregate completion rate per branch across all archived tasks
+                    var map = {};
+                    state.branches.forEach(function (b) { map[b.oc] = { oc: b.oc, name: b.name, done: 0, pending: 0, total: 0 }; });
+                    list.forEach(function (rec) {
+                        (rec.branchResults || []).forEach(function (br) {
+                            if (!map[br.oc]) map[br.oc] = { oc: br.oc, name: br.name, done: 0, pending: 0, total: 0 };
+                            map[br.oc].total++;
+                            if (br.done) map[br.oc].done++; else map[br.oc].pending++;
+                        });
+                    });
+                    var rows = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+                        var pa = a.total ? (a.done / a.total) : 0;
+                        var pb = b.total ? (b.done / b.total) : 0;
+                        return pb - pa || b.done - a.done;
+                    });
+                    body.innerHTML =
+                        '<div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:10px;">คำนวณจากประวัติงานที่จบแล้วทั้งหมด <strong>' + list.length + ' งาน</strong> (เรียงจากส่งครบสูงสุดลงมา)</div>' +
+                        rows.map(function (r, i) {
+                            var pct = r.total ? Math.round((r.done / r.total) * 100) : 0;
+                            return (
+                                '<div class="archive-item" style="padding:8px 11px;">' +
+                                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.8rem;">' +
+                                        '<div><span class="branch-oc">' + esc(r.oc) + '</span> <strong style="margin-left:4px;">' + esc(r.name) + '</strong></div>' +
+                                        '<div class="mono" style="font-size:0.76rem;font-weight:800;color:' + (pct >= 80 ? 'var(--done-text)' : (pct >= 50 ? 'var(--warn-text)' : 'var(--pending-text)')) + ';">' + pct + '% (' + r.done + '/' + r.total + ')</div>' +
+                                    '</div>' +
+                                    '<div class="stat-bar-track"><div class="stat-bar-fill" style="width:' + pct + '%;"></div></div>' +
+                                '</div>'
+                            );
+                        }).join('');
+                }
+            }
+
+            document.getElementById('finishTaskBtn').addEventListener('click', function () {
+                var t = getActiveTask();
+                if (!t) return;
+                var st = getTaskStats(t);
+                document.getElementById('finishTaskSummary').innerHTML =
+                    '<div style="font-weight:800;margin-bottom:3px;">งาน: ' + esc(t.title) + '</div>' +
+                    '<div>ทำเสร็จแล้ว <strong>' + st.doneItems + ' / ' + st.totalItems + '</strong> รายการ • ' +
+                    (st.pendingBranches === 0
+                        ? '<span style="color:var(--done-text);font-weight:800;">ครบทั้ง ' + state.branches.length + ' สาขาแล้ว!</span>'
+                        : '<span style="color:var(--pending-text);font-weight:800;">ยังมีค้าง ' + st.pendingBranches + ' สาขา</span>') +
+                    '</div>';
+                openModal('finishTaskModal');
+            });
+            document.getElementById('confirmFinishCloseBtn').addEventListener('click', function () { finishActiveTask(false); });
+            document.getElementById('confirmFinishRestartBtn').addEventListener('click', function () { finishActiveTask(true); });
+
+            document.getElementById('archiveBtn').addEventListener('click', function () {
+                renderArchiveModal();
+                openModal('archiveModal');
+            });
+            document.getElementById('archTabListBtn').addEventListener('click', function () { ui.archiveTab = 'list'; renderArchiveModal(); });
+            document.getElementById('archTabStatsBtn').addEventListener('click', function () { ui.archiveTab = 'stats'; renderArchiveModal(); });
+            document.getElementById('exportArchiveCsvBtn').addEventListener('click', function () {
+                var list = state.archivedTasks || [];
+                if (!list.length) return showToast('ยังไม่มีประวัติงานให้ส่งออก');
+                var rows = [['ชื่องาน', 'วันกำหนดส่ง', 'วันเวลาที่จบงาน', 'ทำแล้ว', 'ทั้งหมด', 'สาขาค้างส่ง']];
+                list.forEach(function (rec) {
+                    var miss = (rec.branchResults || []).filter(function (b) { return !b.done; }).map(function (b) { return b.oc + ' ' + b.name; }).join('; ');
+                    rows.push([rec.title, rec.dueDate || '-', rec.finishedText, rec.doneItems, rec.totalItems, miss || 'ครบทุกสาขา']);
+                });
+                var csv = '\uFEFF' + rows.map(function (r) { return r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a'); a.href = url; a.download = 'at_tracker_stats_' + new Date().toISOString().slice(0, 10) + '.csv';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                showToast('ส่งออกสถิติ AT Tracker (CSV) แล้ว!');
+            });
 
             // Export / Import JSON Backup
             document.getElementById('exportJsonBtn').addEventListener('click', function () {
