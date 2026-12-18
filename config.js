@@ -12,5 +12,11 @@ window.CHAIYO_SHARED_CONFIG = {
   notesCloudUrl: "https://script.google.com/macros/s/AKfycbyVifejlVl-21NFd203rPcbxT9ozdscTuj8MhoJRPJDQVDegso6MsdwUxpUKTOVrzu6Zw/exec",
 
   // ความถี่ในการดึงข้อมูลอัปเดตจากสาขาอื่นอัตโนมัติ (หน่วย: วินาที)
-  autoSyncIntervalSec: 60
+  autoSyncIntervalSec: 60,
+
+  // URL ของ Google Apps Script Web App สำหรับระบบ Login สาขา (คัดลอก URL /exec มาวางที่นี่)
+  branchAuthUrl: "",
+
+  // ล็อกหน้าจออัตโนมัติเมื่อไม่ได้ใช้งาน (หน่วย: นาที)
+  authIdleMinutes: 60
 };
