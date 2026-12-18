@@ -2660,6 +2660,121 @@
       </div>
     </section>
 
+    <!-- =======================================================================
+         VIEW 8: ADMIN ANALYTICS DASHBOARD — สถิติการใช้งานสาขา (เฉพาะ ADMIN)
+         ======================================================================= -->
+    <section id="view-analytics" class="app-view hidden flex-1 overflow-y-auto px-3.5 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-12">
+      <div class="max-w-[1280px] mx-auto space-y-5">
+        <!-- Header & Period Filter -->
+        <div class="gm-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="gm-icon-badge sa-grad-indigo text-xl shadow-sm">📊</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-extrabold text-base sm:text-lg">แดชบอร์ดสถิติการใช้งานสาขา</h2>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full pill-ok">🛡️ เฉพาะผู้จัดการเขต</span>
+              </div>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">วิเคราะห์เครื่องมือที่สาขาใช้บ่อย เพื่อนำไปพัฒนาต่อ (เก็บเฉพาะสถิติ ไม่เก็บข้อมูลลูกค้า)</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="gm-segmented inline-flex items-center gap-1 p-1">
+              <button id="anDays_1" onclick="loadAnalyticsDashboard(1)" class="gm-seg-btn px-2.5 py-1.5 text-xs">วันนี้</button>
+              <button id="anDays_7" onclick="loadAnalyticsDashboard(7)" class="gm-seg-btn is-active px-2.5 py-1.5 text-xs">7 วัน</button>
+              <button id="anDays_30" onclick="loadAnalyticsDashboard(30)" class="gm-seg-btn px-2.5 py-1.5 text-xs">30 วัน</button>
+              <button id="anDays_0" onclick="loadAnalyticsDashboard(0)" class="gm-seg-btn px-2.5 py-1.5 text-xs">ทั้งหมด</button>
+            </div>
+            <button id="btnRefreshAnalytics" onclick="loadAnalyticsDashboard(analyticsDays)" class="gm-btn gm-btn-secondary px-3 py-2 text-xs">🔄 รีเฟรช</button>
+            <button onclick="exportAnalyticsCsv()" class="gm-btn gm-btn-success px-3.5 py-2 text-xs font-bold">📥 ส่งออก Excel (CSV)</button>
+          </div>
+        </div>
+
+        <!-- Status / Loading Banner -->
+        <div id="analyticsStatusBanner" class="hidden gm-card p-4 text-center text-xs font-semibold text-[var(--gm-text-sub)]"></div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="gm-card p-4 space-y-1">
+            <div class="text-[11px] font-semibold text-[var(--gm-text-sub)]">ยอดใช้งานทั้งหมด</div>
+            <div id="anKpiTotal" class="mono-num text-2xl sm:text-3xl font-extrabold text-[var(--gm-accent)]">0</div>
+            <div id="anKpiSplit" class="text-[11px] text-[var(--gm-text-sub)]">เปิดใช้ 0 • ทำงานสำเร็จ 0</div>
+          </div>
+          <div class="gm-card p-4 space-y-1">
+            <div class="text-[11px] font-semibold text-[var(--gm-text-sub)]">สาขาที่เข้าใช้งานแล้ว</div>
+            <div id="anKpiBranches" class="mono-num text-2xl sm:text-3xl font-extrabold text-[var(--gm-ok-text)]">0 / 15</div>
+            <div id="anKpiBranchPct" class="text-[11px] text-[var(--gm-text-sub)]">คิดเป็น 0% ของเขต</div>
+          </div>
+          <div class="gm-card p-4 space-y-1">
+            <div class="text-[11px] font-semibold text-[var(--gm-text-sub)]">เครื่องมือยอดนิยมอันดับ 1</div>
+            <div id="anKpiTopTool" class="text-base sm:text-lg font-extrabold text-[var(--gm-text)] truncate pt-1">-</div>
+            <div id="anKpiTopToolCount" class="text-[11px] text-[var(--gm-text-sub)]">0 ครั้ง</div>
+          </div>
+          <div class="gm-card p-4 space-y-1">
+            <div class="text-[11px] font-semibold text-[var(--gm-text-sub)]">อุปกรณ์ที่สาขาใช้มากสุด</div>
+            <div id="anKpiTopDevice" class="text-base sm:text-lg font-extrabold text-[var(--gm-text)] truncate pt-1">-</div>
+            <div id="anKpiDeviceSub" class="text-[11px] text-[var(--gm-text-sub)]">PC • iPad • Mobile</div>
+          </div>
+        </div>
+
+        <!-- Row 1: Top Tools Bar Chart + Device & Peak Hours -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 gm-card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base">🏆 อันดับเครื่องมือที่สาขาใช้บ่อยที่สุด</h3>
+                <p class="text-[11px] text-[var(--gm-text-sub)]">เปรียบเทียบยอดเปิดใช้งานและยอดทำงานสำเร็จของแต่ละเครื่องมือ</p>
+              </div>
+            </div>
+            <div id="anToolsChart" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="gm-card p-4 sm:p-5 space-y-3">
+              <h3 class="font-bold text-sm sm:text-base">💻 สัดส่วนอุปกรณ์ที่ใช้งาน</h3>
+              <div id="anDeviceChart" class="space-y-2.5"></div>
+            </div>
+            <div class="gm-card p-4 sm:p-5 space-y-3">
+              <h3 class="font-bold text-sm sm:text-base">⏰ ช่วงเวลาที่ใช้งานหนาแน่น</h3>
+              <div id="anHourChart" class="grid grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: All 15 Branches Usage Ranking Table -->
+        <div class="gm-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base">🏢 สรุปการใช้งานรายสาขา (ครบทั้ง 15 สาขา)</h3>
+              <p class="text-[11px] text-[var(--gm-text-sub)]">เช็กได้ทันทีว่าสาขาไหนใช้งานเก่ง และสาขาไหนยังไม่เคยเข้าใช้</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[var(--gm-border)] text-[var(--gm-text-sub)]">
+                  <th class="py-2.5 px-2 font-bold">#</th>
+                  <th class="py-2.5 px-2 font-bold">รหัส OC</th>
+                  <th class="py-2.5 px-2 font-bold">ชื่อสาขา</th>
+                  <th class="py-2.5 px-2 font-bold">จำนวนครั้ง</th>
+                  <th class="py-2.5 px-2 font-bold">เครื่องมือที่ใช้บ่อยสุด</th>
+                  <th class="py-2.5 px-2 font-bold">ใช้งานล่าสุด</th>
+                  <th class="py-2.5 px-2 font-bold">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="anBranchTableBody" class="divide-y divide-[var(--gm-border)]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Row 3: Recent Activity Feed -->
+        <div class="gm-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-bold text-sm sm:text-base">🕒 กิจกรรมล่าสุด (20 รายการล่าสุด)</h3>
+          <div id="anRecentFeed" class="space-y-1.5 max-h-[320px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Dynamic Custom Tools Container (iframe / Blob URL) -->
     <div id="customViewsContainer" class="hidden flex-1 flex-col overflow-hidden"></div>
 
@@ -3319,6 +3434,7 @@
 
     function openChecklistWithCategory(catId) {
       pendingChecklistCategory = catId;
+      trackBranchUsage('checklist', 'action', 'เลือกหมวดสินเชื่อ: ' + catId);
       switchView('checklist');
       if (checklistFrameLoaded) sendCategoryToChecklistFrame(catId);
     }
@@ -3363,6 +3479,11 @@
         lockManagerView(false);
       }
 
+      if (viewId === 'analytics' && (!activeBranchSession || activeBranchSession.role !== 'manager')) {
+        showToast('หน้านี้สงวนสิทธิ์เฉพาะผู้จัดการเขต (ADMIN)', '🔒');
+        return switchView('hub');
+      }
+
       if (viewId !== 'hub' && !openTabs.includes(viewId)) openTabs.push(viewId);
       activeViewId = viewId;
       closeMobileSidebar();
@@ -3370,10 +3491,16 @@
       document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
       const customBox = document.getElementById('customViewsContainer');
 
-      if (['hub', 'checklist', 'notes', 'manager', 'qrhub', 'iir', 'land', 'docs'].includes(viewId)) {
+      if (['hub', 'checklist', 'notes', 'manager', 'qrhub', 'iir', 'land', 'docs', 'analytics'].includes(viewId)) {
         customBox.classList.add('hidden');
         customBox.classList.remove('flex');
         document.getElementById('view-' + viewId).classList.remove('hidden');
+        if (viewId !== 'hub' && viewId !== 'analytics') {
+          trackBranchUsage(viewId, 'open', 'เปิดใช้งานเครื่องมือ');
+        }
+        if (viewId === 'analytics') {
+          loadAnalyticsDashboard(analyticsDays);
+        }
         if (viewId === 'checklist') {
           ensureChecklistLoaded();
         }
@@ -3500,9 +3627,13 @@
           qrhub: 'ลิงก์งานสาขา · QR',
           iir: 'ประเมินรายได้ · โพย V.8',
           land: 'ปักหมุด · แว่นขยาย 2.5x',
-          docs: 'ปลดล็อก · บีบอัด · ลายน้ำ'
+          docs: 'ปลดล็อก · บีบอัด · ลายน้ำ',
+          analytics: '🛡️ เฉพาะผู้จัดการเขต'
         };
         const items = [{ id: 'hub', shortName: 'หน้าแรก', name: 'หน้าแรก', icon: '🏠', grad: 'sa-grad-sky' }, ...CORE_TOOLS];
+        if (activeBranchSession && activeBranchSession.role === 'manager') {
+          items.push({ id: 'analytics', shortName: 'สถิติการใช้งานสาขา', name: 'แดชบอร์ดสถิติการใช้งานสาขา', icon: '📊', grad: 'sa-grad-indigo' });
+        }
         coreNav.innerHTML = items.map(t => {
           const active = activeViewId === t.id;
           const label = t.shortName || t.name;
@@ -4062,6 +4193,7 @@
           : 'gm-seg-btn shrink-0 flex-1 min-w-[125px] py-2.5 px-3 text-xs sm:text-sm';
       });
       if (tabId === 'watermark') renderWmPreview();
+      trackBranchUsage('docs', 'action', 'แท็บ PDF: ' + tabId);
     }
 
     /* --- 5.1 UNLOCK PDF --- */
@@ -4592,6 +4724,7 @@
         `2.2 หนี้เงินไชโย: ${document.getElementById('v8Row22').textContent}`
       ].join('\n');
       copyTextToClipboard(txt);
+      trackBranchUsage('iir', 'action', 'คัดลอกสรุปโพย V.8');
       showToast('คัดลอกสรุปผล IIR / DSR และโพย V.8 แล้ว!', '📋');
     }
 
@@ -4934,6 +5067,7 @@
         });
         renderLandCanvas();
         scheduleLandAutoSave();
+        trackBranchUsage('land', 'action', 'แนบภาพโฉนด');
         showToast('แนบภาพโฉนดแล้ว! ลากย้าย ย่อขยายมุมขวาล่าง หรือกด "🔍 แว่นขยายชี้จุด" ได้เลย', '🖼️');
       } catch (err) {
         showToast('ไม่สามารถเปิดรูปภาพนี้ได้', '⚠️');
@@ -4961,6 +5095,7 @@
       });
       renderLandCanvas();
       scheduleLandAutoSave();
+      trackBranchUsage('land', 'action', 'เพิ่มแว่นขยายชี้จุด');
       showToast('วางแว่นขยายแล้ว! ลากวงกลมเล็กไปชี้เส้นเขตบนโฉนด และลากวงใหญ่ไปวางตำแหน่งที่ต้องการ', '🔍');
     }
 
@@ -5753,6 +5888,7 @@
       }
       const a = document.createElement('a'); a.href = url; a.download = `${p.name}_ตีเส้นแล้ว.jpg`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      trackBranchUsage('land', 'action', 'บันทึกรูปตีเส้น');
       showToast(`บันทึกรูป "${p.name}.jpg" แล้ว`, '💾');
     }
     async function shareLandPhotos() {
@@ -5773,6 +5909,7 @@
         const blob = await zip.generateAsync({ type: 'blob' });
         const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `ชุดภาพที่ดินตีเส้นแล้ว_${landPhotos.length}รูป.zip`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        trackBranchUsage('land', 'action', `ดาวน์โหลด ZIP (${landPhotos.length} รูป)`);
         showToast(`ดาวน์โหลด .ZIP (${landPhotos.length} รูป) สำเร็จ!`, '📦');
       } catch (e) { showToast('สร้างไฟล์ ZIP ไม่สำเร็จ', '⚠️'); }
       finally { btn.textContent = '.ZIP'; btn.disabled = false; }
@@ -6424,6 +6561,7 @@
         document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
         if (badge) badge.textContent = '✓ บันทึกเรียบร้อย';
         const cfg = getNotesCloudCfg();
+        trackBranchUsage('notes', 'action', 'บันทึกโน้ต');
         if (cfg.url && !notesCloudSyncing) {
           await syncNotesWithCloud(true);
           showToast('บันทึกโน้ตและซิงค์ขึ้นคลาวด์เรียบร้อยแล้ว!', '💾');
@@ -6942,6 +7080,7 @@
         localStorage.setItem(NOTES_BRANCH_NAME_KEY, displayLabel);
         localStorage.setItem('branch_hub_current_user', displayLabel);
       } catch (e) {}
+      renderSidebarNav();
       resetBranchIdleTimer();
     }
 
@@ -6968,6 +7107,7 @@
       if (badge) { badge.classList.add('hidden'); badge.classList.remove('inline-flex'); }
       if (outBtn) outBtn.classList.add('hidden');
       switchView('hub');
+      renderSidebarNav();
       if (isAutoIdle) showToast('ไม่ได้ใช้งานเกินกำหนด ระบบล็อกหน้าจอเพื่อความปลอดภัยแล้ว', '🔒');
       else showToast('ออกจากระบบเรียบร้อยแล้ว', '🚪');
     }
@@ -7050,6 +7190,220 @@
       } catch (e) {}
       const gate = document.getElementById('branchLoginGate');
       if (gate) gate.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       0.5 BRANCH USAGE ANALYTICS (SILENT TRACKER + ADMIN-ONLY DASHBOARD)
+       ========================================================================= */
+    const USAGE_TOOL_NAMES = {
+      checklist: '✅ ตรวจเช็คลิสต์ & เปลี่ยนชื่อไฟล์',
+      notes: '📝 จดโน้ต (Notes)',
+      manager: '🛡️ ตรวจเอกสาร (ผู้จัดการเขต)',
+      qrhub: '🔗 รวมลิงก์ & QR Hub สาขา',
+      iir: '📊 คำนวณ IIR / DSR & โพย V.8',
+      land: '🗺️ ตีเส้นที่ดิน & ปักหลักหมุด',
+      docs: '📄 จัดการเอกสาร & PDF Suite'
+    };
+    const usageOpenCooldown = {};
+    let analyticsDays = 7;
+    let lastAnalyticsData = null;
+
+    function trackBranchUsage(toolId, actionType = 'open', detail = '') {
+      const authUrl = getBranchAuthUrl();
+      if (!authUrl || !activeBranchSession || !toolId) return;
+      // Avoid counting ADMIN test clicks as branch usage? Keep ADMIN opens out of branch ranking (handled in GAS)
+      if (actionType === 'open') {
+        const now = Date.now();
+        if (usageOpenCooldown[toolId] && (now - usageOpenCooldown[toolId] < 30000)) return;
+        usageOpenCooldown[toolId] = now;
+      }
+      const payload = {
+        action: 'trackUsage',
+        oc: activeBranchSession.oc || '',
+        branchName: activeBranchSession.name || '',
+        staffName: activeBranchSession.staffName || '-',
+        toolId: toolId,
+        toolName: USAGE_TOOL_NAMES[toolId] || toolId,
+        actionType: actionType,
+        detail: detail || '',
+        device: detectDeviceLabel()
+      };
+      try {
+        fetch(authUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function loadAnalyticsDashboard(days = 7) {
+      analyticsDays = days;
+      [1, 7, 30, 0].forEach(d => {
+        const b = document.getElementById('anDays_' + d);
+        if (b) b.className = d === days ? 'gm-seg-btn is-active px-2.5 py-1.5 text-xs' : 'gm-seg-btn px-2.5 py-1.5 text-xs';
+      });
+      const banner = document.getElementById('analyticsStatusBanner');
+      const btn = document.getElementById('btnRefreshAnalytics');
+      const authUrl = getBranchAuthUrl();
+      if (!authUrl) {
+        if (banner) { banner.textContent = '⚠️ ยังไม่ได้เชื่อมต่อ Google Sheets URL ใน config.js'; banner.classList.remove('hidden'); }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังโหลด...'; }
+      if (banner) { banner.textContent = '⏳ กำลังดึงข้อมูลสถิติล่าสุดจาก Google Sheets...'; banner.classList.remove('hidden'); }
+      try {
+        const res = await fetch(`${authUrl}${authUrl.includes('?') ? '&' : '?'}action=usageStats&days=${days}`);
+        const json = await res.json();
+        if (!json || !json.ok || !json.stats) {
+          throw new Error('กรุณาอัปเดตโค้ด Google Apps Script เป็นเวอร์ชันใหม่ (Manage deployments -> New version) เพื่อเปิดใช้งาน UsageLogs');
+        }
+        lastAnalyticsData = json.stats;
+        renderAnalyticsDashboard(json.stats);
+        if (banner) banner.classList.add('hidden');
+      } catch (err) {
+        if (banner) {
+          banner.innerHTML = `⚠️ ยังดึงข้อมูลไม่ได้: ${escHtml(err.message || 'ตรวจสอบการเชื่อมต่อ')}<br><span class="text-[11px] font-normal">วิธีแก้: นำโค้ดใหม่จาก <code>tools/branch-auth/google_apps_script_auth.js</code> ไปวางใน Apps Script แล้วกด Deploy -> Manage deployments -> Edit -> New version</span>`;
+          banner.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 รีเฟรช'; }
+      }
+    }
+
+    function renderAnalyticsDashboard(st) {
+      document.getElementById('anKpiTotal').textContent = (st.totalEvents || 0).toLocaleString();
+      document.getElementById('anKpiSplit').textContent = `เปิดใช้ ${(st.totalOpens || 0).toLocaleString()} • ทำงานจริง ${(st.totalActions || 0).toLocaleString()}`;
+      const totB = st.totalBranches || 15;
+      const actB = st.activeBranchCount || 0;
+      document.getElementById('anKpiBranches').textContent = `${actB} / ${totB}`;
+      document.getElementById('anKpiBranchPct').textContent = `คิดเป็น ${totB ? Math.round((actB / totB) * 100) : 0}% ของสาขาทั้งหมด`;
+
+      const topT = (st.byTool && st.byTool[0]) || null;
+      document.getElementById('anKpiTopTool').textContent = topT ? topT.toolName : 'ยังไม่มีข้อมูล';
+      document.getElementById('anKpiTopToolCount').textContent = topT ? `${topT.total.toLocaleString()} ครั้ง (${topT.actions} ทำงานจริง)` : '0 ครั้ง';
+
+      const devEntries = Object.entries(st.byDevice || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const topDev = devEntries[0];
+      const devIcon = { PC: '💻 คอมพิวเตอร์ (PC)', iPad: '📱 iPad', Mobile: '📲 มือถือ', Tablet: '📱 แท็บเล็ต', Other: '🌐 อื่นๆ' };
+      document.getElementById('anKpiTopDevice').textContent = topDev ? (devIcon[topDev[0]] || topDev[0]) : 'ยังไม่มีข้อมูล';
+      document.getElementById('anKpiDeviceSub').textContent = topDev && st.totalEvents ? `คิดเป็น ${Math.round((topDev[1] / st.totalEvents) * 100)}% ของการใช้งาน` : 'PC • iPad • Mobile';
+
+      // Tools Horizontal Bar Chart
+      const toolsEl = document.getElementById('anToolsChart');
+      const maxTool = Math.max(1, ...(st.byTool || []).map(t => t.total));
+      if (!st.byTool || !st.byTool.length) {
+        toolsEl.innerHTML = `<div class="gm-card-inset p-6 text-center text-xs text-[var(--gm-text-sub)]">ยังไม่มีสถิติการใช้งานในช่วงเวลานี้</div>`;
+      } else {
+        toolsEl.innerHTML = st.byTool.map((t, idx) => {
+          const pct = Math.round((t.total / maxTool) * 100);
+          const share = st.totalEvents ? Math.round((t.total / st.totalEvents) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold truncate">${idx + 1}. ${escHtml(t.toolName)}</span>
+                <span class="mono-num font-bold text-[var(--gm-accent)] shrink-0">${t.total.toLocaleString()} ครั้ง (${share}%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] overflow-hidden">
+                <div class="h-full rounded-full sa-grad-sky bar-fill" style="width:${Math.max(4, pct)}%"></div>
+              </div>
+              <div class="text-[10px] text-[var(--gm-text-sub)]">เปิดเข้าใช้ ${t.opens} ครั้ง • กดทำงานสำเร็จ ${t.actions} ครั้ง</div>
+            </div>`;
+        }).join('');
+      }
+
+      // Device Breakdown
+      const devEl = document.getElementById('anDeviceChart');
+      const devList = [['PC', '💻 คอมพิวเตอร์ (PC)', 'sa-grad-sky'], ['iPad', '📱 iPad', 'sa-grad-indigo'], ['Mobile', '📲 มือถือ', 'sa-grad-emerald']];
+      devEl.innerHTML = devList.map(([k, lbl, grad]) => {
+        const val = (st.byDevice && st.byDevice[k]) || 0;
+        const pct = st.totalEvents ? Math.round((val / st.totalEvents) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">${lbl}</span>
+              <span class="mono-num font-bold">${val.toLocaleString()} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--gm-surface-muted)] overflow-hidden">
+              <div class="h-full rounded-full ${grad} bar-fill" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Peak Hours
+      const hb = st.hourBuckets || { morning: 0, afternoon: 0, evening: 0 };
+      document.getElementById('anHourChart').innerHTML = [
+        ['🌅 เช้า', 'ก่อน 12:00', hb.morning || 0],
+        ['☀️ บ่าย', '12:00–17:00', hb.afternoon || 0],
+        ['🌆 เย็น', 'หลัง 17:00', hb.evening || 0]
+      ].map(([title, sub, count]) => `
+        <div class="gm-card-inset p-3 text-center space-y-0.5">
+          <div class="text-xs font-bold">${title}</div>
+          <div class="mono-num text-lg font-extrabold text-[var(--gm-accent)]">${count.toLocaleString()}</div>
+          <div class="text-[10px] text-[var(--gm-text-sub)]">${sub}</div>
+        </div>`).join('');
+
+      // Branch Table
+      const tbody = document.getElementById('anBranchTableBody');
+      const maxBranch = Math.max(1, ...(st.byBranch || []).map(b => b.total));
+      tbody.innerHTML = (st.byBranch || []).map((b, i) => {
+        const statusPill = b.total >= 5
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold pill-ok">✅ ใช้งานสม่ำเสมอ</span>'
+          : (b.total > 0
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold pill-warn">⚡ เริ่มใช้งานแล้ว</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold pill-bad">⭕ ยังไม่เคยใช้</span>');
+        const barW = b.total > 0 ? Math.max(6, Math.round((b.total / maxBranch) * 100)) : 0;
+        return `
+          <tr class="hover:bg-[var(--gm-surface-muted)] transition">
+            <td class="py-2.5 px-2 mono-num font-bold text-[var(--gm-text-sub)]">${i + 1}</td>
+            <td class="py-2.5 px-2 mono-num font-bold">${escHtml(b.oc)}</td>
+            <td class="py-2.5 px-2 font-bold">${escHtml(b.name)}</td>
+            <td class="py-2.5 px-2 min-w-[120px]">
+              <div class="flex items-center gap-2">
+                <span class="mono-num font-extrabold w-8">${b.total}</span>
+                <div class="flex-1 h-2 rounded-full bg-[var(--gm-surface-muted)] overflow-hidden">
+                  <div class="h-full rounded-full sa-grad-emerald" style="width:${barW}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-2 text-[var(--gm-text-sub)]">${escHtml(b.topTool || '-')}</td>
+            <td class="py-2.5 px-2 mono-num text-[11px] text-[var(--gm-text-sub)]">${b.lastUsedAt ? fmtNoteTime(b.lastUsedAt) : '-'}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap">${statusPill}</td>
+          </tr>`;
+      }).join('');
+
+      // Recent Feed
+      const feed = document.getElementById('anRecentFeed');
+      const rec = (st.recent || []).slice(0, 20);
+      if (!rec.length) {
+        feed.innerHTML = `<div class="gm-card-inset p-4 text-center text-xs text-[var(--gm-text-sub)]">ยังไม่มีประวัติกิจกรรม</div>`;
+      } else {
+        feed.innerHTML = rec.map(r => `
+          <div class="gm-card-inset px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-[var(--gm-accent)] shrink-0">${escHtml(r.branchName || r.oc)}</span>
+              <span class="text-[var(--gm-text-sub)] truncate">${escHtml(r.toolName)} ${r.detail ? '• ' + escHtml(r.detail) : ''}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] text-[var(--gm-text-sub)] shrink-0">
+              <span class="px-1.5 py-0.5 rounded bg-[var(--gm-surface)] border border-[var(--gm-border)]">${escHtml(r.device)}</span>
+              <span class="mono-num">${escHtml(r.time)}</span>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    function exportAnalyticsCsv() {
+      if (!lastAnalyticsData || !lastAnalyticsData.recent || !lastAnalyticsData.recent.length) {
+        return showToast('ยังไม่มีข้อมูลสถิติสำหรับส่งออก', 'ℹ️');
+      }
+      const rows = [['วันเวลา', 'รหัส OC', 'ชื่อสาขา', 'ชื่อพนักงาน', 'เครื่องมือ', 'ประเภท', 'รายละเอียด', 'อุปกรณ์']];
+      lastAnalyticsData.recent.forEach(r => {
+        rows.push([r.time, r.oc, r.branchName, r.staffName, r.toolName, r.actionType, r.detail, r.device]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+      triggerBlobDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `chaiyo_usage_stats_${new Date().toISOString().slice(0,10)}.csv`);
+      showToast('ดาวน์โหลดไฟล์สถิติ CSV (เปิดใน Excel ได้ทันที) แล้ว!', '📥');
     }
 
     window.onload = function () {
