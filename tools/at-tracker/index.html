@@ -1015,9 +1015,9 @@
                     var parsed = JSON.parse(raw);
                     if (!parsed || typeof parsed !== 'object') return createDefaultState();
                     if (!Array.isArray(parsed.branches) || parsed.branches.length === 0) parsed.branches = cloneBranches();
-                    if (!Array.isArray(parsed.tasks) || parsed.tasks.length === 0) parsed.tasks = createDefaultTasks();
+                    if (!Array.isArray(parsed.tasks)) parsed.tasks = createDefaultTasks();
                     if (!Array.isArray(parsed.archivedTasks)) parsed.archivedTasks = [];
-                    if (!parsed.activeTaskId) parsed.activeTaskId = parsed.tasks[0].id;
+                    if (!parsed.activeTaskId && parsed.tasks.length > 0) parsed.activeTaskId = parsed.tasks[0].id;
                     return parsed;
                 } catch (err) {
                     return createDefaultState();
@@ -1089,6 +1089,7 @@
             }
 
             function getActiveTask() {
+                if (!state.tasks || state.tasks.length === 0) return null;
                 for (var i = 0; i < state.tasks.length; i++) {
                     if (state.tasks[i].id === state.activeTaskId) return state.tasks[i];
                 }
@@ -1294,15 +1295,9 @@
 
             function render() {
                 var task = getActiveTask();
-                state.activeTaskId = task.id;
-                var stats = getTaskStats(task);
-
-                document.getElementById('headerStatus').innerHTML =
-                    '<span class="mono">ทำแล้ว ' + stats.doneItems + '/' + stats.totalItems + '</span>' +
-                    '<span style="opacity:0.4;">|</span>' +
-                    '<span style="color:' + (stats.pendingBranches ? 'var(--pending-text)' : 'var(--done-text)') + ';">' +
-                    (stats.pendingBranches ? 'ค้าง ' + stats.pendingBranches + ' สาขา' : '✓ ครบแล้ว') +
-                    '</span>';
+                state.activeTaskId = task ? task.id : '';
+                var archBtn = document.getElementById('archiveBtn');
+                if (archBtn) archBtn.textContent = '📦 ประวัติ/สถิติ (' + (state.archivedTasks ? state.archivedTasks.length : 0) + ')';
 
                 var tabsEl = document.getElementById('taskTabs');
                 tabsEl.innerHTML = '';
@@ -1310,7 +1305,7 @@
                     var st = getTaskStats(t);
                     var btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'tab-btn' + (t.id === task.id ? ' active' : '');
+                    btn.className = 'tab-btn' + (task && t.id === task.id ? ' active' : '');
                     btn.innerHTML =
                         '<span>' + esc(t.title) + '</span>' +
                         '<span class="mini-badge ' + (st.pendingBranches === 0 ? 'mini-done' : 'mini-pending') + '">' +
@@ -1326,17 +1321,49 @@
                 addTab.addEventListener('click', function () { openTaskModal(null); });
                 tabsEl.appendChild(addTab);
 
-                document.getElementById('dueLine').textContent =
-                    task.dueDate ? '📅 กำหนดส่งงานนี้: ' + formatThaiDate(task.dueDate) : '';
-
                 document.getElementById('viewAllBtn').textContent = 'ตารางทั้งหมด (' + state.branches.length + ')';
                 document.getElementById('viewAllBtn').classList.toggle('active', ui.viewMode === 'all');
                 document.getElementById('viewPendingBtn').classList.toggle('active', ui.viewMode === 'pending');
                 document.getElementById('manageToggleBtn').classList.toggle('active', ui.manageMode);
                 document.getElementById('manageToggleBtn').textContent = ui.manageMode ? '✓ เสร็จสิ้น' : '⚙️ จัดการ';
                 document.getElementById('manageBar').classList.toggle('show', ui.manageMode);
-                var archBtn = document.getElementById('archiveBtn');
-                if (archBtn) archBtn.textContent = '📦 ประวัติ/สถิติ (' + (state.archivedTasks ? state.archivedTasks.length : 0) + ')';
+
+                var finishBtn = document.getElementById('finishTaskBtn');
+                var editTaskBtn = document.getElementById('editTaskBtn');
+                var resetBtn = document.getElementById('resetChecksBtn');
+                if (finishBtn) finishBtn.style.display = task ? 'inline-flex' : 'none';
+                if (editTaskBtn) editTaskBtn.style.display = task ? 'inline-flex' : 'none';
+                if (resetBtn) resetBtn.style.display = task ? 'inline-flex' : 'none';
+
+                if (!task) {
+                    document.getElementById('headerStatus').innerHTML = '<span style="color:var(--done-text);">🎉 ไม่มีงานค้างติดตาม</span>';
+                    document.getElementById('dueLine').textContent = '';
+                    document.getElementById('mainView').innerHTML =
+                        '<div class="card" style="text-align:center;padding:36px 18px;">' +
+                            '<div style="font-size:2.4rem;margin-bottom:8px;">🎉</div>' +
+                            '<div style="font-size:1.05rem;font-weight:800;margin-bottom:4px;">เคลียร์งานทั้งหมดเรียบร้อยแล้ว!</div>' +
+                            '<div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">ตอนนี้ไม่มีงานค้างติดตาม คุณสามารถเพิ่มงานใหม่ หรือเปิดดูประวัติ/สถิติงานที่จบแล้วได้</div>' +
+                            '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">' +
+                                '<button type="button" class="btn btn-primary" id="emptyAddTaskBtn">+ เพิ่มงานใหม่</button>' +
+                                '<button type="button" class="btn btn-soft" id="emptyOpenArchBtn">📦 ดูประวัติ/สถิติ</button>' +
+                            '</div>' +
+                        '</div>';
+                    var eAdd = document.getElementById('emptyAddTaskBtn');
+                    if (eAdd) eAdd.addEventListener('click', function () { openTaskModal(null); });
+                    var eArch = document.getElementById('emptyOpenArchBtn');
+                    if (eArch) eArch.addEventListener('click', function () { renderArchiveModal(); openModal('archiveModal'); });
+                    return;
+                }
+
+                var stats = getTaskStats(task);
+                document.getElementById('headerStatus').innerHTML =
+                    '<span class="mono">ทำแล้ว ' + stats.doneItems + '/' + stats.totalItems + '</span>' +
+                    '<span style="opacity:0.4;">|</span>' +
+                    '<span style="color:' + (stats.pendingBranches ? 'var(--pending-text)' : 'var(--done-text)') + ';">' +
+                    (stats.pendingBranches ? 'ค้าง ' + stats.pendingBranches + ' สาขา' : '✓ ครบแล้ว') +
+                    '</span>';
+                document.getElementById('dueLine').textContent =
+                    task.dueDate ? '📅 กำหนดส่งงานนี้: ' + formatThaiDate(task.dueDate) : '';
 
                 var mainEl = document.getElementById('mainView');
                 mainEl.innerHTML = ui.viewMode === 'all' ? buildTableHtml(task) : buildPendingCardHtml();
@@ -1400,7 +1427,7 @@
                 if (task) {
                     document.getElementById('taskModalTitle').textContent = 'แก้ไขหัวข้องาน';
                     idEl.value = task.id; nameEl.value = task.title; dueEl.value = task.dueDate || '';
-                    delBtn.style.display = state.tasks.length > 1 ? 'inline-flex' : 'none';
+                    delBtn.style.display = 'inline-flex';
                 } else {
                     document.getElementById('taskModalTitle').textContent = 'เพิ่มงานใหม่';
                     idEl.value = ''; nameEl.value = ''; dueEl.value = '';
@@ -1462,13 +1489,8 @@
                     task.checks = {};
                     showToast('เก็บประวัติ "' + task.title + '" และเริ่มรอบใหม่แล้ว!');
                 } else {
-                    if (state.tasks.length > 1) {
-                        state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
-                        state.activeTaskId = state.tasks[0].id;
-                    } else {
-                        state.tasks = [{ id: 't_' + Date.now(), title: 'งานใหม่', dueDate: '', checks: {} }];
-                        state.activeTaskId = state.tasks[0].id;
-                    }
+                    state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
+                    state.activeTaskId = state.tasks.length ? state.tasks[0].id : '';
                     showToast('จบงาน "' + rec.title + '" และเก็บเข้าประวัติแล้ว!');
                 }
                 saveState();
@@ -1709,11 +1731,11 @@
             document.getElementById('deleteTaskBtn').addEventListener('click', function () {
                 var id = document.getElementById('taskEditId').value;
                 var t = state.tasks.find(function (item) { return item.id === id; });
-                if (!t || state.tasks.length <= 1) return;
+                if (!t) return;
                 closeModal('taskModal');
                 showConfirm('ลบงาน', 'ต้องการลบหัวข้องาน "' + t.title + '" ใช่หรือไม่?', function () {
                     state.tasks = state.tasks.filter(function (item) { return item.id !== id; });
-                    state.activeTaskId = state.tasks[0].id;
+                    state.activeTaskId = state.tasks.length ? state.tasks[0].id : '';
                     saveState(); render(); showToast('ลบหัวข้องานแล้ว');
                 });
             });
