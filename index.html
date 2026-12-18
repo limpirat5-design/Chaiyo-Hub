@@ -2775,6 +2775,20 @@
       </div>
     </section>
 
+    <!-- =======================================================================
+         VIEW 9: ADMIN AT TRACKER — ติดตามงาน 15 สาขาเขตราชบุรี (เฉพาะ ADMIN)
+         ======================================================================= -->
+    <section id="view-attracker" class="app-view hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-[var(--gm-bg)] relative">
+      <div id="attrackerLoadingOverlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--gm-bg)] text-[var(--gm-text-sub)]">
+        <div class="gm-icon-badge sa-grad-indigo text-2xl animate-pulse shadow-sm">📋</div>
+        <div class="text-sm font-bold text-[var(--gm-text)]">กำลังเปิด AT Tracker • เขตราชบุรี...</div>
+        <p class="text-xs">ติดตามงาน 15 สาขา (BM/BO) • ทวงงาน LINE • โหมดแคปหน้าจอ</p>
+      </div>
+      <div class="ipad-iframe-wrap">
+        <iframe id="attrackerIframe" title="AT Tracker ติดตามงาน 15 สาขาเขตราชบุรี" class="bg-[var(--gm-bg)]"></iframe>
+      </div>
+    </section>
+
     <!-- Dynamic Custom Tools Container (iframe / Blob URL) -->
     <div id="customViewsContainer" class="hidden flex-1 flex-col overflow-hidden"></div>
 
@@ -3358,12 +3372,30 @@
     }
 
     function syncThemeToEmbeddedFrames(isDark) {
-      ['checklistIframe', 'qrhubIframe', 'managerIframe'].forEach(frameId => {
+      ['checklistIframe', 'qrhubIframe', 'managerIframe', 'attrackerIframe'].forEach(frameId => {
         const frame = document.getElementById(frameId);
         if (frame && frame.contentWindow) {
           try { frame.contentWindow.postMessage({ action: 'chaiyoThemeSync', isDark: Boolean(isDark) }, '*'); } catch (e) {}
         }
       });
+    }
+
+    let attrackerFrameLoaded = false;
+    function ensureAtTrackerLoaded() {
+      const frame = document.getElementById('attrackerIframe');
+      const overlay = document.getElementById('attrackerLoadingOverlay');
+      if (!frame) return;
+      const isDark = document.body.classList.contains('gemini-dark');
+      if (!attrackerFrameLoaded) {
+        attrackerFrameLoaded = true;
+        frame.onload = () => {
+          if (overlay) overlay.classList.add('hidden');
+          syncThemeToEmbeddedFrames(document.body.classList.contains('gemini-dark'));
+        };
+        frame.src = `tools/at-tracker/index.html?v=1.0.0&theme=${isDark ? 'dark' : 'light'}`;
+      } else {
+        syncThemeToEmbeddedFrames(isDark);
+      }
     }
 
     function ensureManagerLoaded() {
@@ -3479,7 +3511,7 @@
         lockManagerView(false);
       }
 
-      if (viewId === 'analytics' && (!activeBranchSession || activeBranchSession.role !== 'manager')) {
+      if ((viewId === 'analytics' || viewId === 'attracker') && (!activeBranchSession || activeBranchSession.role !== 'manager')) {
         showToast('หน้านี้สงวนสิทธิ์เฉพาะผู้จัดการเขต (ADMIN)', '🔒');
         return switchView('hub');
       }
@@ -3491,15 +3523,18 @@
       document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
       const customBox = document.getElementById('customViewsContainer');
 
-      if (['hub', 'checklist', 'notes', 'manager', 'qrhub', 'iir', 'land', 'docs', 'analytics'].includes(viewId)) {
+      if (['hub', 'checklist', 'notes', 'manager', 'qrhub', 'iir', 'land', 'docs', 'analytics', 'attracker'].includes(viewId)) {
         customBox.classList.add('hidden');
         customBox.classList.remove('flex');
         document.getElementById('view-' + viewId).classList.remove('hidden');
-        if (viewId !== 'hub' && viewId !== 'analytics') {
+        if (viewId !== 'hub' && viewId !== 'analytics' && viewId !== 'attracker') {
           trackBranchUsage(viewId, 'open', 'เปิดใช้งานเครื่องมือ');
         }
         if (viewId === 'analytics') {
           loadAnalyticsDashboard(analyticsDays);
+        }
+        if (viewId === 'attracker') {
+          ensureAtTrackerLoaded();
         }
         if (viewId === 'checklist') {
           ensureChecklistLoaded();
@@ -3573,7 +3608,7 @@
       const nav = document.getElementById('mobileBottomNav');
       if (!nav) return;
       // Hide bottom nav on views that have their own dedicated bottom bar or full-screen iframe
-      const hideOnMobile = ['iir', 'land', 'checklist', 'qrhub', 'manager'].includes(activeViewId);
+      const hideOnMobile = ['iir', 'land', 'checklist', 'qrhub', 'manager', 'attracker'].includes(activeViewId);
       nav.classList.toggle('hidden', hideOnMobile);
       ['hub', 'checklist', 'notes', 'qrhub'].forEach(id => {
         const btn = document.getElementById('mbNav_' + id);
@@ -3605,6 +3640,8 @@
           const core = CORE_TOOLS.find(t => t.id === id);
           const custom = allCustom.find(t => t.id === id);
           if (core) { label = core.shortName; icon = core.icon; }
+          else if (id === 'attracker') { label = 'AT Tracker'; icon = '📋'; }
+          else if (id === 'analytics') { label = 'สถิติสาขา'; icon = '📊'; }
           else if (custom) { label = custom.name; icon = custom.icon || '🛠️'; }
         }
         return `
@@ -3628,10 +3665,12 @@
           iir: 'ประเมินรายได้ · โพย V.8',
           land: 'ปักหมุด · แว่นขยาย 2.5x',
           docs: 'ปลดล็อก · บีบอัด · ลายน้ำ',
-          analytics: '🛡️ เฉพาะผู้จัดการเขต'
+          analytics: '🛡️ เฉพาะผู้จัดการเขต',
+          attracker: '🛡️ ติดตามงาน 15 สาขา'
         };
         const items = [{ id: 'hub', shortName: 'หน้าแรก', name: 'หน้าแรก', icon: '🏠', grad: 'sa-grad-sky' }, ...CORE_TOOLS];
         if (activeBranchSession && activeBranchSession.role === 'manager') {
+          items.push({ id: 'attracker', shortName: 'AT Tracker (ติดตามงาน)', name: 'AT Tracker • เขตราชบุรี', icon: '📋', grad: 'sa-grad-sky' });
           items.push({ id: 'analytics', shortName: 'สถิติการใช้งานสาขา', name: 'แดชบอร์ดสถิติการใช้งานสาขา', icon: '📊', grad: 'sa-grad-indigo' });
         }
         coreNav.innerHTML = items.map(t => {

@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AT Tracker • เขตราชบุรี | Chaiyo Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Chaiyo Unified Fresh Sky-Emerald Design Tokens (Light + Dark) */
+        :root {
+            --bg: #F2F8FC;
+            --surface: #FFFFFF;
+            --surface-soft: #EAF4FA;
+            --surface-hover: #E0F0FA;
+            --text: #0F2233;
+            --text-muted: #536B7E;
+            --border: #DCECF5;
+            --border-strong: #C2DDEC;
+            --primary: #0284C7;
+            --primary-grad: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+            --primary-soft: #E0F2FE;
+            --done-bg: rgba(16, 185, 129, 0.14);
+            --done-border: rgba(16, 185, 129, 0.38);
+            --done-text: #047857;
+            --done-row: rgba(16, 185, 129, 0.06);
+            --pending-bg: rgba(239, 68, 68, 0.12);
+            --pending-border: rgba(239, 68, 68, 0.34);
+            --pending-text: #B91C1C;
+            --na-bg: #EAF4FA;
+            --na-text: #7A93A8;
+            --warn-bg: rgba(245, 158, 11, 0.13);
+            --warn-border: rgba(245, 158, 11, 0.35);
+            --warn-text: #B45309;
+            --line-green: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --shadow: 0 6px 22px -6px rgba(14, 116, 144, 0.12), 0 2px 6px rgba(14, 116, 144, 0.05);
+            --radius: 20px;
+        }
+
+        body.chaiyo-dark {
+            --bg: #0B131B;
+            --surface: #131F2C;
+            --surface-soft: #0F1924;
+            --surface-hover: #1A2B3C;
+            --text: #ECF5FC;
+            --text-muted: #8FA8BE;
+            --border: #203346;
+            --border-strong: #2E4760;
+            --primary: #38BDF8;
+            --primary-grad: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+            --primary-soft: rgba(56, 189, 248, 0.16);
+            --done-bg: rgba(52, 211, 153, 0.16);
+            --done-border: rgba(52, 211, 153, 0.36);
+            --done-text: #6EE7B7;
+            --done-row: rgba(16, 185, 129, 0.08);
+            --pending-bg: rgba(248, 113, 113, 0.16);
+            --pending-border: rgba(248, 113, 113, 0.36);
+            --pending-text: #FCA5A5;
+            --na-bg: #1A2B3C;
+            --na-text: #6B849B;
+            --warn-bg: rgba(251, 191, 36, 0.14);
+            --warn-border: rgba(251, 191, 36, 0.32);
+            --warn-text: #FDE68A;
+            --shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", "Thonburi", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.4;
+            padding: 14px 14px 48px;
+            min-height: 100vh;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        body.capture-mode { overflow: hidden; }
+
+        .mono {
+            font-family: "JetBrains Mono", monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .app {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+        }
+
+        /* Header */
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 100%);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.42);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .admin-pill {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--border-strong);
+        }
+
+        .brand-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .status-chip {
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* Task Tabs */
+        .tabs-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .tabs-row::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            flex-shrink: 0;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.16s ease;
+        }
+        .tab-btn:hover:not(.active) {
+            border-color: var(--primary);
+            background: var(--surface-hover);
+        }
+        .tab-btn.active {
+            background: var(--primary-grad);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.36);
+        }
+
+        .mini-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+        .mini-done { background: var(--done-bg); color: var(--done-text); }
+        .mini-pending { background: var(--pending-bg); color: var(--pending-text); }
+        .tab-btn.active .mini-done { background: rgba(255,255,255,0.22); color: #fff; }
+        .tab-btn.active .mini-pending { background: #fff; color: #DC2626; }
+
+        .add-tab-btn {
+            flex-shrink: 0;
+            border: 1.5px dashed var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 12px;
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .add-tab-btn:hover { filter: brightness(0.96); }
+
+        .due-line {
+            margin-top: 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Controls Bar */
+        .controls-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .view-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: var(--surface-soft);
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .view-btn {
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .view-btn.active {
+            background: var(--primary-grad);
+            color: #fff;
+            box-shadow: 0 4px 12px -3px rgba(14, 165, 233, 0.35);
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 8px 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: transform 0.12s ease, filter 0.16s ease, border-color 0.16s ease;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-line { background: var(--line-green); color: #fff; box-shadow: 0 4px 12px -3px rgba(16, 185, 129, 0.35); }
+        .btn-shot { background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); color: #fff; }
+        body.chaiyo-dark .btn-shot { background: linear-gradient(135deg, #334155 0%, #1E293B 100%); border-color: var(--border-strong); }
+        .btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 4px 12px -3px rgba(14, 165, 233, 0.35); }
+        .btn-danger { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: #fff; }
+        .btn-soft {
+            background: var(--surface-soft);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-soft:hover { border-color: var(--primary); background: var(--surface-hover); }
+        .btn-soft.active {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+        .btn-outline-danger {
+            background: var(--pending-bg);
+            color: var(--pending-text);
+            border: 1px solid var(--pending-border);
+        }
+        .spacer { flex: 1; }
+
+        /* Manage Toolbar */
+        .manage-bar {
+            display: none;
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            border-radius: 16px;
+            padding: 10px 12px;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .manage-bar.show { display: flex; }
+        .manage-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--warn-text);
+        }
+
+        /* Compact Traffic-Light Table */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        table.checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.checklist-table thead th {
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            white-space: nowrap;
+        }
+        table.checklist-table thead th.col-branch {
+            text-align: left;
+            padding-left: 12px;
+        }
+
+        table.checklist-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.14s ease;
+        }
+        table.checklist-table tbody tr:last-child { border-bottom: none; }
+        table.checklist-table tbody tr.row-all-done { background: var(--done-row); }
+
+        table.checklist-table tbody td {
+            padding: 6px 6px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        table.checklist-table tbody td.col-branch {
+            text-align: left;
+            padding-left: 12px;
+        }
+
+        .branch-oc {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .branch-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            margin-left: 7px;
+        }
+
+        .branch-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .tel-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .cell-btn {
+            min-width: 52px;
+            height: 30px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease;
+        }
+        .cell-btn:active { transform: scale(0.93); }
+        .cell-done { background: var(--done-bg); border-color: var(--done-border); color: var(--done-text); }
+        .cell-pending { background: var(--pending-bg); border-color: var(--pending-border); color: var(--pending-text); }
+        .cell-na {
+            min-width: 52px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--na-bg);
+            color: var(--na-text);
+            font-weight: 700;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .manage-icons { display: inline-flex; gap: 4px; }
+        .icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .icon-btn.del {
+            background: var(--pending-bg);
+            border-color: var(--pending-border);
+            color: var(--pending-text);
+        }
+
+        /* Pending-Only Card */
+        .snapshot-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .snapshot-head {
+            background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 55%, #10B981 100%);
+            color: #fff;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .snapshot-title { font-size: 14px; font-weight: 800; }
+        .snapshot-time { font-size: 11px; opacity: 0.9; }
+        .snapshot-pill {
+            background: #DC2626;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .snapshot-pill.all-ok { background: #059669; }
+
+        .pending-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .pending-item {
+            background: var(--pending-bg);
+            border: 1px solid var(--pending-border);
+            border-left: 4px solid #DC2626;
+            border-radius: 12px;
+            padding: 8px 11px;
+        }
+
+        .pending-item-title { font-size: 13px; font-weight: 800; color: var(--text); }
+        .pending-item-oc { font-family: "JetBrains Mono", monospace; color: var(--text-muted); margin-right: 6px; font-size: 11.5px; }
+        .pending-detail { font-size: 12px; font-weight: 600; color: var(--pending-text); margin-top: 2px; }
+
+        .all-done-box {
+            padding: 28px 14px;
+            text-align: center;
+            color: var(--done-text);
+            background: var(--done-row);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        /* Ultra-Compact Full-Screen Screenshot Overlay (Always crisp light card for LINE sharing!) */
+        .shot-overlay {
+            position: fixed;
+            inset: 0;
+            background: #DCECF5;
+            z-index: 1500;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding: 6px;
+        }
+        .shot-overlay.show { display: flex; }
+
+        .shot-overlay-inner {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .shot-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+
+        .shot-tool-btn {
+            background: rgba(15, 23, 42, 0.85);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .shot-tool-btn.active { background: #0284C7; }
+
+        .capture-card {
+            background: #FFFFFF;
+            color: #0F172A;
+            border: 1px solid #C2DDEC;
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
+        }
+
+        .capture-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 55%, #10B981 100%);
+            color: #fff;
+            border-radius: 8px;
+            padding: 5px 9px;
+            margin-bottom: 5px;
+        }
+
+        .capture-title { font-size: 11.5px; font-weight: 800; line-height: 1.15; }
+        .capture-time { font-size: 9.5px; opacity: 0.92; line-height: 1.15; }
+        .capture-kpi {
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.22);
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        table.capture-matrix { width: 100%; border-collapse: collapse; }
+        table.capture-matrix thead th {
+            background: #EAF4FA;
+            color: #0F2233;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 3px;
+            border-bottom: 1px solid #C2DDEC;
+            line-height: 1.1;
+            text-align: center;
+        }
+        table.capture-matrix thead th.col-branch { text-align: left; padding-left: 5px; }
+        table.capture-matrix tbody tr { border-bottom: 1px solid #E2E8F0; }
+        table.capture-matrix tbody tr:last-child { border-bottom: none; }
+        table.capture-matrix tbody tr.row-all-done { background: #F0FDF4; }
+        table.capture-matrix tbody td { padding: 2px 3px; text-align: center; vertical-align: middle; line-height: 1.1; }
+        table.capture-matrix tbody td.col-branch { text-align: left; padding-left: 5px; white-space: nowrap; }
+
+        .cap-oc { font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 700; color: #64748B; margin-right: 4px; }
+        .cap-name { font-size: 10.5px; font-weight: 700; color: #0F172A; }
+
+        .cap-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 18px;
+            padding: 0 3px;
+            border-radius: 4px;
+            font-size: 9.5px;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .cap-done { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+        .cap-pending { background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
+        .cap-na { background: #F1F5F9; color: #94A3B8; }
+
+        .shot-overlay.density-tight table.capture-matrix tbody td { padding: 1.5px 2px; }
+        .shot-overlay.density-tight .cap-oc { font-size: 8.5px; }
+        .shot-overlay.density-tight .cap-name { font-size: 9.5px; }
+        .shot-overlay.density-tight .cap-pill { height: 15px; min-width: 26px; font-size: 8.5px; }
+
+        .shot-overlay.density-large table.capture-matrix tbody td { padding: 3px 3px; }
+        .shot-overlay.density-large .cap-name { font-size: 11.5px; }
+        .shot-overlay.density-large .cap-pill { height: 21px; min-width: 34px; font-size: 10.5px; }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 19, 27, 0.56);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1200;
+        }
+        .modal-backdrop.show { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: 0 22px 48px rgba(15, 23, 42, 0.30);
+        }
+
+        .modal-title { font-size: 1rem; font-weight: 800; margin-bottom: 12px; }
+        .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+        .field label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+        .input {
+            font-family: inherit;
+            font-size: 0.9rem;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            outline: none;
+        }
+        .input:focus { border-color: var(--primary); background: var(--surface); }
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .check-row input { width: 17px; height: 17px; accent-color: var(--primary); }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 14px; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(50px);
+            background: #0F2233;
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            z-index: 2000;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header & Task Tabs -->
+        <header class="card">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-badge">AT</div>
+                    <div>
+                        <div class="brand-title">
+                            <span>AT Tracker • เขตราชบุรี</span>
+                            <span class="admin-pill">🛡️ โหมด Admin</span>
+                        </div>
+                        <div class="brand-sub">ติดตามงาน 15 สาขา (BM / BO) • บันทึกอัตโนมัติในเครื่อง + สำรอง JSON</div>
+                    </div>
+                </div>
+                <div class="status-chip" id="headerStatus">กำลังโหลด...</div>
+            </div>
+            <div class="tabs-row" id="taskTabs"></div>
+            <div class="due-line" id="dueLine"></div>
+        </header>
+
+        <!-- View Mode & Actions -->
+        <section class="card controls-bar">
+            <div class="view-toggle">
+                <button type="button" class="view-btn active" id="viewAllBtn">ตารางทั้งหมด (15)</button>
+                <button type="button" class="view-btn" id="viewPendingBtn">เฉพาะค้างส่ง</button>
+            </div>
+            <div class="action-row">
+                <button type="button" class="btn btn-line" id="copyLineBtn">📲 คัดลอกทวงงาน (LINE)</button>
+                <button type="button" class="btn btn-shot" id="screenshotBtn">📸 โหมดแคปหน้าจอ</button>
+                <div class="spacer"></div>
+                <button type="button" class="btn btn-soft" id="manageToggleBtn">⚙️ จัดการ</button>
+            </div>
+        </section>
+
+        <!-- Manage Toolbar -->
+        <section class="manage-bar" id="manageBar">
+            <span class="manage-label">⚙️ โหมดจัดการ:</span>
+            <button type="button" class="btn btn-primary" id="addBranchBtn">+ เพิ่มสาขา</button>
+            <button type="button" class="btn btn-soft" id="editTaskBtn">แก้ไข/ลบงานนี้</button>
+            <button type="button" class="btn btn-soft" id="resetChecksBtn">ล้างติ๊กงานนี้</button>
+            <button type="button" class="btn btn-soft" id="exportJsonBtn">📤 สำรอง JSON</button>
+            <label for="importJsonInput" class="btn btn-soft" style="cursor:pointer;">📥 กู้คืน JSON</label>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
+            <button type="button" class="btn btn-outline-danger" id="restoreDefaultBtn">คืนค่า 15 สาขา</button>
+        </section>
+
+        <!-- Main View Container -->
+        <main id="mainView"></main>
+    </div>
+
+    <!-- Full-Screen Screenshot Overlay -->
+    <div class="shot-overlay" id="shotOverlay" aria-hidden="true">
+        <div class="shot-overlay-inner">
+            <div class="shot-toolbar">
+                <button type="button" class="shot-tool-btn" id="densityTightBtn">A-</button>
+                <button type="button" class="shot-tool-btn active" id="densityNormalBtn">ปกติ</button>
+                <button type="button" class="shot-tool-btn" id="densityLargeBtn">A+</button>
+                <button type="button" class="shot-tool-btn" id="closeShotBtn">ปิด ✕</button>
+            </div>
+            <div id="shotOverlayContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Task -->
+    <div class="modal-backdrop" id="taskModal">
+        <div class="modal">
+            <div class="modal-title" id="taskModalTitle">เพิ่มงานใหม่</div>
+            <form id="taskForm">
+                <input type="hidden" id="taskEditId">
+                <div class="field">
+                    <label for="taskTitleInput">ชื่องาน *</label>
+                    <input type="text" class="input" id="taskTitleInput" required placeholder="เช่น อาชญากรรม">
+                </div>
+                <div class="field">
+                    <label for="taskDueInput">วันกำหนดส่ง (ไม่บังคับ)</label>
+                    <input type="date" class="input" id="taskDueInput">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline-danger" id="deleteTaskBtn" style="margin-right:auto;display:none;">ลบงานนี้</button>
+                    <button type="button" class="btn btn-soft" data-close="taskModal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Branch -->
+    <div class="modal-backdrop" id="branchModal">
+        <div class="modal">
+            <div class="modal-title" id="branchModalTitle">เพิ่มสาขาใหม่</div>
+            <form id="branchForm">
+                <input type="hidden" id="branchEditId">
+                <div class="field">
+                    <label for="branchOcInput">รหัส OC *</label>
+                    <input type="text" class="input mono" id="branchOcInput" required placeholder="เช่น 20412">
+                </div>
+                <div class="field">
+                    <label for="branchNameInput">ชื่อสาขา *</label>
+                    <input type="text" class="input" id="branchNameInput" required placeholder="เช่น จอมบึง">
+                </div>
+                <div class="field">
+                    <label for="branchPhoneInput">เบอร์โทรศัพท์ (ไม่บังคับ)</label>
+                    <input type="tel" class="input" id="branchPhoneInput" placeholder="เช่น 080-1234567">
+                </div>
+                <div class="field">
+                    <label class="check-row">
+                        <input type="checkbox" id="branchHasBoInput" checked>
+                        <span>มีตำแหน่ง BO</span>
+                    </label>
+                </div>
+                <div class="field">
+                    <label for="branchNoteInput">หมายเหตุ (ไม่บังคับ)</label>
+                    <input type="text" class="input" id="branchNoteInput" placeholder="เช่น ไม่มี BO ประจำ">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-soft" data-close="branchModal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm -->
+    <div class="modal-backdrop" id="confirmModal">
+        <div class="modal">
+            <div class="modal-title" id="confirmTitle">ยืนยันการทำรายการ</div>
+            <p id="confirmMsg" style="font-size:0.86rem;color:var(--text-muted);margin-bottom:12px;"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-soft" data-close="confirmModal">ยกเลิก</button>
+                <button type="button" class="btn btn-danger" id="confirmOkBtn">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Chaiyo Parent Theme Sync (Light / Dark)
+            function applyChaiyoTheme(theme) {
+                document.body.classList.toggle('chaiyo-dark', theme === 'dark');
+            }
+            try {
+                var params = new URLSearchParams(window.location.search);
+                if (params.get('theme') === 'dark') applyChaiyoTheme('dark');
+            } catch (e) {}
+            window.addEventListener('message', function (ev) {
+                if (ev.data && ev.data.action === 'chaiyoThemeSync') {
+                    applyChaiyoTheme(ev.data.isDark || ev.data.theme === 'dark' ? 'dark' : 'light');
+                }
+            });
+            try { window.parent.postMessage({ action: 'chaiyoChildReady' }, '*'); } catch (e) {}
+
+            var STORAGE_KEY = 'at_tracker_v5';
+            var TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+            // 15 Default Ratchaburi Branches
+            var DEFAULT_BRANCHES = [
+                { id: 'b_20412', oc: '20412', name: 'จอมบึง', hasBO: true, phone: '', note: '' },
+                { id: 'b_20422', oc: '20422', name: 'ดอนตูม', hasBO: true, phone: '', note: '' },
+                { id: 'b_20416', oc: '20416', name: 'สวนผึ้ง', hasBO: true, phone: '', note: '' },
+                { id: 'b_20417', oc: '20417', name: 'บ้านคา', hasBO: false, phone: '', note: '' },
+                { id: 'b_20419', oc: '20419', name: 'นางแก้ว', hasBO: true, phone: '', note: '' },
+                { id: 'b_20425', oc: '20425', name: 'ด่านทับตะโก', hasBO: true, phone: '', note: '' },
+                { id: 'b_20430', oc: '20430', name: 'หุบกระทิง', hasBO: false, phone: '', note: '' },
+                { id: 'b_20410', oc: '20410', name: 'ชัฏป่าหวาย', hasBO: true, phone: '', note: '' },
+                { id: 'b_20433', oc: '20433', name: 'เขาช่องพราน', hasBO: true, phone: '', note: '' },
+                { id: 'b_20448', oc: '20448', name: 'หนองเสือ', hasBO: false, phone: '', note: '' },
+                { id: 'b_20206', oc: '20206', name: 'ท่ามะกา', hasBO: true, phone: '', note: '' },
+                { id: 'b_20214', oc: '20214', name: 'ลูกแก', hasBO: true, phone: '', note: '' },
+                { id: 'b_20209', oc: '20209', name: 'หนองตากยา', hasBO: true, phone: '', note: '' },
+                { id: 'b_20213', oc: '20213', name: 'ท่าเรือ', hasBO: false, phone: '', note: '' },
+                { id: 'b_20232', oc: '20232', name: 'ตะคร้ำเอน', hasBO: true, phone: '', note: '' }
+            ];
+
+            function cloneBranches() {
+                return DEFAULT_BRANCHES.map(function (b) {
+                    return { id: b.id, oc: b.oc, name: b.name, hasBO: b.hasBO, phone: b.phone, note: b.note };
+                });
+            }
+
+            function createDefaultTasks() {
+                return [
+                    { id: 't_1', title: 'อาชญากรรม', dueDate: '', checks: {} },
+                    { id: 't_2', title: 'ปรับปรุงฯ', dueDate: '', checks: {} }
+                ];
+            }
+
+            function createDefaultState() {
+                return { branches: cloneBranches(), tasks: createDefaultTasks(), activeTaskId: 't_1' };
+            }
+
+            function loadState() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return createDefaultState();
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object') return createDefaultState();
+                    if (!Array.isArray(parsed.branches) || parsed.branches.length === 0) parsed.branches = cloneBranches();
+                    if (!Array.isArray(parsed.tasks) || parsed.tasks.length === 0) parsed.tasks = createDefaultTasks();
+                    if (!parsed.activeTaskId) parsed.activeTaskId = parsed.tasks[0].id;
+                    return parsed;
+                } catch (err) {
+                    return createDefaultState();
+                }
+            }
+
+            function saveState() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+            }
+
+            var state = loadState();
+            var ui = { viewMode: 'all', manageMode: false, shotDensity: 'normal' };
+            var confirmCallback = null;
+            var toastTimer = null;
+
+            function esc(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function showToast(msg) {
+                var el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+            }
+
+            function copyText(text, successMsg) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(function () {
+                        showToast(successMsg);
+                    }).catch(function () { fallbackCopy(text, successMsg); });
+                } else {
+                    fallbackCopy(text, successMsg);
+                }
+            }
+
+            function fallbackCopy(text, successMsg) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); showToast(successMsg); } catch (err) { showToast('คัดลอกไม่สำเร็จ'); }
+                document.body.removeChild(ta);
+            }
+
+            function getThaiTimestamp() {
+                var now = new Date();
+                var d = now.getDate();
+                var m = TH_MONTHS[now.getMonth()] || '';
+                var y = now.getFullYear() + 543;
+                var hh = String(now.getHours()).padStart(2, '0');
+                var mm = String(now.getMinutes()).padStart(2, '0');
+                return d + ' ' + m + ' ' + y + ' ' + hh + ':' + mm + ' น.';
+            }
+
+            function formatThaiDate(iso) {
+                if (!iso) return '';
+                var p = iso.split('-');
+                if (p.length !== 3) return iso;
+                return parseInt(p[2], 10) + ' ' + (TH_MONTHS[parseInt(p[1], 10) - 1] || '') + ' ' + (parseInt(p[0], 10) + 543);
+            }
+
+            function getActiveTask() {
+                for (var i = 0; i < state.tasks.length; i++) {
+                    if (state.tasks[i].id === state.activeTaskId) return state.tasks[i];
+                }
+                return state.tasks[0];
+            }
+
+            function isChecked(task, branchId, role) {
+                return Boolean(task && task.checks && task.checks[branchId] && task.checks[branchId][role]);
+            }
+
+            function getTaskStats(task) {
+                var pendingBranches = 0, totalItems = 0, doneItems = 0;
+                state.branches.forEach(function (b) {
+                    var bPending = false;
+                    totalItems++;
+                    if (isChecked(task, b.id, 'BM')) doneItems++;
+                    else bPending = true;
+                    if (b.hasBO) {
+                        totalItems++;
+                        if (isChecked(task, b.id, 'BO')) doneItems++;
+                        else bPending = true;
+                    }
+                    if (bPending) pendingBranches++;
+                });
+                return { pendingBranches: pendingBranches, totalItems: totalItems, doneItems: doneItems };
+            }
+
+            function getPendingAllTasks() {
+                var list = [], totalMissing = 0;
+                state.branches.forEach(function (b) {
+                    var missingTasks = [];
+                    state.tasks.forEach(function (t) {
+                        var roles = [];
+                        if (!isChecked(t, b.id, 'BM')) roles.push('BM');
+                        if (b.hasBO && !isChecked(t, b.id, 'BO')) roles.push('BO');
+                        if (roles.length > 0) {
+                            totalMissing += roles.length;
+                            missingTasks.push({ title: t.title, dueDate: t.dueDate, roles: roles });
+                        }
+                    });
+                    if (missingTasks.length > 0) list.push({ branch: b, missingTasks: missingTasks });
+                });
+                return { list: list, totalMissing: totalMissing };
+            }
+
+            function openModal(id) { document.getElementById(id).classList.add('show'); }
+            function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+            function showConfirm(title, message, onOk) {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMsg').textContent = message;
+                confirmCallback = onOk;
+                openModal('confirmModal');
+            }
+
+            function buildTableHtml(task) {
+                var showManage = ui.manageMode;
+                var thead = '<tr><th class="col-branch">สาขา (OC)</th><th>BM</th><th>BO</th>';
+                if (showManage) thead += '<th>จัดการ</th>';
+                thead += '</tr>';
+
+                var tbody = '';
+                state.branches.forEach(function (b) {
+                    var bmDone = isChecked(task, b.id, 'BM');
+                    var boDone = b.hasBO ? isChecked(task, b.id, 'BO') : true;
+                    var rowClass = (bmDone && boDone) ? ' class="row-all-done"' : '';
+
+                    var metaHtml = '';
+                    if (b.phone || b.note) {
+                        var parts = [];
+                        if (b.phone) {
+                            var tel = 'tel:' + b.phone.replace(/[^0-9+*#]/g, '');
+                            parts.push('<a class="tel-link" href="' + esc(tel) + '">📞 ' + esc(b.phone) + '</a>');
+                        }
+                        if (b.note) parts.push('<span>' + esc(b.note) + '</span>');
+                        metaHtml = '<div class="branch-meta">' + parts.join(' • ') + '</div>';
+                    }
+
+                    tbody += '<tr' + rowClass + '>';
+                    tbody += '<td class="col-branch"><div><span class="branch-oc">' + esc(b.oc) + '</span><span class="branch-name">' + esc(b.name) + '</span></div>' + metaHtml + '</td>';
+                    tbody += '<td><button type="button" class="cell-btn ' + (bmDone ? 'cell-done' : 'cell-pending') + '" data-toggle-branch="' + esc(b.id) + '" data-toggle-role="BM">' + (bmDone ? '✓' : 'ค้าง') + '</button></td>';
+                    if (!b.hasBO) {
+                        tbody += '<td><span class="cell-na">-</span></td>';
+                    } else {
+                        tbody += '<td><button type="button" class="cell-btn ' + (boDone ? 'cell-done' : 'cell-pending') + '" data-toggle-branch="' + esc(b.id) + '" data-toggle-role="BO">' + (boDone ? '✓' : 'ค้าง') + '</button></td>';
+                    }
+                    if (showManage) {
+                        tbody += '<td><div class="manage-icons">' +
+                            '<button type="button" class="icon-btn" data-edit-branch="' + esc(b.id) + '" title="แก้ไข">✎</button>' +
+                            '<button type="button" class="icon-btn del" data-del-branch="' + esc(b.id) + '" title="ลบ">🗑</button>' +
+                            '</div></td>';
+                    }
+                    tbody += '</tr>';
+                });
+
+                return (
+                    '<div class="card" style="padding:10px;">' +
+                        '<div class="table-wrap">' +
+                            '<table class="checklist-table"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
+            function buildPendingCardHtml() {
+                var data = getPendingAllTasks();
+                var pillClass = data.totalMissing === 0 ? 'snapshot-pill all-ok' : 'snapshot-pill';
+                var pillText = data.totalMissing === 0 ? 'ครบทุกงาน' : 'ค้าง ' + data.list.length + ' สาขา (' + data.totalMissing + ')';
+
+                var bodyHtml = '';
+                if (data.list.length === 0) {
+                    bodyHtml = '<div class="all-done-box">🎉 ทุกสาขาดำเนินการครบทุกงานแล้ว!</div>';
+                } else {
+                    bodyHtml = '<div class="pending-list">';
+                    data.list.forEach(function (item) {
+                        var b = item.branch;
+                        var lines = item.missingTasks.map(function (mt) {
+                            var due = mt.dueDate ? ' (ส่ง ' + esc(formatThaiDate(mt.dueDate)) + ')' : '';
+                            return '<div class="pending-detail">• ' + esc(mt.title) + ' — ขาด: ' + esc(mt.roles.join(', ')) + due + '</div>';
+                        }).join('');
+                        bodyHtml +=
+                            '<div class="pending-item">' +
+                                '<div class="pending-item-title"><span class="pending-item-oc">' + esc(b.oc) + '</span>' + esc(b.name) + '</div>' +
+                                lines +
+                            '</div>';
+                    });
+                    bodyHtml += '</div>';
+                }
+
+                return (
+                    '<div class="snapshot-card">' +
+                        '<div class="snapshot-head">' +
+                            '<div>' +
+                                '<div class="snapshot-title">รายชื่อค้างส่ง • เขตราชบุรี</div>' +
+                                '<div class="snapshot-time">ข้อมูล ณ ' + esc(getThaiTimestamp()) + '</div>' +
+                            '</div>' +
+                            '<span class="' + pillClass + '">' + pillText + '</span>' +
+                        '</div>' +
+                        bodyHtml +
+                    '</div>'
+                );
+            }
+
+            function buildCaptureMatrixHtml() {
+                var allPending = getPendingAllTasks();
+                var doneBranches = state.branches.length - allPending.list.length;
+
+                var thead = '<tr><th class="col-branch" rowspan="2">สาขา</th>';
+                state.tasks.forEach(function (t) {
+                    var shortTitle = t.title.length > 10 ? t.title.slice(0, 10) + '…' : t.title;
+                    thead += '<th colspan="2">' + esc(shortTitle) + '</th>';
+                });
+                thead += '</tr><tr>';
+                state.tasks.forEach(function () { thead += '<th>BM</th><th>BO</th>'; });
+                thead += '</tr>';
+
+                var tbody = '';
+                state.branches.forEach(function (b) {
+                    var branchAllDone = true;
+                    var cells = '';
+                    state.tasks.forEach(function (t) {
+                        var bmDone = isChecked(t, b.id, 'BM');
+                        if (!bmDone) branchAllDone = false;
+                        cells += '<td><span class="cap-pill ' + (bmDone ? 'cap-done' : 'cap-pending') + '">' + (bmDone ? '✓' : 'ค้าง') + '</span></td>';
+                        if (!b.hasBO) {
+                            cells += '<td><span class="cap-pill cap-na">-</span></td>';
+                        } else {
+                            var boDone = isChecked(t, b.id, 'BO');
+                            if (!boDone) branchAllDone = false;
+                            cells += '<td><span class="cap-pill ' + (boDone ? 'cap-done' : 'cap-pending') + '">' + (boDone ? '✓' : 'ค้าง') + '</span></td>';
+                        }
+                    });
+                    tbody += '<tr' + (branchAllDone ? ' class="row-all-done"' : '') + '>' +
+                        '<td class="col-branch"><span class="cap-oc">' + esc(b.oc) + '</span><span class="cap-name">' + esc(b.name) + '</span></td>' +
+                        cells + '</tr>';
+                });
+
+                return (
+                    '<div class="capture-card">' +
+                        '<div class="capture-head">' +
+                            '<div>' +
+                                '<div class="capture-title">สรุปงานเขตราชบุรี</div>' +
+                                '<div class="capture-time">' + esc(getThaiTimestamp()) + '</div>' +
+                            '</div>' +
+                            '<div class="capture-kpi">ค้าง ' + allPending.totalMissing + ' | ครบ ' + doneBranches + '/' + state.branches.length + '</div>' +
+                        '</div>' +
+                        '<table class="capture-matrix"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>' +
+                    '</div>'
+                );
+            }
+
+            function renderShotOverlay() {
+                var overlay = document.getElementById('shotOverlay');
+                overlay.classList.remove('density-tight', 'density-large');
+                if (ui.shotDensity === 'tight') overlay.classList.add('density-tight');
+                if (ui.shotDensity === 'large') overlay.classList.add('density-large');
+                document.getElementById('densityTightBtn').classList.toggle('active', ui.shotDensity === 'tight');
+                document.getElementById('densityNormalBtn').classList.toggle('active', ui.shotDensity === 'normal');
+                document.getElementById('densityLargeBtn').classList.toggle('active', ui.shotDensity === 'large');
+                document.getElementById('shotOverlayContent').innerHTML =
+                    ui.viewMode === 'all' ? buildCaptureMatrixHtml() : buildPendingCardHtml();
+            }
+
+            function render() {
+                var task = getActiveTask();
+                state.activeTaskId = task.id;
+                var stats = getTaskStats(task);
+
+                document.getElementById('headerStatus').innerHTML =
+                    '<span class="mono">ทำแล้ว ' + stats.doneItems + '/' + stats.totalItems + '</span>' +
+                    '<span style="opacity:0.4;">|</span>' +
+                    '<span style="color:' + (stats.pendingBranches ? 'var(--pending-text)' : 'var(--done-text)') + ';">' +
+                    (stats.pendingBranches ? 'ค้าง ' + stats.pendingBranches + ' สาขา' : '✓ ครบแล้ว') +
+                    '</span>';
+
+                var tabsEl = document.getElementById('taskTabs');
+                tabsEl.innerHTML = '';
+                state.tasks.forEach(function (t) {
+                    var st = getTaskStats(t);
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'tab-btn' + (t.id === task.id ? ' active' : '');
+                    btn.innerHTML =
+                        '<span>' + esc(t.title) + '</span>' +
+                        '<span class="mini-badge ' + (st.pendingBranches === 0 ? 'mini-done' : 'mini-pending') + '">' +
+                        (st.pendingBranches === 0 ? 'ครบ' : 'ค้าง ' + st.pendingBranches) + '</span>';
+                    btn.addEventListener('click', function () { state.activeTaskId = t.id; saveState(); render(); });
+                    tabsEl.appendChild(btn);
+                });
+
+                var addTab = document.createElement('button');
+                addTab.type = 'button';
+                addTab.className = 'add-tab-btn';
+                addTab.textContent = '+ เพิ่มงาน';
+                addTab.addEventListener('click', function () { openTaskModal(null); });
+                tabsEl.appendChild(addTab);
+
+                document.getElementById('dueLine').textContent =
+                    task.dueDate ? '📅 กำหนดส่งงานนี้: ' + formatThaiDate(task.dueDate) : '';
+
+                document.getElementById('viewAllBtn').textContent = 'ตารางทั้งหมด (' + state.branches.length + ')';
+                document.getElementById('viewAllBtn').classList.toggle('active', ui.viewMode === 'all');
+                document.getElementById('viewPendingBtn').classList.toggle('active', ui.viewMode === 'pending');
+                document.getElementById('manageToggleBtn').classList.toggle('active', ui.manageMode);
+                document.getElementById('manageToggleBtn').textContent = ui.manageMode ? '✓ เสร็จสิ้น' : '⚙️ จัดการ';
+                document.getElementById('manageBar').classList.toggle('show', ui.manageMode);
+
+                var mainEl = document.getElementById('mainView');
+                mainEl.innerHTML = ui.viewMode === 'all' ? buildTableHtml(task) : buildPendingCardHtml();
+
+                mainEl.querySelectorAll('[data-toggle-branch]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var bId = btn.getAttribute('data-toggle-branch');
+                        var role = btn.getAttribute('data-toggle-role');
+                        if (!task.checks) task.checks = {};
+                        if (!task.checks[bId]) task.checks[bId] = {};
+                        task.checks[bId][role] = !task.checks[bId][role];
+                        saveState();
+                        render();
+                    });
+                });
+
+                mainEl.querySelectorAll('[data-edit-branch]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var bId = btn.getAttribute('data-edit-branch');
+                        var b = state.branches.find(function (item) { return item.id === bId; });
+                        if (b) openBranchModal(b);
+                    });
+                });
+
+                mainEl.querySelectorAll('[data-del-branch]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var bId = btn.getAttribute('data-del-branch');
+                        var b = state.branches.find(function (item) { return item.id === bId; });
+                        if (!b) return;
+                        showConfirm('ลบสาขา', 'ต้องการลบสาขา "' + b.oc + ' ' + b.name + '" ใช่หรือไม่?', function () {
+                            state.branches = state.branches.filter(function (item) { return item.id !== bId; });
+                            saveState(); render(); showToast('ลบสาขาเรียบร้อยแล้ว');
+                        });
+                    });
+                });
+            }
+
+            function copyPendingToLine() {
+                var data = getPendingAllTasks();
+                if (data.list.length === 0) {
+                    copyText('สรุปงานเขตราชบุรี: ทุกสาขาดำเนินการครบทุกงานแล้วครับ ขอบคุณครับ', 'คัดลอกข้อความแล้ว');
+                    return;
+                }
+                var lines = ['สรุปงานค้าง • เขตราชบุรี (' + getThaiTimestamp() + ')', ''];
+                data.list.forEach(function (item) {
+                    var b = item.branch;
+                    var details = item.missingTasks.map(function (mt) {
+                        return mt.title + ' (' + mt.roles.join(', ') + ')';
+                    }).join(' / ');
+                    lines.push('- ' + b.oc + ' ' + b.name + ': ' + details);
+                });
+                lines.push('', 'รบกวนสาขาที่ค้างดำเนินการด้วยครับ');
+                copyText(lines.join('\n'), 'คัดลอกรายชื่อค้างส่งสำหรับ LINE แล้ว');
+            }
+
+            function openTaskModal(task) {
+                var idEl = document.getElementById('taskEditId');
+                var nameEl = document.getElementById('taskTitleInput');
+                var dueEl = document.getElementById('taskDueInput');
+                var delBtn = document.getElementById('deleteTaskBtn');
+                if (task) {
+                    document.getElementById('taskModalTitle').textContent = 'แก้ไขหัวข้องาน';
+                    idEl.value = task.id; nameEl.value = task.title; dueEl.value = task.dueDate || '';
+                    delBtn.style.display = state.tasks.length > 1 ? 'inline-flex' : 'none';
+                } else {
+                    document.getElementById('taskModalTitle').textContent = 'เพิ่มงานใหม่';
+                    idEl.value = ''; nameEl.value = ''; dueEl.value = '';
+                    delBtn.style.display = 'none';
+                }
+                openModal('taskModal');
+                setTimeout(function () { nameEl.focus(); }, 50);
+            }
+
+            function openBranchModal(branch) {
+                var idEl = document.getElementById('branchEditId');
+                var ocEl = document.getElementById('branchOcInput');
+                var nameEl = document.getElementById('branchNameInput');
+                var phoneEl = document.getElementById('branchPhoneInput');
+                var hasBoEl = document.getElementById('branchHasBoInput');
+                var noteEl = document.getElementById('branchNoteInput');
+                if (branch) {
+                    document.getElementById('branchModalTitle').textContent = 'แก้ไขข้อมูลสาขา';
+                    idEl.value = branch.id; ocEl.value = branch.oc; nameEl.value = branch.name;
+                    phoneEl.value = branch.phone || ''; hasBoEl.checked = Boolean(branch.hasBO); noteEl.value = branch.note || '';
+                } else {
+                    document.getElementById('branchModalTitle').textContent = 'เพิ่มสาขาใหม่';
+                    idEl.value = ''; ocEl.value = ''; nameEl.value = ''; phoneEl.value = ''; hasBoEl.checked = true; noteEl.value = '';
+                }
+                openModal('branchModal');
+                setTimeout(function () { ocEl.focus(); }, 50);
+            }
+
+            // Export / Import JSON Backup
+            document.getElementById('exportJsonBtn').addEventListener('click', function () {
+                var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'at_tracker_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('สำรองข้อมูล AT Tracker (JSON) แล้ว');
+            });
+
+            document.getElementById('importJsonInput').addEventListener('change', function (e) {
+                var f = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (!f) return;
+                var r = new FileReader();
+                r.onload = function (ev) {
+                    try {
+                        var parsed = JSON.parse(ev.target.result);
+                        if (!parsed || !Array.isArray(parsed.branches) || !Array.isArray(parsed.tasks)) {
+                            return showToast('ไฟล์ JSON ไม่ถูกต้อง');
+                        }
+                        state = parsed;
+                        saveState();
+                        render();
+                        showToast('กู้คืนข้อมูล AT Tracker สำเร็จ!');
+                    } catch (err) {
+                        showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
+                    }
+                };
+                r.readAsText(f, 'UTF-8');
+            });
+
+            // Event Listeners
+            document.getElementById('viewAllBtn').addEventListener('click', function () { ui.viewMode = 'all'; render(); });
+            document.getElementById('viewPendingBtn').addEventListener('click', function () { ui.viewMode = 'pending'; render(); });
+            document.getElementById('copyLineBtn').addEventListener('click', copyPendingToLine);
+            document.getElementById('manageToggleBtn').addEventListener('click', function () { ui.manageMode = !ui.manageMode; render(); });
+            document.getElementById('addBranchBtn').addEventListener('click', function () { openBranchModal(null); });
+            document.getElementById('editTaskBtn').addEventListener('click', function () { openTaskModal(getActiveTask()); });
+
+            document.getElementById('screenshotBtn').addEventListener('click', function () {
+                document.body.classList.add('capture-mode');
+                renderShotOverlay();
+                var overlay = document.getElementById('shotOverlay');
+                overlay.classList.add('show');
+                overlay.setAttribute('aria-hidden', 'false');
+            });
+
+            document.getElementById('closeShotBtn').addEventListener('click', function () {
+                document.body.classList.remove('capture-mode');
+                var overlay = document.getElementById('shotOverlay');
+                overlay.classList.remove('show');
+                overlay.setAttribute('aria-hidden', 'true');
+            });
+
+            document.getElementById('densityTightBtn').addEventListener('click', function () { ui.shotDensity = 'tight'; renderShotOverlay(); });
+            document.getElementById('densityNormalBtn').addEventListener('click', function () { ui.shotDensity = 'normal'; renderShotOverlay(); });
+            document.getElementById('densityLargeBtn').addEventListener('click', function () { ui.shotDensity = 'large'; renderShotOverlay(); });
+
+            document.getElementById('resetChecksBtn').addEventListener('click', function () {
+                var t = getActiveTask();
+                showConfirm('ล้างติ๊กงานนี้', 'ต้องการล้างเครื่องหมายถูกทั้งหมดในงาน "' + t.title + '" ใช่หรือไม่?', function () {
+                    t.checks = {}; saveState(); render(); showToast('ล้างติ๊กงานนี้เรียบร้อยแล้ว');
+                });
+            });
+
+            document.getElementById('restoreDefaultBtn').addEventListener('click', function () {
+                showConfirm('คืนค่า 15 สาขา', 'ต้องการคืนค่าเริ่มต้น 15 สาขาเขตราชบุรีและ 2 งานหลักใช่หรือไม่?', function () {
+                    state = createDefaultState(); saveState(); render(); showToast('คืนค่าเริ่มต้น 15 สาขาแล้ว');
+                });
+            });
+
+            document.getElementById('taskForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var id = document.getElementById('taskEditId').value;
+                var title = document.getElementById('taskTitleInput').value.trim();
+                var dueDate = document.getElementById('taskDueInput').value;
+                if (!title) return;
+                if (id) {
+                    var t = state.tasks.find(function (item) { return item.id === id; });
+                    if (t) { t.title = title; t.dueDate = dueDate; }
+                    showToast('แก้ไขงานแล้ว');
+                } else {
+                    var newId = 't_' + Date.now();
+                    state.tasks.push({ id: newId, title: title, dueDate: dueDate, checks: {} });
+                    state.activeTaskId = newId;
+                    showToast('เพิ่มงาน "' + title + '" แล้ว');
+                }
+                saveState(); closeModal('taskModal'); render();
+            });
+
+            document.getElementById('deleteTaskBtn').addEventListener('click', function () {
+                var id = document.getElementById('taskEditId').value;
+                var t = state.tasks.find(function (item) { return item.id === id; });
+                if (!t || state.tasks.length <= 1) return;
+                closeModal('taskModal');
+                showConfirm('ลบงาน', 'ต้องการลบหัวข้องาน "' + t.title + '" ใช่หรือไม่?', function () {
+                    state.tasks = state.tasks.filter(function (item) { return item.id !== id; });
+                    state.activeTaskId = state.tasks[0].id;
+                    saveState(); render(); showToast('ลบหัวข้องานแล้ว');
+                });
+            });
+
+            document.getElementById('branchForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var id = document.getElementById('branchEditId').value;
+                var oc = document.getElementById('branchOcInput').value.trim();
+                var name = document.getElementById('branchNameInput').value.trim();
+                var phone = document.getElementById('branchPhoneInput').value.trim();
+                var hasBO = document.getElementById('branchHasBoInput').checked;
+                var note = document.getElementById('branchNoteInput').value.trim();
+                if (!oc || !name) return;
+                if (id) {
+                    var b = state.branches.find(function (item) { return item.id === id; });
+                    if (b) { b.oc = oc; b.name = name; b.phone = phone; b.hasBO = hasBO; b.note = note; }
+                    showToast('แก้ไขข้อมูลสาขาแล้ว');
+                } else {
+                    state.branches.push({ id: 'b_' + Date.now(), oc: oc, name: name, phone: phone, hasBO: hasBO, note: note });
+                    showToast('เพิ่มสาขา ' + name + ' แล้ว');
+                }
+                saveState(); closeModal('branchModal'); render();
+            });
+
+            document.getElementById('confirmOkBtn').addEventListener('click', function () {
+                var cb = confirmCallback;
+                confirmCallback = null;
+                closeModal('confirmModal');
+                if (typeof cb === 'function') cb();
+            });
+
+            document.querySelectorAll('[data-close]').forEach(function (btn) {
+                btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close')); });
+            });
+
+            document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+                backdrop.addEventListener('click', function (e) {
+                    if (e.target === backdrop) backdrop.classList.remove('show');
+                });
+            });
+
+            render();
+        })();
+    </script>
+</body>
+</html>
