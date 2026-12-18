@@ -881,10 +881,10 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1">รหัสสาขา (OC) *</label>
+            <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1">รหัสสาขา (OC)</label>
             <div class="gm-field">
               <span class="pl-3 text-sm text-[var(--gm-text-sub)]">🏷️</span>
-              <input id="loginOcInput" type="text" autocomplete="username" oninput="onLoginOcTyped(this.value)" placeholder="เช่น 20412" required class="gm-input mono-num font-bold uppercase" />
+              <input id="loginOcInput" type="text" autocomplete="username" oninput="onLoginOcTyped(this.value)" placeholder="กรอกรหัส OC 5 หลัก" class="gm-input mono-num font-bold uppercase" />
             </div>
           </div>
           <div>
@@ -6663,13 +6663,11 @@
       if (!sel) return;
       const cur = sel.value;
       sel.innerHTML = `<option value="">-- เลือกสาขา หรือพิมพ์รหัส OC ด้านล่าง --</option>` +
-        branchDirectory.map(b => `<option value="${escHtml(b.oc)}">${b.role === 'manager' ? '🛡️' : '🏢'} ${escHtml(b.oc)} — ${escHtml(b.name)}</option>`).join('');
+        branchDirectory.map(b => `<option value="${escHtml(b.oc)}">${b.role === 'manager' ? '🛡️' : '🏢'} ${escHtml(b.name)}</option>`).join('');
       if (cur) sel.value = cur;
     }
 
     function onLoginBranchSelectChange(oc) {
-      const inp = document.getElementById('loginOcInput');
-      if (inp && oc) inp.value = oc;
       const pwd = document.getElementById('loginPwdInput');
       if (pwd && oc) pwd.focus();
     }
@@ -6814,7 +6812,7 @@
       if (e) e.preventDefault();
       const errEl = document.getElementById('branchLoginError');
       const btn = document.getElementById('btnBranchLoginSubmit');
-      const oc = (document.getElementById('loginOcInput')?.value || '').trim().toUpperCase();
+      const oc = ((document.getElementById('loginOcInput')?.value || '').trim() || (document.getElementById('loginBranchSelect')?.value || '').trim()).toUpperCase();
       const password = (document.getElementById('loginPwdInput')?.value || '').trim();
       const staffName = (document.getElementById('loginStaffInput')?.value || '').trim();
 
