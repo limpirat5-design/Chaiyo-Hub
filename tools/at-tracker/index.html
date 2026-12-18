@@ -794,7 +794,10 @@
                         <div class="brand-sub">ติดตามงาน 15 สาขา (BM / BO) • บันทึกอัตโนมัติในเครื่อง + สำรอง JSON</div>
                     </div>
                 </div>
-                <div class="status-chip" id="headerStatus">กำลังโหลด...</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-soft" id="cloudSyncBtn" style="padding:5px 10px;font-size:0.74rem;border-radius:999px;" title="ซิงค์ข้อมูลกับ Google Sheets ข้ามเครื่อง">☁️ ซิงค์คลาวด์</button>
+                    <div class="status-chip" id="headerStatus">กำลังโหลด...</div>
+                </div>
             </div>
             <div class="tabs-row" id="taskTabs"></div>
             <div class="due-line" id="dueLine"></div>
@@ -958,9 +961,11 @@
             function applyChaiyoTheme(theme) {
                 document.body.classList.toggle('chaiyo-dark', theme === 'dark');
             }
+            var cloudApiUrl = '';
             try {
                 var params = new URLSearchParams(window.location.search);
                 if (params.get('theme') === 'dark') applyChaiyoTheme('dark');
+                if (params.get('cloudUrl')) cloudApiUrl = params.get('cloudUrl').trim();
             } catch (e) {}
             window.addEventListener('message', function (ev) {
                 if (ev.data && ev.data.action === 'chaiyoThemeSync') {
@@ -1005,7 +1010,7 @@
             }
 
             function createDefaultState() {
-                return { branches: cloneBranches(), tasks: createDefaultTasks(), archivedTasks: [], activeTaskId: 't_1' };
+                return { branches: cloneBranches(), tasks: createDefaultTasks(), archivedTasks: [], activeTaskId: 't_1', updatedAt: 0 };
             }
 
             function loadState() {
@@ -1018,14 +1023,111 @@
                     if (!Array.isArray(parsed.tasks)) parsed.tasks = createDefaultTasks();
                     if (!Array.isArray(parsed.archivedTasks)) parsed.archivedTasks = [];
                     if (!parsed.activeTaskId && parsed.tasks.length > 0) parsed.activeTaskId = parsed.tasks[0].id;
+                    parsed.updatedAt = Number(parsed.updatedAt) || 0;
                     return parsed;
                 } catch (err) {
                     return createDefaultState();
                 }
             }
 
-            function saveState() {
+            var cloudPushTimer = null;
+            var cloudSyncing = false;
+
+            function setCloudBadge(text) {
+                var b = document.getElementById('cloudSyncBtn');
+                if (b) b.textContent = text;
+            }
+
+            function saveState(pushToCloud) {
+                if (pushToCloud !== false) {
+                    state.updatedAt = Date.now();
+                }
                 try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+                if (pushToCloud !== false && cloudApiUrl) {
+                    scheduleCloudPush();
+                }
+            }
+
+            function scheduleCloudPush() {
+                clearTimeout(cloudPushTimer);
+                setCloudBadge('⏳ กำลังซิงค์...');
+                cloudPushTimer = setTimeout(function () {
+                    pushStateToCloud(true);
+                }, 650);
+            }
+
+            async function pushStateToCloud(silent) {
+                if (!cloudApiUrl || cloudSyncing) return;
+                cloudSyncing = true;
+                setCloudBadge('⏳ กำลังซิงค์...');
+                try {
+                    var res = await fetch(cloudApiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'atSave', updatedAt: state.updatedAt || Date.now(), state: state })
+                    });
+                    var json = await res.json();
+                    if (json && json.ok) {
+                        if (json.keptNewerCloud && json.state) {
+                            state = json.state;
+                            state.updatedAt = Number(json.updatedAt) || Date.now();
+                            saveState(false);
+                            render();
+                        }
+                        setCloudBadge('☁️ ซิงค์แล้ว');
+                        if (!silent) showToast('ซิงค์ข้อมูล AT Tracker ขึ้นคลาวด์แล้ว!');
+                    } else {
+                        throw new Error('sync failed');
+                    }
+                } catch (e) {
+                    setCloudBadge('⚠️ ออฟไลน์');
+                    if (!silent) showToast('ซิงค์ไม่สำเร็จ (ข้อมูลยังบันทึกในเครื่องแล้ว)');
+                } finally {
+                    cloudSyncing = false;
+                }
+            }
+
+            async function pullStateFromCloud(silent) {
+                if (!cloudApiUrl || cloudSyncing) return;
+                cloudSyncing = true;
+                setCloudBadge('⏳ กำลังดึงข้อมูล...');
+                try {
+                    var res = await fetch(cloudApiUrl + (cloudApiUrl.indexOf('?') >= 0 ? '&' : '?') + 'action=atGet');
+                    var json = await res.json();
+                    if (json && json.ok && json.state && typeof json.state === 'object') {
+                        var cloudTs = Number(json.updatedAt) || 0;
+                        if (cloudTs > (Number(state.updatedAt) || 0)) {
+                            state = json.state;
+                            if (!Array.isArray(state.branches) || !state.branches.length) state.branches = cloneBranches();
+                            if (!Array.isArray(state.tasks)) state.tasks = [];
+                            if (!Array.isArray(state.archivedTasks)) state.archivedTasks = [];
+                            state.updatedAt = cloudTs;
+                            saveState(false);
+                            render();
+                        } else if ((Number(state.updatedAt) || 0) > cloudTs) {
+                            cloudSyncing = false;
+                            await pushStateToCloud(true);
+                            return;
+                        }
+                        setCloudBadge('☁️ ซิงค์แล้ว');
+                        if (!silent) showToast('ดึงข้อมูล AT Tracker ล่าสุดแล้ว!');
+                    } else if (json && json.ok && !json.state) {
+                        // Cloud is empty yet; if local has user edits, push them up
+                        if ((Number(state.updatedAt) || 0) > 0) {
+                            cloudSyncing = false;
+                            await pushStateToCloud(true);
+                            return;
+                        }
+                        setCloudBadge('☁️ พร้อมซิงค์');
+                    } else {
+                        setCloudBadge('⚠️ อัปเดตสคริปต์');
+                    }
+                } catch (e) {
+                    setCloudBadge('⚠️ ออฟไลน์');
+                    if (!silent) showToast('ไม่สามารถเชื่อมต่อคลาวด์ได้');
+                } finally {
+                    cloudSyncing = false;
+                }
             }
 
             var state = loadState();
@@ -1376,7 +1478,19 @@
                         if (!task.checks[bId]) task.checks[bId] = {};
                         task.checks[bId][role] = !task.checks[bId][role];
                         saveState();
-                        render();
+                        var syncBtn = document.getElementById('cloudSyncBtn');
+            if (syncBtn) {
+                if (!cloudApiUrl) syncBtn.style.display = 'none';
+                syncBtn.addEventListener('click', function () { pullStateFromCloud(false); });
+            }
+
+            render();
+            if (cloudApiUrl) {
+                pullStateFromCloud(true);
+                setInterval(function () {
+                    if (!cloudSyncing && !document.hidden) pullStateFromCloud(true);
+                }, 45000);
+            }
                     });
                 });
 
@@ -1495,7 +1609,19 @@
                 }
                 saveState();
                 closeModal('finishTaskModal');
-                render();
+                var syncBtn = document.getElementById('cloudSyncBtn');
+            if (syncBtn) {
+                if (!cloudApiUrl) syncBtn.style.display = 'none';
+                syncBtn.addEventListener('click', function () { pullStateFromCloud(false); });
+            }
+
+            render();
+            if (cloudApiUrl) {
+                pullStateFromCloud(true);
+                setInterval(function () {
+                    if (!cloudSyncing && !document.hidden) pullStateFromCloud(true);
+                }, 45000);
+            }
                 try {
                     window.parent.postMessage({
                         action: 'chaiyoTrackUsage',
@@ -1660,7 +1786,19 @@
                         }
                         state = parsed;
                         saveState();
-                        render();
+                        var syncBtn = document.getElementById('cloudSyncBtn');
+            if (syncBtn) {
+                if (!cloudApiUrl) syncBtn.style.display = 'none';
+                syncBtn.addEventListener('click', function () { pullStateFromCloud(false); });
+            }
+
+            render();
+            if (cloudApiUrl) {
+                pullStateFromCloud(true);
+                setInterval(function () {
+                    if (!cloudSyncing && !document.hidden) pullStateFromCloud(true);
+                }, 45000);
+            }
                         showToast('กู้คืนข้อมูล AT Tracker สำเร็จ!');
                     } catch (err) {
                         showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
@@ -1777,7 +1915,19 @@
                 });
             });
 
+            var syncBtn = document.getElementById('cloudSyncBtn');
+            if (syncBtn) {
+                if (!cloudApiUrl) syncBtn.style.display = 'none';
+                syncBtn.addEventListener('click', function () { pullStateFromCloud(false); });
+            }
+
             render();
+            if (cloudApiUrl) {
+                pullStateFromCloud(true);
+                setInterval(function () {
+                    if (!cloudSyncing && !document.hidden) pullStateFromCloud(true);
+                }, 45000);
+            }
         })();
     </script>
 </body>

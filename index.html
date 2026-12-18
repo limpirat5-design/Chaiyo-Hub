@@ -3392,7 +3392,9 @@
           if (overlay) overlay.classList.add('hidden');
           syncThemeToEmbeddedFrames(document.body.classList.contains('gemini-dark'));
         };
-        frame.src = `tools/at-tracker/index.html?v=1.2.0&theme=${isDark ? 'dark' : 'light'}`;
+        const authUrl = getBranchAuthUrl();
+        const cloudParam = authUrl ? `&cloudUrl=${encodeURIComponent(authUrl)}` : '';
+        frame.src = `tools/at-tracker/index.html?v=1.3.0&theme=${isDark ? 'dark' : 'light'}${cloudParam}`;
       } else {
         syncThemeToEmbeddedFrames(isDark);
       }

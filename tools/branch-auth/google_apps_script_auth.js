@@ -21,6 +21,7 @@
 const BRANCH_SHEET_NAME = "Branches";
 const LOGIN_LOG_SHEET_NAME = "LoginLogs";
 const USAGE_LOG_SHEET_NAME = "UsageLogs";
+const AT_TRACKER_SHEET_NAME = "AT_Tracker_Data";
 
 // รายชื่อ 15 สาขาตั้งต้น (รหัสผ่านเริ่มต้น = รหัส OC 5 หลัก — แก้ไข/เพิ่ม/ปิดสิทธิ์ได้ใน Google Sheets ทันที)
 const INITIAL_BRANCHES = [
@@ -46,6 +47,53 @@ function setupInitialBranches() {
   getOrCreateBranchSheet_();
   getOrCreateLoginLogSheet_();
   getOrCreateUsageLogSheet_();
+  getOrCreateAtTrackerSheet_();
+}
+
+function getOrCreateAtTrackerSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(AT_TRACKER_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(AT_TRACKER_SHEET_NAME);
+    sheet.appendRow(["Key", "UpdatedAt", "DataJSON"]);
+    const hr = sheet.getRange(1, 1, 1, 3);
+    hr.setBackground("#0284C7");
+    hr.setFontColor("#FFFFFF");
+    hr.setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function readAtTrackerState_() {
+  const sheet = getOrCreateAtTrackerSheet_();
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || "") === "at_state") {
+      try {
+        return {
+          updatedAt: Number(rows[i][1]) || 0,
+          state: JSON.parse(String(rows[i][2] || "null"))
+        };
+      } catch (e) {
+        return { updatedAt: 0, state: null };
+      }
+    }
+  }
+  return { updatedAt: 0, state: null };
+}
+
+function writeAtTrackerState_(updatedAt, stateObj) {
+  const sheet = getOrCreateAtTrackerSheet_();
+  const rows = sheet.getDataRange().getValues();
+  const jsonStr = JSON.stringify(stateObj);
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || "") === "at_state") {
+      sheet.getRange(i + 1, 2, 1, 2).setValues([[updatedAt, jsonStr]]);
+      return;
+    }
+  }
+  sheet.appendRow(["at_state", updatedAt, jsonStr]);
 }
 
 function getOrCreateBranchSheet_() {
@@ -326,6 +374,10 @@ function doGet(e) {
         stats: buildUsageStats_(params.days || 0)
       });
     }
+    if (params.action === "atGet") {
+      const cur = readAtTrackerState_();
+      return jsonOut_({ ok: true, updatedAt: cur.updatedAt, state: cur.state });
+    }
     return jsonOut_({
       ok: true,
       branches: activePublic
@@ -345,6 +397,16 @@ function doPost(e) {
     if (req.action === "trackUsage") {
       appendUsageLog_(req);
       return jsonOut_({ ok: true });
+    }
+
+    if (req.action === "atSave" && req.state && typeof req.state === "object") {
+      const incomingTs = Number(req.updatedAt) || Date.now();
+      const cur = readAtTrackerState_();
+      if (!cur.state || incomingTs >= cur.updatedAt) {
+        writeAtTrackerState_(incomingTs, req.state);
+        return jsonOut_({ ok: true, updatedAt: incomingTs, state: req.state });
+      }
+      return jsonOut_({ ok: true, updatedAt: cur.updatedAt, state: cur.state, keptNewerCloud: true });
     }
 
     if (req.action === "login") {
