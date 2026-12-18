@@ -15,7 +15,7 @@ window.CHAIYO_SHARED_CONFIG = {
   autoSyncIntervalSec: 60,
 
   // URL ของ Google Apps Script Web App สำหรับระบบ Login สาขา (คัดลอก URL /exec มาวางที่นี่)
-  branchAuthUrl: "",
+  branchAuthUrl: "https://script.google.com/macros/s/AKfycbwWaS0gYeInkkY5WnQFpu8EB6MRGrXOxn2TfGATyyBC7BABimQnB44yiMyVLQ_h6mwxLg/exec",
 
   // ล็อกหน้าจออัตโนมัติเมื่อไม่ได้ใช้งาน (หน่วย: นาที)
   authIdleMinutes: 60
