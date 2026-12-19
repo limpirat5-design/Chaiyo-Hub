@@ -1154,7 +1154,7 @@
           if (overlay) overlay.classList.add('hidden');
           syncThemeToEmbeddedFrames(document.body.classList.contains('gemini-dark'));
         };
-        frame.src = `tools/land-marker/index.html?v=1.0.2&theme=${isDark ? 'dark' : 'light'}`;
+        frame.src = `tools/land-marker/index.html?v=1.0.3&theme=${isDark ? 'dark' : 'light'}`;
       } else {
         syncThemeToEmbeddedFrames(isDark);
         if (frame.contentWindow) {
@@ -1199,7 +1199,7 @@
           if (overlay) overlay.classList.add('hidden');
           syncThemeToEmbeddedFrames(document.body.classList.contains('gemini-dark'));
         };
-        frame.src = `tools/notes/index.html?v=1.0.0&theme=${isDark ? 'dark' : 'light'}`;
+        frame.src = `tools/notes/index.html?v=1.0.1&theme=${isDark ? 'dark' : 'light'}`;
       } else {
         syncThemeToEmbeddedFrames(isDark);
         if (frame.contentWindow) {
@@ -1805,6 +1805,12 @@
        7. UTILITIES, POSTMESSAGE & INITIALIZATION
        ========================================================================= */
     const NOTES_BRANCH_NAME_KEY = 'chaiyo_notes_branch_name_v1';
+    function fmtNoteTime(ts) {
+      if (!ts) return '-';
+      const d = new Date(ts);
+      const pad = v => String(v).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear() + 543} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
     function escHtml(str) {
       return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
