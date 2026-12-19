@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PDF Suite — TN Tools Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/workspace.css?v=1.0.0" />
+</head>
+<body class="h-[100dvh] w-full overflow-hidden flex flex-col">
+    <section id="view-docs" class="app-view flex-1 overflow-y-auto px-3.5 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-14">
+      <div class="max-w-[1200px] mx-auto space-y-4">
+
+        <!-- Unified Tool Header & PDPA Privacy Badge -->
+        <div class="gm-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="gm-icon-badge sa-grad-violet text-xl shadow-sm">📄</div>
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">ศูนย์จัดการเอกสาร & PDF Suite</h2>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">ปลดล็อกสเตทเมนท์ • บีบอัดไฟล์ • แปลงไฟล์ • รวม/แยก/หมุนหน้า PDF • คาดลายน้ำสำเนาถูกต้อง</p>
+            </div>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full pill-ok text-[11px] sm:text-xs font-bold shrink-0">
+            <span>🔒</span>
+            <span>ประมวลผลในเครื่อง 100% — ไม่มีการอัปโหลดเอกสารลูกค้าขึ้นเซิร์ฟเวอร์</span>
+          </div>
+        </div>
+
+        <!-- 5 Unified Segmented Sub-Tabs -->
+        <div class="gm-segmented flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button id="docTab_unlock" onclick="switchDocsSubTab('unlock')" class="gm-seg-btn is-active shrink-0 flex-1 min-w-[125px] py-2.5 px-3 text-xs sm:text-sm">🔓 ปลดล็อก PDF</button>
+          <button id="docTab_compress" onclick="switchDocsSubTab('compress')" class="gm-seg-btn shrink-0 flex-1 min-w-[125px] py-2.5 px-3 text-xs sm:text-sm">🗜️ บีบอัดไฟล์</button>
+          <button id="docTab_convert" onclick="switchDocsSubTab('convert')" class="gm-seg-btn shrink-0 flex-1 min-w-[125px] py-2.5 px-3 text-xs sm:text-sm">🔄 แปลงไฟล์</button>
+          <button id="docTab_merge" onclick="switchDocsSubTab('merge')" class="gm-seg-btn shrink-0 flex-1 min-w-[140px] py-2.5 px-3 text-xs sm:text-sm">📑 รวม/แยก/หมุน PDF</button>
+          <button id="docTab_watermark" onclick="switchDocsSubTab('watermark')" class="gm-seg-btn shrink-0 flex-1 min-w-[140px] py-2.5 px-3 text-xs sm:text-sm">🛡️ ลายน้ำสำเนาถูกต้อง</button>
+        </div>
+
+        <!-- ===================================================================
+             SUB-TAB 1: 🔓 ปลดล็อก PDF (Unlock PDF)
+             =================================================================== -->
+        <div id="docPanel_unlock" class="doc-panel gm-card p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 class="font-bold text-base">🔓 ปลดล็อกไฟล์ PDF (สเตทเมนท์ธนาคาร / สลิปเงินเดือน e-Payslip)</h3>
+            <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">สร้างไฟล์ PDF ใหม่ที่ไม่มีรหัสผ่าน สามารถเปิดอ่าน พิมพ์ หรืออัปโหลดเข้าระบบสินเชื่อได้ทันที</p>
+          </div>
+
+          <label for="unlockFileInput" data-drop-for="unlockFileInput" class="gm-dropzone p-6 text-center">
+            <div class="text-3xl mb-1.5">📄🔑</div>
+            <div id="unlockFileName" class="text-sm font-bold">คลิกหรือลากไฟล์ PDF ที่ติดรหัสผ่านมาวางที่นี่</div>
+            <div id="unlockFileMeta" class="text-xs text-[var(--gm-text-sub)] mt-1">รองรับไฟล์ .PDF ทุกธนาคาร (เช่น KBank, SCB, Krungthai, BBL, GSB)</div>
+          </label>
+          <input id="unlockFileInput" type="file" accept=".pdf,application/pdf" class="hidden" onchange="onUnlockFileChange(event)" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1">รหัสผ่านเปิดไฟล์ (Password)</label>
+              <div class="gm-field">
+                <input id="unlockPasswordInput" type="password" placeholder="กรอกรหัสผ่าน เช่น วันเดือนปีเกิด 15082535" class="gm-input mono-num" />
+                <button type="button" onclick="toggleUnlockPwdVisibility()" id="unlockPwdEye" class="px-3 text-sm text-[var(--gm-text-sub)]">👁️</button>
+              </div>
+              <p class="text-[11px] text-[var(--gm-text-sub)] mt-1">สำหรับไฟล์ที่ติดรหัสเปิดอ่าน หรือปล่อยว่างหากติดแค่สิทธิ์ห้ามพิมพ์/แก้ไข</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ความคมชัดของไฟล์ที่ปลดล็อกแล้ว</label>
+              <select id="unlockDpiSelect" class="gm-select">
+                <option value="150" selected>มาตรฐานชัดเจน (150 DPI — แนะนำ ไฟล์กำลังดี)</option>
+                <option value="200">คมชัดสูง (200 DPI — เหมาะกับตัวเลขเล็ก)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="unlockProgressWrap" class="hidden space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span id="unlockProgressText">กำลังเตรียมปลดล็อก...</span>
+              <span id="unlockProgressPct" class="mono-num">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-[var(--gm-surface-hover)] rounded-full overflow-hidden">
+              <div id="unlockProgressBar" class="bar-fill h-full bg-[var(--gm-accent)] rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="unlockResultBox" class="hidden p-4 rounded-2xl pill-ok flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm">✅ ปลดล็อกไฟล์ PDF สำเร็จ!</div>
+              <div id="unlockResultMeta" class="text-xs mt-0.5 mono-num">-</div>
+            </div>
+            <button id="unlockRedownloadBtn" class="gm-btn gm-btn-success px-4 py-2 text-xs shrink-0">💾 ดาวน์โหลดอีกครั้ง</button>
+          </div>
+
+          <button id="btnRunUnlock" onclick="runUnlockPdf()" class="gm-btn gm-btn-primary w-full sm:w-auto px-6 py-3 text-sm">
+            🔓 ปลดล็อกและดาวน์โหลด PDF
+          </button>
+        </div>
+
+        <!-- ===================================================================
+             SUB-TAB 2: 🗜️ บีบอัดไฟล์ (Compress PDF & Batch Images)
+             =================================================================== -->
+        <div id="docPanel_compress" class="doc-panel hidden gm-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base">🗜️ บีบอัดไฟล์ (ลดขนาดเพื่ออัปโหลดเข้าระบบสินเชื่อ / ส่ง LINE)</h3>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">เลือกโหมดบีบอัด PDF หรือบีบอัดรูปภาพหลายใบพร้อมกัน</p>
+            </div>
+            <div class="gm-segmented inline-flex shrink-0">
+              <button id="compMode_pdf" onclick="switchCompressMode('pdf')" class="gm-seg-btn is-active px-4 py-1.5 text-xs">บีบอัด PDF</button>
+              <button id="compMode_img" onclick="switchCompressMode('img')" class="gm-seg-btn px-4 py-1.5 text-xs">บีบอัดรูปภาพ (Batch)</button>
+            </div>
+          </div>
+
+          <!-- Compress PDF Section -->
+          <div id="compPdfSection" class="space-y-4">
+            <label for="compPdfInput" data-drop-for="compPdfInput" class="gm-dropzone p-6 text-center">
+              <div class="text-3xl mb-1.5">📑🗜️</div>
+              <div id="compPdfName" class="text-sm font-bold">คลิกหรือลากไฟล์ PDF ที่ต้องการลดขนาดมาวางที่นี่</div>
+              <div id="compPdfMeta" class="text-xs text-[var(--gm-text-sub)] mt-1">รองรับไฟล์ PDF หลายหน้า</div>
+            </label>
+            <input id="compPdfInput" type="file" accept=".pdf,application/pdf" class="hidden" onchange="onCompPdfChange(event)" />
+
+            <div>
+              <label class="block text-xs font-bold mb-1.5">ระดับการบีบอัด</label>
+              <select id="compPdfLevel" class="gm-select">
+                <option value="small">ขนาดเล็กมาก (ส่งไลน์/อัปโหลดไว — 100 DPI, คุณภาพ 55%)</option>
+                <option value="standard" selected>มาตรฐานเอกสารสินเชื่อ (แนะนำ — 130 DPI, คุณภาพ 70%)</option>
+                <option value="high">คมชัดปานกลาง (160 DPI, คุณภาพ 80%)</option>
+              </select>
+            </div>
+
+            <div id="compPdfProgressWrap" class="hidden space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span id="compPdfProgressText">กำลังบีบอัด...</span>
+                <span id="compPdfProgressPct" class="mono-num">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-[var(--gm-surface-hover)] rounded-full overflow-hidden">
+                <div id="compPdfProgressBar" class="bar-fill h-full bg-[var(--gm-accent)] rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div id="compPdfResult" class="hidden p-4 rounded-2xl pill-ok flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-sm">✅ บีบอัด PDF สำเร็จ!</div>
+                <div id="compPdfResultMeta" class="text-xs mono-num mt-0.5">-</div>
+              </div>
+              <button id="compPdfRedownloadBtn" class="gm-btn gm-btn-success px-4 py-2 text-xs shrink-0">💾 ดาวน์โหลด</button>
+            </div>
+
+            <button id="btnRunCompPdf" onclick="runCompressPdf()" class="gm-btn gm-btn-primary w-full sm:w-auto px-6 py-3 text-sm">
+              🗜️ เริ่มบีบอัดไฟล์ PDF
+            </button>
+          </div>
+
+          <!-- Compress Images Batch Section -->
+          <div id="compImgSection" class="hidden space-y-4">
+            <label for="compImgInput" data-drop-for="compImgInput" class="gm-dropzone p-6 text-center">
+              <div class="text-3xl mb-1.5">🖼️🗜️</div>
+              <div class="text-sm font-bold">คลิกหรือลากรูปภาพหลายใบพร้อมกันมาวางที่นี่ (JPG / PNG / WebP)</div>
+              <div id="compImgCountMeta" class="text-xs text-[var(--gm-text-sub)] mt-1">ยังไม่ได้เลือกรูปภาพ</div>
+            </label>
+            <input id="compImgInput" type="file" accept="image/*" multiple class="hidden" onchange="onCompImgChange(event)" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold mb-1">ความกว้างสูงสุด (Max Width)</label>
+                <select id="compImgMaxW" class="gm-select">
+                  <option value="1024">1024 px (เล็กมาก)</option>
+                  <option value="1280" selected>1280 px (แนะนำเอกสาร)</option>
+                  <option value="1600">1600 px (คมชัด)</option>
+                  <option value="1920">1920 px (Full HD)</option>
+                  <option value="0">ขนาดเดิม</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">คุณภาพภาพ: <span id="compImgQLabel" class="mono-num text-[var(--gm-accent)]">75%</span></label>
+                <div class="gm-field px-3">
+                  <input id="compImgQuality" type="range" min="40" max="95" value="75" oninput="document.getElementById('compImgQLabel').textContent=this.value+'%'" class="w-full accent-[var(--gm-accent)]" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">นามสกุลปลายทาง</label>
+                <select id="compImgFormat" class="gm-select">
+                  <option value="image/jpeg" selected>JPG (แนะนำ)</option>
+                  <option value="image/webp">WebP (ขนาดเล็กที่สุด)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnRunCompImg" onclick="runCompressImages()" class="gm-btn gm-btn-primary px-6 py-2.5 text-sm">🗜️ บีบอัดรูปภาพทั้งหมด</button>
+              <button id="btnCompImgZip" onclick="downloadCompressedImagesZip()" class="hidden gm-btn gm-btn-warn px-5 py-2.5 text-sm">📦 ดาวน์โหลดทั้งหมด (.ZIP)</button>
+            </div>
+
+            <div id="compImgResultList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             SUB-TAB 3: 🔄 แปลงไฟล์ (Convert)
+             =================================================================== -->
+        <div id="docPanel_convert" class="doc-panel hidden gm-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base">🔄 แปลงไฟล์เอกสารและรูปภาพ</h3>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">รวมรูปเป็น PDF, แยก PDF เป็นรูปภาพ หรือแปลงนามสกุลรูปภาพยกชุด</p>
+            </div>
+            <div class="gm-segmented flex flex-wrap gap-1">
+              <button id="convMode_img2pdf" onclick="switchConvertMode('img2pdf')" class="gm-seg-btn is-active px-3.5 py-1.5 text-xs">รูปภาพ → PDF</button>
+              <button id="convMode_pdf2img" onclick="switchConvertMode('pdf2img')" class="gm-seg-btn px-3.5 py-1.5 text-xs">PDF → รูปภาพ</button>
+              <button id="convMode_imgfmt" onclick="switchConvertMode('imgfmt')" class="gm-seg-btn px-3.5 py-1.5 text-xs">แปลงนามสกุลรูป</button>
+            </div>
+          </div>
+
+          <!-- Mode 1: Images -> PDF -->
+          <div id="convSec_img2pdf" class="space-y-4">
+            <label for="img2pdfInput" data-drop-for="img2pdfInput" class="gm-dropzone p-5 text-center">
+              <div class="text-2xl mb-1">🖼️ ➔ 📄</div>
+              <div class="text-sm font-bold">คลิกหรือลากรูปภาพที่ต้องการรวมเป็นไฟล์ PDF มาวางที่นี่ (เลือกหลายใบได้)</div>
+            </label>
+            <input id="img2pdfInput" type="file" accept="image/*" multiple class="hidden" onchange="onImg2PdfFiles(event)" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold mb-1">ขนาดหน้ากระดาษ</label>
+                <select id="img2pdfPageSize" class="gm-select">
+                  <option value="a4_p" selected>A4 แนวตั้ง</option>
+                  <option value="a4_l">A4 แนวนอน</option>
+                  <option value="fit">พอดีขนาดรูปแต่ละใบ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">ขอบกระดาษ</label>
+                <select id="img2pdfMargin" class="gm-select">
+                  <option value="24" selected>มีขอบกระดาษพอดี</option>
+                  <option value="0">เต็มหน้าไม่มีขอบ</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="img2pdfList" class="space-y-2"></div>
+
+            <button id="btnRunImg2Pdf" onclick="runImg2Pdf()" class="gm-btn gm-btn-primary px-6 py-3 text-sm">📄 สร้างและดาวน์โหลด PDF</button>
+          </div>
+
+          <!-- Mode 2: PDF -> Images -->
+          <div id="convSec_pdf2img" class="hidden space-y-4">
+            <label for="pdf2imgInput" data-drop-for="pdf2imgInput" class="gm-dropzone p-5 text-center">
+              <div class="text-2xl mb-1">📄 ➔ 🖼️</div>
+              <div id="pdf2imgName" class="text-sm font-bold">คลิกหรือลากไฟล์ PDF ที่ต้องการแปลงเป็นรูปภาพมาวางที่นี่</div>
+            </label>
+            <input id="pdf2imgInput" type="file" accept=".pdf,application/pdf" class="hidden" onchange="onPdf2ImgFile(event)" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold mb-1">นามสกุลรูปภาพ</label>
+                <select id="pdf2imgFormat" class="gm-select">
+                  <option value="image/jpeg" selected>JPG (แนะนำ)</option>
+                  <option value="image/png">PNG (คมชัดสูง)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">ความละเอียด (DPI)</label>
+                <select id="pdf2imgDpi" class="gm-select">
+                  <option value="150" selected>150 DPI (มาตรฐาน)</option>
+                  <option value="200">200 DPI (คมชัดสูง)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnRunPdf2Img" onclick="runPdf2Img()" class="gm-btn gm-btn-primary px-6 py-2.5 text-sm">🔄 แปลงทุกหน้าเป็นรูปภาพ</button>
+              <button id="btnPdf2ImgZip" onclick="downloadPdf2ImgZip()" class="hidden gm-btn gm-btn-warn px-5 py-2.5 text-sm">📦 ดาวน์โหลดทุกหน้า (.ZIP)</button>
+            </div>
+
+            <div id="pdf2imgGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Mode 3: Batch Image Format Converter -->
+          <div id="convSec_imgfmt" class="hidden space-y-4">
+            <label for="imgFmtInput" data-drop-for="imgFmtInput" class="gm-dropzone p-5 text-center">
+              <div class="text-2xl mb-1">🖼️ ⇄ 🖼️</div>
+              <div id="imgFmtMeta" class="text-sm font-bold">คลิกหรือลากรูปภาพหลายใบเพื่อแปลงนามสกุลมาวางที่นี่ (JPG / PNG / WebP)</div>
+            </label>
+            <input id="imgFmtInput" type="file" accept="image/*" multiple class="hidden" onchange="onImgFmtFiles(event)" />
+
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="flex-1 min-w-[200px]">
+                <label class="block text-xs font-bold mb-1">แปลงเป็นนามสกุล</label>
+                <select id="imgFmtTarget" class="gm-select">
+                  <option value="image/jpeg">JPG (.jpg)</option>
+                  <option value="image/png">PNG (.png)</option>
+                  <option value="image/webp">WebP (.webp)</option>
+                </select>
+              </div>
+              <button id="btnRunImgFmt" onclick="runBatchImgFmt()" class="gm-btn gm-btn-primary px-6 py-3 text-sm">🔄 แปลงและโหลด .ZIP</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             SUB-TAB 4: 📑 รวม / แยก / หมุนหน้า PDF (Merge & Split & Rotate)
+             =================================================================== -->
+        <div id="docPanel_merge" class="doc-panel hidden gm-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base">📑 รวม / แยก / หมุนหน้า PDF</h3>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">จัดเรียงเอกสารชุดสินเชื่อรวมเป็นไฟล์เดียว หรือดึงเฉพาะหน้าและหมุนหน้าเอียงให้ตรง</p>
+            </div>
+            <div class="gm-segmented inline-flex shrink-0">
+              <button id="msMode_merge" onclick="switchMergeSplitMode('merge')" class="gm-seg-btn is-active px-4 py-1.5 text-xs">รวมไฟล์ PDF</button>
+              <button id="msMode_split" onclick="switchMergeSplitMode('split')" class="gm-seg-btn px-4 py-1.5 text-xs">แยกหน้า & หมุนหน้า</button>
+            </div>
+          </div>
+
+          <!-- Merge PDFs -->
+          <div id="msSec_merge" class="space-y-4">
+            <label for="mergePdfInput" data-drop-for="mergePdfInput" class="gm-dropzone p-5 text-center">
+              <div class="text-2xl mb-1">📑➕📑</div>
+              <div class="text-sm font-bold">คลิกหรือลากไฟล์ PDF ที่ต้องการนำมารวมกันมาวางที่นี่ (เลือกหลายไฟล์ได้)</div>
+            </label>
+            <input id="mergePdfInput" type="file" accept=".pdf,application/pdf" multiple class="hidden" onchange="onMergePdfFiles(event)" />
+
+            <div id="mergePdfList" class="space-y-2"></div>
+
+            <button id="btnRunMerge" onclick="runMergePdfs()" class="gm-btn gm-btn-primary px-6 py-3 text-sm">📑 รวมเป็นไฟล์ PDF เดียวและดาวน์โหลด</button>
+          </div>
+
+          <!-- Split & Rotate PDF -->
+          <div id="msSec_split" class="hidden space-y-4">
+            <label for="splitPdfInput" data-drop-for="splitPdfInput" class="gm-dropzone p-5 text-center">
+              <div class="text-2xl mb-1">✂️🔄📄</div>
+              <div id="splitPdfName" class="text-sm font-bold">คลิกหรือลากไฟล์ PDF มาวางที่นี่ (1 ไฟล์)</div>
+              <div id="splitPdfPagesMeta" class="text-xs text-[var(--gm-text-sub)] mt-1">ยังไม่ได้เลือกไฟล์</div>
+            </label>
+            <input id="splitPdfInput" type="file" accept=".pdf,application/pdf" class="hidden" onchange="onSplitPdfFile(event)" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold mb-1">ระบุหน้าที่ต้องการ (เช่น 1-3, 5 หรือเว้นว่างเพื่อเลือกทุกหน้า)</label>
+                <div class="gm-field"><input id="splitPageRange" type="text" placeholder="เช่น 1-3, 5" class="gm-input mono-num" /></div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">หมุนหน้ากระดาษ (Rotate)</label>
+                <select id="splitRotateDeg" class="gm-select">
+                  <option value="0" selected>ไม่หมุน (0°)</option>
+                  <option value="90">หมุนขวา 90°</option>
+                  <option value="180">กลับหัว 180°</option>
+                  <option value="270">หมุนซ้าย 90° (270°)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btnRunSplitSingle" onclick="runSplitRotate('single')" class="gm-btn gm-btn-primary px-5 py-2.5 text-xs sm:text-sm">📄 ดาวน์โหลดเฉพาะหน้าที่เลือก (1 ไฟล์ PDF)</button>
+              <button id="btnRunSplitZip" onclick="runSplitRotate('zip')" class="gm-btn gm-btn-warn px-5 py-2.5 text-xs sm:text-sm">📦 แยกทุกหน้าเป็นไฟล์เดี่ยว (.ZIP)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================================================================
+             SUB-TAB 5: 🛡️ คาดลายน้ำ "สำเนาถูกต้อง" (PDPA Watermark)
+             =================================================================== -->
+        <div id="docPanel_watermark" class="doc-panel hidden gm-card p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 class="font-bold text-base">🛡️ คาดลายน้ำ "สำเนาถูกต้อง" (PDPA Watermark)</h3>
+            <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">รองรับทั้งรูปภาพ (บัตรประชาชน, ทะเบียนบ้าน, โฉนด) และไฟล์ PDF พร้อมพรีวิวสดทันที</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Controls (5 Cols) -->
+            <div class="lg:col-span-5 space-y-3.5">
+              <label for="wmFileInput" data-drop-for="wmFileInput" class="gm-dropzone p-4 text-center">
+                <div class="text-2xl mb-1">🪪📄</div>
+                <div id="wmFileName" class="text-xs sm:text-sm font-bold">คลิกหรือลากรูปภาพ หรือไฟล์ PDF มาวางที่นี่</div>
+                <div class="text-[11px] text-[var(--gm-text-sub)] mt-0.5">รองรับ JPG, PNG, WebP และ PDF</div>
+              </label>
+              <input id="wmFileInput" type="file" accept="image/*,.pdf,application/pdf" class="hidden" onchange="onWmFileChange(event)" />
+
+              <div>
+                <label class="block text-xs font-bold mb-1">ข้อความลายน้ำ</label>
+                <div class="gm-field"><input id="wmTextInput" type="text" value="สำเนาถูกต้อง ใช้สำหรับขอสินเชื่อเงินไชโยเท่านั้น" oninput="renderWmPreview()" class="gm-input text-sm" /></div>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <button type="button" onclick="setWmPreset('สำเนาถูกต้อง ใช้สำหรับขอสินเชื่อเงินไชโยเท่านั้น')" class="gm-btn gm-btn-secondary px-2.5 py-1 text-[11px] font-medium">สินเชื่อเงินไชโย</button>
+                  <button type="button" onclick="setWmPreset('ใช้เพื่อประกอบการพิจารณาเครดิตเท่านั้น ห้ามนำไปใช้ในกรณีอื่น')" class="gm-btn gm-btn-secondary px-2.5 py-1 text-[11px] font-medium">ประกอบเครดิตเท่านั้น</button>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input id="wmAppendDate" type="checkbox" checked onchange="renderWmPreview()" class="w-4 h-4 accent-[var(--gm-accent)]" />
+                <span>ต่อท้ายวันที่ปัจจุบันอัตโนมัติ (<span id="wmTodayThai" class="text-[var(--gm-accent)]"></span>)</span>
+              </label>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">สีลายน้ำ</label>
+                  <select id="wmColorSelect" onchange="renderWmPreview()" class="gm-select">
+                    <option value="#0B57D0" selected>น้ำเงินเข้ม (มาตรฐาน)</option>
+                    <option value="#DC2626">แดง (เตือนเข้ม)</option>
+                    <option value="#1F2937">เทาเข้ม / ดำ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">รูปแบบการคาด</label>
+                  <select id="wmPatternSelect" onchange="renderWmPreview()" class="gm-select">
+                    <option value="single" selected>คาดเฉียง 1 แถว + เส้นคู่ขนาน</option>
+                    <option value="tiled">ปูเต็มหน้าแบบตาราง</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1">ความโปร่งใส: <span id="wmOpacityLabel" class="mono-num text-[var(--gm-accent)]">45%</span></label>
+                <div class="gm-field px-3">
+                  <input id="wmOpacitySlider" type="range" min="15" max="80" value="45" oninput="document.getElementById('wmOpacityLabel').textContent=this.value+'%'; renderWmPreview();" class="w-full accent-[var(--gm-accent)]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btnWmJpg" onclick="downloadWatermarkOutput('jpg')" class="gm-btn gm-btn-primary py-2.5 text-xs">🖼️ ดาวน์โหลด JPG</button>
+                <button id="btnWmPdf" onclick="downloadWatermarkOutput('pdf')" class="gm-btn gm-btn-success py-2.5 text-xs">📄 ดาวน์โหลด PDF</button>
+              </div>
+            </div>
+
+            <!-- Live Canvas Preview (7 Cols — Unified Canvas Stage) -->
+            <div class="lg:col-span-7 gm-canvas-stage rounded-2xl p-4 border border-[var(--gm-border)] flex flex-col items-center justify-center min-h-[340px]">
+              <div id="wmPreviewHint" class="text-xs font-medium text-[var(--gm-text-sub)] bg-[var(--gm-surface)] border border-[var(--gm-border)] px-3 py-1 rounded-full mb-3">ตัวอย่างสด (Live Preview) — อัปโหลดรูปหรือ PDF เพื่อดูผลจริง</div>
+              <canvas id="wmPreviewCanvas" class="max-w-full max-h-[440px] rounded-xl shadow-lg bg-white border border-[var(--gm-border)]"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  <div id="toastBanner" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="gm-card px-4 py-2.5 flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-lg">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">สำเร็จ</span>
+    </div>
+  </div>
+  <script>
+    /* === Shared Standalone / Embedded Bridge === */
+    const THEME_KEY = 'chaiyo_gemini_theme_v1';
+    function applyChildTheme(isDark) {
+      document.documentElement.classList.toggle('dark', Boolean(isDark));
+      document.body.classList.toggle('gemini-dark', Boolean(isDark));
+    }
+    (function initChildThemeEarly() {
+      try {
+        const qp = new URLSearchParams(window.location.search).get('theme');
+        const saved = localStorage.getItem(THEME_KEY);
+        applyChildTheme(qp ? qp === 'dark' : saved === 'dark');
+      } catch (e) {}
+    })();
+
+    function escHtml(str) {
+      return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    }
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoShowToast', msg, icon }, '*'); return; } catch (e) {}
+      }
+      const b = document.getElementById('toastBanner');
+      if (!b) return;
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      b.classList.remove('opacity-0'); b.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { b.classList.remove('opacity-100'); b.classList.add('opacity-0'); }, 2400);
+    }
+    function trackBranchUsage(toolId, actionType = 'action', detail = '') {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoTrackUsage', toolId, actionType, detail }, '*'); } catch (e) {}
+      }
+    }
+    function switchView(viewId) {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'switchWorkspaceView', viewId }, '*'); } catch (e) {}
+      }
+    }
+    function setupDropzones() {
+      document.querySelectorAll('[data-drop-for]').forEach(zone => {
+        const inputId = zone.getAttribute('data-drop-for');
+        const inputEl = document.getElementById(inputId);
+        if (!inputEl) return;
+        ['dragenter', 'dragover'].forEach(evt => {
+          zone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); zone.classList.add('is-dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          zone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-dragover'); });
+        });
+        zone.addEventListener('drop', e => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (!files || !files.length) return;
+          const dt = new DataTransfer();
+          Array.from(files).forEach(f => dt.items.add(f));
+          inputEl.files = dt.files;
+          inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+    }
+
+    /* =========================================================================
+       5. TOOL C LOGIC: ศูนย์จัดการเอกสาร & PDF SUITE (100% CLIENT-SIDE)
+       ========================================================================= */
+    let unlockSelectedFile = null, unlockLastBlobUrl = null, unlockLastFilename = '';
+    let compPdfFile = null, compPdfLastBlobUrl = null, compPdfLastFilename = '';
+    let compImgFiles = [], compImgResults = [];
+    let img2pdfQueue = [];
+    let pdf2imgFile = null, pdf2imgOutputs = [];
+    let imgFmtFiles = [];
+    let mergePdfQueue = [];
+    let splitPdfFile = null, splitPdfPageCount = 0;
+    let wmSourceType = 'demo', wmImageObj = null, wmPdfFile = null, wmPdfPage1Canvas = null;
+
+    function fmtBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2) + ' ' + sizes[i];
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function getThaiDateToday() {
+      const d = new Date();
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `วันที่ ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;
+    }
+
+    function switchDocsSubTab(tabId) {
+      ['unlock', 'compress', 'convert', 'merge', 'watermark'].forEach(t => {
+        document.getElementById('docPanel_' + t).classList.toggle('hidden', t !== tabId);
+        document.getElementById('docTab_' + t).className = t === tabId
+          ? 'gm-seg-btn is-active shrink-0 flex-1 min-w-[125px] py-2.5 px-3 text-xs sm:text-sm'
+          : 'gm-seg-btn shrink-0 flex-1 min-w-[125px] py-2.5 px-3 text-xs sm:text-sm';
+      });
+      if (tabId === 'watermark') renderWmPreview();
+      trackBranchUsage('docs', 'action', 'แท็บ PDF: ' + tabId);
+    }
+
+    /* --- 5.1 UNLOCK PDF --- */
+    function onUnlockFileChange(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      unlockSelectedFile = f;
+      document.getElementById('unlockFileName').textContent = `📄 ${f.name}`;
+      document.getElementById('unlockFileMeta').textContent = `ขนาดไฟล์เดิม: ${fmtBytes(f.size)}`;
+      document.getElementById('unlockResultBox').classList.add('hidden');
+    }
+    function toggleUnlockPwdVisibility() {
+      const inp = document.getElementById('unlockPasswordInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+    async function runUnlockPdf() {
+      if (!unlockSelectedFile) return showToast('กรุณาเลือกไฟล์ PDF ก่อนครับ', '⚠️');
+      const pwd = document.getElementById('unlockPasswordInput').value || '';
+      const dpi = parseInt(document.getElementById('unlockDpiSelect').value) || 150;
+      const scale = dpi / 72;
+      const btn = document.getElementById('btnRunUnlock');
+      const pWrap = document.getElementById('unlockProgressWrap'), pText = document.getElementById('unlockProgressText'), pPct = document.getElementById('unlockProgressPct'), pBar = document.getElementById('unlockProgressBar');
+
+      btn.disabled = true; pWrap.classList.remove('hidden'); document.getElementById('unlockResultBox').classList.add('hidden');
+      try {
+        const ab = await unlockSelectedFile.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: ab, password: pwd }).promise;
+        const outDoc = await PDFLib.PDFDocument.create();
+        const total = pdf.numPages;
+
+        for (let i = 1; i <= total; i++) {
+          const pct = Math.round(((i - 0.5) / total) * 100);
+          pText.textContent = `กำลังปลดล็อกหน้า ${i} / ${total}...`; pPct.textContent = pct + '%'; pBar.style.width = pct + '%';
+          const page = await pdf.getPage(i);
+          const vp = page.getViewport({ scale });
+          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const jpgBytes = await (await fetch(c.toDataURL('image/jpeg', 0.88))).arrayBuffer();
+          const img = await outDoc.embedJpg(jpgBytes);
+          const origVp = page.getViewport({ scale: 1 });
+          const newPage = outDoc.addPage([origVp.width, origVp.height]);
+          newPage.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+        }
+
+        pText.textContent = 'กำลังสร้างไฟล์ PDF ใหม่...'; pPct.textContent = '100%'; pBar.style.width = '100%';
+        const bytes = await outDoc.save();
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const outName = unlockSelectedFile.name.replace(/\.pdf$/i, '') + '_unlocked.pdf';
+        if (unlockLastBlobUrl) URL.revokeObjectURL(unlockLastBlobUrl);
+        unlockLastBlobUrl = URL.createObjectURL(blob); unlockLastFilename = outName;
+        document.getElementById('unlockRedownloadBtn').onclick = () => { const a = document.createElement('a'); a.href = unlockLastBlobUrl; a.download = unlockLastFilename; a.click(); };
+        document.getElementById('unlockResultMeta').textContent = `${total} หน้า • เดิม ${fmtBytes(unlockSelectedFile.size)} → ใหม่ ${fmtBytes(blob.size)}`;
+        document.getElementById('unlockResultBox').classList.remove('hidden');
+        triggerBlobDownload(blob, outName);
+        showToast('ปลดล็อกไฟล์ PDF สำเร็จแล้ว!', '🔓');
+      } catch (err) {
+        if (err && err.name === 'PasswordException') {
+          showToast('รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบรหัสเปิดไฟล์ (เช่น วันเดือนปีเกิด)', '❌');
+        } else {
+          showToast('ไม่สามารถปลดล็อกไฟล์นี้ได้: ' + (err.message || 'ไฟล์เสียหาย'), '⚠️');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* --- 5.2 COMPRESS PDF & BATCH IMAGES --- */
+    function switchCompressMode(m) {
+      document.getElementById('compPdfSection').classList.toggle('hidden', m !== 'pdf');
+      document.getElementById('compImgSection').classList.toggle('hidden', m !== 'img');
+      document.getElementById('compMode_pdf').className = m === 'pdf' ? 'gm-seg-btn is-active px-4 py-1.5 text-xs' : 'gm-seg-btn px-4 py-1.5 text-xs';
+      document.getElementById('compMode_img').className = m === 'img' ? 'gm-seg-btn is-active px-4 py-1.5 text-xs' : 'gm-seg-btn px-4 py-1.5 text-xs';
+    }
+    function onCompPdfChange(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      compPdfFile = f;
+      document.getElementById('compPdfName').textContent = `📑 ${f.name}`;
+      document.getElementById('compPdfMeta').textContent = `ขนาดเดิม: ${fmtBytes(f.size)}`;
+      document.getElementById('compPdfResult').classList.add('hidden');
+    }
+    async function runCompressPdf() {
+      if (!compPdfFile) return showToast('กรุณาเลือกไฟล์ PDF ก่อนครับ', '⚠️');
+      const lvl = document.getElementById('compPdfLevel').value;
+      const cfg = lvl === 'small' ? { dpi: 100, q: 0.55 } : (lvl === 'high' ? { dpi: 160, q: 0.80 } : { dpi: 130, q: 0.70 });
+      const btn = document.getElementById('btnRunCompPdf'), pWrap = document.getElementById('compPdfProgressWrap'), pText = document.getElementById('compPdfProgressText'), pPct = document.getElementById('compPdfProgressPct'), pBar = document.getElementById('compPdfProgressBar');
+      btn.disabled = true; pWrap.classList.remove('hidden'); document.getElementById('compPdfResult').classList.add('hidden');
+      try {
+        const pdf = await pdfjsLib.getDocument({ data: await compPdfFile.arrayBuffer() }).promise;
+        const outDoc = await PDFLib.PDFDocument.create();
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const pct = Math.round(((i - 0.5) / pdf.numPages) * 100);
+          pText.textContent = `กำลังบีบอัดหน้า ${i} / ${pdf.numPages}...`; pPct.textContent = pct + '%'; pBar.style.width = pct + '%';
+          const page = await pdf.getPage(i);
+          const vp = page.getViewport({ scale: cfg.dpi / 72 });
+          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const img = await outDoc.embedJpg(await (await fetch(c.toDataURL('image/jpeg', cfg.q))).arrayBuffer());
+          const origVp = page.getViewport({ scale: 1 });
+          outDoc.addPage([origVp.width, origVp.height]).drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+        }
+        pPct.textContent = '100%'; pBar.style.width = '100%';
+        const blob = new Blob([await outDoc.save()], { type: 'application/pdf' });
+        const outName = compPdfFile.name.replace(/\.pdf$/i, '') + '_compressed.pdf';
+        const savedPct = Math.round((1 - blob.size / compPdfFile.size) * 100);
+        if (compPdfLastBlobUrl) URL.revokeObjectURL(compPdfLastBlobUrl);
+        compPdfLastBlobUrl = URL.createObjectURL(blob); compPdfLastFilename = outName;
+        document.getElementById('compPdfRedownloadBtn').onclick = () => { const a = document.createElement('a'); a.href = compPdfLastBlobUrl; a.download = compPdfLastFilename; a.click(); };
+        document.getElementById('compPdfResultMeta').textContent = `เดิม ${fmtBytes(compPdfFile.size)} → ใหม่ ${fmtBytes(blob.size)} (${savedPct >= 0 ? 'ลดลง ' + savedPct + '%' : 'ขนาดใกล้เคียงเดิม'})`;
+        document.getElementById('compPdfResult').classList.remove('hidden');
+        triggerBlobDownload(blob, outName);
+        showToast('บีบอัดไฟล์ PDF สำเร็จ!', '🗜️');
+      } catch (err) {
+        showToast('บีบอัดไม่สำเร็จ (หากไฟล์ติดรหัสผ่าน ให้ปลดล็อกก่อน)', '⚠️');
+      } finally { btn.disabled = false; }
+    }
+
+    function onCompImgChange(e) {
+      compImgFiles = Array.from(e.target.files || []);
+      document.getElementById('compImgCountMeta').textContent = compImgFiles.length ? `เลือกแล้ว ${compImgFiles.length} รูปภาพ` : 'ยังไม่ได้เลือกรูปภาพ';
+    }
+    async function runCompressImages() {
+      if (!compImgFiles.length) return showToast('กรุณาเลือกรูปภาพก่อนครับ', '⚠️');
+      const btn = document.getElementById('btnRunCompImg');
+      if (btn) btn.disabled = true;
+      try {
+        const maxW = parseInt(document.getElementById('compImgMaxW').value) || 0;
+        const q = (parseInt(document.getElementById('compImgQuality').value) || 75) / 100;
+        const fmt = document.getElementById('compImgFormat').value;
+        const ext = fmt === 'image/webp' ? 'webp' : 'jpg';
+        compImgResults = [];
+        for (const f of compImgFiles) {
+          const img = await loadImageFromFile(f);
+          let w = img.width, h = img.height;
+          if (maxW > 0 && w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+          const blob = await new Promise(res => c.toBlob(res, fmt, q));
+          compImgResults.push({ name: f.name.replace(/\.[^/.]+$/, '') + '_min.' + ext, origSize: f.size, newSize: blob.size, blob });
+        }
+        document.getElementById('btnCompImgZip').classList.remove('hidden');
+        document.getElementById('compImgResultList').innerHTML = compImgResults.map((r, i) => {
+          const pct = Math.round((1 - r.newSize / r.origSize) * 100);
+          return `
+            <div class="gm-card-inset p-3 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${r.name}</div>
+                <div class="mono-num text-[11px] text-[var(--gm-text-sub)]">${fmtBytes(r.origSize)} → <strong class="text-[var(--gm-ok-text)]">${fmtBytes(r.newSize)}</strong> (${pct >= 0 ? '-' + pct + '%' : '+' + Math.abs(pct) + '%'})</div>
+              </div>
+              <button onclick="triggerBlobDownload(compImgResults[${i}].blob, compImgResults[${i}].name)" class="gm-btn gm-btn-primary px-3 py-1.5 text-xs shrink-0">โหลด</button>
+            </div>`;
+        }).join('');
+        showToast(`บีบอัดรูปภาพครบ ${compImgResults.length} ใบแล้ว!`, '✅');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+    async function downloadCompressedImagesZip() {
+      const zip = new JSZip();
+      compImgResults.forEach(r => zip.file(r.name, r.blob));
+      triggerBlobDownload(await zip.generateAsync({ type: 'blob' }), `compressed_images_${compImgResults.length}.zip`);
+    }
+
+    /* --- 5.3 CONVERT (IMG->PDF, PDF->IMG, IMG FORMAT) --- */
+    function switchConvertMode(m) {
+      ['img2pdf', 'pdf2img', 'imgfmt'].forEach(k => {
+        document.getElementById('convSec_' + k).classList.toggle('hidden', k !== m);
+        document.getElementById('convMode_' + k).className = k === m ? 'gm-seg-btn is-active px-3.5 py-1.5 text-xs' : 'gm-seg-btn px-3.5 py-1.5 text-xs';
+      });
+    }
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = reject; img.src = url;
+      });
+    }
+    function onImg2PdfFiles(e) {
+      Array.from(e.target.files || []).forEach(f => img2pdfQueue.push(f));
+      renderImg2PdfList(); e.target.value = '';
+    }
+    function moveImg2Pdf(idx, dir) {
+      const n = idx + dir; if (n < 0 || n >= img2pdfQueue.length) return;
+      [img2pdfQueue[idx], img2pdfQueue[n]] = [img2pdfQueue[n], img2pdfQueue[idx]]; renderImg2PdfList();
+    }
+    function removeImg2Pdf(idx) { img2pdfQueue.splice(idx, 1); renderImg2PdfList(); }
+    function renderImg2PdfList() {
+      document.getElementById('img2pdfList').innerHTML = img2pdfQueue.map((f, i) => `
+        <div class="gm-card-inset px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold truncate">${i + 1}. ${f.name} <span class="font-normal text-[var(--gm-text-sub)]">(${fmtBytes(f.size)})</span></span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveImg2Pdf(${i},-1)" class="gm-btn gm-btn-secondary w-7 h-7 text-[11px]">▲</button>
+            <button onclick="moveImg2Pdf(${i},1)" class="gm-btn gm-btn-secondary w-7 h-7 text-[11px]">▼</button>
+            <button onclick="removeImg2Pdf(${i})" class="gm-btn gm-btn-danger w-7 h-7 text-[11px]">✕</button>
+          </div>
+        </div>`).join('');
+    }
+    async function runImg2Pdf() {
+      if (!img2pdfQueue.length) return showToast('กรุณาเพิ่มรูปภาพก่อนครับ', '⚠️');
+      const btn = document.getElementById('btnRunImg2Pdf');
+      if (btn) btn.disabled = true;
+      try {
+        const mode = document.getElementById('img2pdfPageSize').value;
+        const margin = parseInt(document.getElementById('img2pdfMargin').value) || 0;
+        const pdfDoc = await PDFLib.PDFDocument.create();
+        for (const f of img2pdfQueue) {
+          const imgObj = await loadImageFromFile(f);
+          const c = document.createElement('canvas'); c.width = imgObj.width; c.height = imgObj.height;
+          const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(imgObj, 0, 0);
+          const jpg = await pdfDoc.embedJpg(await (await fetch(c.toDataURL('image/jpeg', 0.9))).arrayBuffer());
+          let pw = mode === 'a4_p' ? 595.28 : (mode === 'a4_l' ? 841.89 : imgObj.width);
+          let ph = mode === 'a4_p' ? 841.89 : (mode === 'a4_l' ? 595.28 : imgObj.height);
+          const page = pdfDoc.addPage([pw, ph]);
+          const availW = pw - margin * 2, availH = ph - margin * 2;
+          const ratio = Math.min(availW / imgObj.width, availH / imgObj.height);
+          const dw = imgObj.width * ratio, dh = imgObj.height * ratio;
+          page.drawImage(jpg, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+        }
+        triggerBlobDownload(new Blob([await pdfDoc.save()], { type: 'application/pdf' }), `images_to_pdf_${img2pdfQueue.length}pages.pdf`);
+        showToast('สร้างไฟล์ PDF สำเร็จ!', '📄');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function onPdf2ImgFile(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      pdf2imgFile = f; document.getElementById('pdf2imgName').textContent = `📄 ${f.name} (${fmtBytes(f.size)})`;
+    }
+    async function runPdf2Img() {
+      if (!pdf2imgFile) return showToast('กรุณาเลือกไฟล์ PDF ก่อนครับ', '⚠️');
+      const btn = document.getElementById('btnRunPdf2Img');
+      if (btn) btn.disabled = true;
+      const fmt = document.getElementById('pdf2imgFormat').value;
+      const ext = fmt === 'image/png' ? 'png' : 'jpg';
+      const dpi = parseInt(document.getElementById('pdf2imgDpi').value) || 150;
+      pdf2imgOutputs = [];
+      try {
+        const pdf = await pdfjsLib.getDocument({ data: await pdf2imgFile.arrayBuffer() }).promise;
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i), vp = page.getViewport({ scale: dpi / 72 });
+          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const dataUrl = c.toDataURL(fmt, 0.92);
+          const blob = await (await fetch(dataUrl)).blob();
+          pdf2imgOutputs.push({ name: `page_${String(i).padStart(2, '0')}.${ext}`, dataUrl, blob });
+        }
+        document.getElementById('btnPdf2ImgZip').classList.remove('hidden');
+        document.getElementById('pdf2imgGrid').innerHTML = pdf2imgOutputs.map((o, i) => `
+          <div class="gm-card-inset p-2.5 space-y-2">
+            <img src="${o.dataUrl}" class="w-full h-36 object-contain rounded-xl bg-white border border-[var(--gm-border)]" />
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span>หน้า ${i + 1}</span>
+              <button onclick="triggerBlobDownload(pdf2imgOutputs[${i}].blob, pdf2imgOutputs[${i}].name)" class="gm-btn gm-btn-primary px-2.5 py-1 text-[11px]">โหลด</button>
+            </div>
+          </div>`).join('');
+        showToast(`แปลงครบ ${pdf2imgOutputs.length} หน้าเรียบร้อย!`, '🖼️');
+      } catch (err) { showToast('ไม่สามารถอ่านไฟล์ PDF นี้ได้', '⚠️'); }
+      finally { if (btn) btn.disabled = false; }
+    }
+    async function downloadPdf2ImgZip() {
+      const zip = new JSZip();
+      pdf2imgOutputs.forEach(o => zip.file(o.name, o.blob));
+      triggerBlobDownload(await zip.generateAsync({ type: 'blob' }), `pdf_pages_${pdf2imgOutputs.length}.zip`);
+    }
+
+    function onImgFmtFiles(e) {
+      imgFmtFiles = Array.from(e.target.files || []);
+      document.getElementById('imgFmtMeta').textContent = imgFmtFiles.length ? `เลือกแล้ว ${imgFmtFiles.length} รูปภาพ` : 'ยังไม่ได้เลือกรูปภาพ';
+    }
+    async function runBatchImgFmt() {
+      if (!imgFmtFiles.length) return showToast('กรุณาเลือกรูปภาพก่อนครับ', '⚠️');
+      const btn = document.getElementById('btnRunImgFmt');
+      if (btn) btn.disabled = true;
+      try {
+        const fmt = document.getElementById('imgFmtTarget').value;
+        const ext = fmt === 'image/png' ? 'png' : (fmt === 'image/webp' ? 'webp' : 'jpg');
+        const zip = new JSZip();
+        for (const f of imgFmtFiles) {
+          const img = await loadImageFromFile(f);
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          const g = c.getContext('2d');
+          if (fmt === 'image/jpeg') { g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); }
+          g.drawImage(img, 0, 0);
+          const blob = await new Promise(res => c.toBlob(res, fmt, 0.92));
+          zip.file(f.name.replace(/\.[^/.]+$/, '') + '.' + ext, blob);
+        }
+        triggerBlobDownload(await zip.generateAsync({ type: 'blob' }), `converted_${ext}_${imgFmtFiles.length}.zip`);
+        showToast(`แปลงนามสกุลเป็น .${ext.toUpperCase()} เรียบร้อย!`, '🔄');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    /* --- 5.4 MERGE / SPLIT / ROTATE PDF --- */
+    function switchMergeSplitMode(m) {
+      document.getElementById('msSec_merge').classList.toggle('hidden', m !== 'merge');
+      document.getElementById('msSec_split').classList.toggle('hidden', m !== 'split');
+      document.getElementById('msMode_merge').className = m === 'merge' ? 'gm-seg-btn is-active px-4 py-1.5 text-xs' : 'gm-seg-btn px-4 py-1.5 text-xs';
+      document.getElementById('msMode_split').className = m === 'split' ? 'gm-seg-btn is-active px-4 py-1.5 text-xs' : 'gm-seg-btn px-4 py-1.5 text-xs';
+    }
+    async function onMergePdfFiles(e) {
+      for (const f of Array.from(e.target.files || [])) {
+        try {
+          const doc = await PDFLib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+          mergePdfQueue.push({ file: f, pages: doc.getPageCount() });
+        } catch (err) { showToast(`ไฟล์ ${f.name} ไม่สามารถอ่านได้`, '⚠️'); }
+      }
+      renderMergePdfList(); e.target.value = '';
+    }
+    function moveMergePdf(i, d) { const n = i + d; if (n < 0 || n >= mergePdfQueue.length) return; [mergePdfQueue[i], mergePdfQueue[n]] = [mergePdfQueue[n], mergePdfQueue[i]]; renderMergePdfList(); }
+    function removeMergePdf(i) { mergePdfQueue.splice(i, 1); renderMergePdfList(); }
+    function renderMergePdfList() {
+      document.getElementById('mergePdfList').innerHTML = mergePdfQueue.map((item, i) => `
+        <div class="gm-card-inset px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold truncate">${i + 1}. ${item.file.name} <span class="mono-num font-normal text-[var(--gm-accent)]">(${item.pages} หน้า)</span></span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveMergePdf(${i},-1)" class="gm-btn gm-btn-secondary w-7 h-7 text-[11px]">▲</button>
+            <button onclick="moveMergePdf(${i},1)" class="gm-btn gm-btn-secondary w-7 h-7 text-[11px]">▼</button>
+            <button onclick="removeMergePdf(${i})" class="gm-btn gm-btn-danger w-7 h-7 text-[11px]">✕</button>
+          </div>
+        </div>`).join('');
+    }
+    async function runMergePdfs() {
+      if (mergePdfQueue.length < 2) return showToast('กรุณาเพิ่มไฟล์ PDF อย่างน้อย 2 ไฟล์', '⚠️');
+      const btn = document.getElementById('btnRunMerge');
+      if (btn) btn.disabled = true;
+      try {
+        const merged = await PDFLib.PDFDocument.create();
+        for (const item of mergePdfQueue) {
+          const src = await PDFLib.PDFDocument.load(await item.file.arrayBuffer(), { ignoreEncryption: true });
+          const copied = await merged.copyPages(src, src.getPageIndices());
+          copied.forEach(p => merged.addPage(p));
+        }
+        triggerBlobDownload(new Blob([await merged.save()], { type: 'application/pdf' }), `merged_${mergePdfQueue.length}files.pdf`);
+        showToast('รวมไฟล์ PDF สำเร็จ!', '📑');
+      } catch (err) { showToast('รวมไฟล์ไม่สำเร็จ (หากไฟล์ติดรหัส ให้ปลดล็อกก่อน)', '⚠️'); }
+      finally { if (btn) btn.disabled = false; }
+    }
+
+    async function onSplitPdfFile(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try {
+        const doc = await PDFLib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+        splitPdfFile = f; splitPdfPageCount = doc.getPageCount();
+        document.getElementById('splitPdfName').textContent = `📄 ${f.name}`;
+        document.getElementById('splitPdfPagesMeta').textContent = `จำนวนทั้งหมด ${splitPdfPageCount} หน้า • ${fmtBytes(f.size)}`;
+      } catch (err) { showToast('ไม่สามารถอ่านไฟล์ PDF นี้ได้', '⚠️'); }
+    }
+    function parsePageRange(str, max) {
+      if (!str.trim()) return Array.from({ length: max }, (_, i) => i);
+      const set = new Set();
+      str.split(',').forEach(part => {
+        const p = part.trim();
+        if (p.includes('-')) {
+          const [a, b] = p.split('-').map(x => parseInt(x));
+          if (!isNaN(a) && !isNaN(b)) for (let i = Math.max(1, a); i <= Math.min(max, b); i++) set.add(i - 1);
+        } else {
+          const n = parseInt(p); if (!isNaN(n) && n >= 1 && n <= max) set.add(n - 1);
+        }
+      });
+      return Array.from(set).sort((a, b) => a - b);
+    }
+    async function runSplitRotate(outputType) {
+      if (!splitPdfFile) return showToast('กรุณาเลือกไฟล์ PDF ก่อนครับ', '⚠️');
+      const indices = parsePageRange(document.getElementById('splitPageRange').value, splitPdfPageCount);
+      if (!indices.length) return showToast('ช่วงหน้าไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', '⚠️');
+      const b1 = document.getElementById('btnRunSplitSingle'), b2 = document.getElementById('btnRunSplitZip');
+      if (b1) b1.disabled = true; if (b2) b2.disabled = true;
+      try {
+        const rot = parseInt(document.getElementById('splitRotateDeg').value) || 0;
+        const src = await PDFLib.PDFDocument.load(await splitPdfFile.arrayBuffer(), { ignoreEncryption: true });
+
+        if (outputType === 'single') {
+          const out = await PDFLib.PDFDocument.create();
+          const pages = await out.copyPages(src, indices);
+          pages.forEach(p => { if (rot) p.setRotation(PDFLib.degrees((p.getRotation().angle + rot) % 360)); out.addPage(p); });
+          triggerBlobDownload(new Blob([await out.save()], { type: 'application/pdf' }), splitPdfFile.name.replace(/\.pdf$/i, '') + '_edited.pdf');
+          showToast(`บันทึกเฉพาะ ${indices.length} หน้าที่เลือกแล้ว!`, '✂️');
+        } else {
+          const zip = new JSZip();
+          for (const idx of indices) {
+            const single = await PDFLib.PDFDocument.create();
+            const [p] = await single.copyPages(src, [idx]);
+            if (rot) p.setRotation(PDFLib.degrees((p.getRotation().angle + rot) % 360));
+            single.addPage(p);
+            zip.file(`page_${String(idx + 1).padStart(2, '0')}.pdf`, await single.save());
+          }
+          triggerBlobDownload(await zip.generateAsync({ type: 'blob' }), `split_pages_${indices.length}.zip`);
+          showToast(`แยก ${indices.length} หน้าเป็นไฟล์ .ZIP สำเร็จ!`, '📦');
+        }
+      } catch (err) {
+        showToast('ดำเนินการไม่สำเร็จ กรุณาตรวจสอบไฟล์ PDF', '⚠️');
+      } finally {
+        if (b1) b1.disabled = false; if (b2) b2.disabled = false;
+      }
+    }
+
+    /* --- 5.5 PDPA WATERMARK ("สำเนาถูกต้อง") --- */
+    function setWmPreset(txt) { document.getElementById('wmTextInput').value = txt; renderWmPreview(); }
+    async function onWmFileChange(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      document.getElementById('wmFileName').textContent = `📄 ${f.name} (${fmtBytes(f.size)})`;
+      if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
+        wmSourceType = 'pdf'; wmPdfFile = f;
+        try {
+          const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+          const page = await pdf.getPage(1), vp = page.getViewport({ scale: 1.5 });
+          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          wmPdfPage1Canvas = c;
+          document.getElementById('wmPreviewHint').textContent = `ตัวอย่างหน้า 1 จาก ${pdf.numPages} หน้า (เมื่อดาวน์โหลด PDF จะคาดลายน้ำให้ครบทุกหน้า)`;
+          renderWmPreview();
+        } catch (err) { showToast('ไม่สามารถอ่านไฟล์ PDF นี้ได้', '⚠️'); }
+      } else {
+        wmSourceType = 'image'; wmImageObj = await loadImageFromFile(f);
+        document.getElementById('wmPreviewHint').textContent = `ตัวอย่างสด (Live Preview) — ${wmImageObj.width}×${wmImageObj.height} px`;
+        renderWmPreview();
+      }
+    }
+    function drawWatermarkOnCanvas(targetCanvas, baseSource) {
+      const c = targetCanvas.getContext('2d');
+      const w = baseSource.width, h = baseSource.height;
+      targetCanvas.width = w; targetCanvas.height = h;
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+      c.drawImage(baseSource, 0, 0, w, h);
+
+      const baseText = document.getElementById('wmTextInput').value.trim() || 'สำเนาถูกต้อง';
+      const fullText = document.getElementById('wmAppendDate').checked ? `${baseText} (${getThaiDateToday()})` : baseText;
+      const color = document.getElementById('wmColorSelect').value;
+      const pattern = document.getElementById('wmPatternSelect').value;
+      const opacity = (parseInt(document.getElementById('wmOpacitySlider').value) || 45) / 100;
+
+      c.save();
+      c.globalAlpha = opacity;
+      c.fillStyle = color;
+      c.strokeStyle = color;
+
+      if (pattern === 'single') {
+        c.translate(w / 2, h / 2);
+        c.rotate(-Math.atan2(h, w) * 0.72);
+        const fs = Math.max(18, Math.round(Math.min(w, h) * 0.042));
+        c.font = `700 ${fs}px IBM Plex Sans Thai, sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        const lineLen = Math.hypot(w, h) * 0.85;
+        c.lineWidth = Math.max(2, fs * 0.1);
+        c.beginPath();
+        c.moveTo(-lineLen / 2, -fs * 1.15); c.lineTo(lineLen / 2, -fs * 1.15);
+        c.moveTo(-lineLen / 2, fs * 1.15); c.lineTo(lineLen / 2, fs * 1.15);
+        c.stroke();
+        c.fillText(fullText, 0, 0);
+      } else {
+        const fs = Math.max(14, Math.round(Math.min(w, h) * 0.026));
+        c.font = `700 ${fs}px IBM Plex Sans Thai, sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.rotate(-Math.PI / 6);
+        const stepX = Math.max(260, c.measureText(fullText).width + 80);
+        const stepY = fs * 5.2;
+        for (let y = -h; y < h * 2; y += stepY) {
+          for (let x = -w; x < w * 2; x += stepX) {
+            c.fillText(fullText, x, y);
+          }
+        }
+      }
+      c.restore();
+    }
+    function renderWmPreview() {
+      const canvasEl = document.getElementById('wmPreviewCanvas');
+      if (!canvasEl) return;
+      if (wmSourceType === 'image' && wmImageObj) {
+        drawWatermarkOnCanvas(canvasEl, wmImageObj);
+      } else if (wmSourceType === 'pdf' && wmPdfPage1Canvas) {
+        drawWatermarkOnCanvas(canvasEl, wmPdfPage1Canvas);
+      } else {
+        const demo = document.createElement('canvas'); demo.width = 900; demo.height = 580;
+        const g = demo.getContext('2d');
+        g.fillStyle = '#f8fafc'; g.fillRect(0, 0, 900, 580);
+        g.strokeStyle = '#cbd5e1'; g.lineWidth = 4; g.strokeRect(24, 24, 852, 532);
+        g.fillStyle = '#e2e8f0'; g.fillRect(60, 120, 180, 220);
+        g.fillStyle = '#94a3b8'; g.font = 'bold 26px IBM Plex Sans Thai, sans-serif';
+        g.fillText('ตัวอย่างเอกสาร / สำเนาบัตรประชาชน', 280, 160);
+        g.font = '18px IBM Plex Sans Thai, sans-serif';
+        g.fillText('อัปโหลดรูปภาพหรือไฟล์ PDF เพื่อคาดลายน้ำจริง', 280, 210);
+        drawWatermarkOnCanvas(canvasEl, demo);
+      }
+    }
+    async function downloadWatermarkOutput(type) {
+      const b1 = document.getElementById('btnWmJpg'), b2 = document.getElementById('btnWmPdf');
+      if (b1) b1.disabled = true; if (b2) b2.disabled = true;
+      try {
+        if (type === 'jpg') {
+          const c = document.getElementById('wmPreviewCanvas');
+          await new Promise(resolve => c.toBlob(blob => { triggerBlobDownload(blob, 'watermarked_document.jpg'); showToast('ดาวน์โหลดรูปคาดลายน้ำ (JPG) แล้ว!', '🛡️'); resolve(); }, 'image/jpeg', 0.92));
+        } else {
+          const outDoc = await PDFLib.PDFDocument.create();
+          if (wmSourceType === 'pdf' && wmPdfFile) {
+            const pdf = await pdfjsLib.getDocument({ data: await wmPdfFile.arrayBuffer() }).promise;
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i), vp = page.getViewport({ scale: 1.8 });
+              const baseC = document.createElement('canvas'); baseC.width = vp.width; baseC.height = vp.height;
+              await page.render({ canvasContext: baseC.getContext('2d'), viewport: vp }).promise;
+              const wmC = document.createElement('canvas'); drawWatermarkOnCanvas(wmC, baseC);
+              const jpg = await outDoc.embedJpg(await (await fetch(wmC.toDataURL('image/jpeg', 0.88))).arrayBuffer());
+              const origVp = page.getViewport({ scale: 1 });
+              outDoc.addPage([origVp.width, origVp.height]).drawImage(jpg, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+            }
+          } else {
+            const c = document.getElementById('wmPreviewCanvas');
+            const jpg = await outDoc.embedJpg(await (await fetch(c.toDataURL('image/jpeg', 0.92))).arrayBuffer());
+            outDoc.addPage([c.width, c.height]).drawImage(jpg, { x: 0, y: 0, width: c.width, height: c.height });
+          }
+          triggerBlobDownload(new Blob([await outDoc.save()], { type: 'application/pdf' }), 'watermarked_document.pdf');
+          showToast('ดาวน์โหลดไฟล์ PDF คาดลายน้ำแล้ว!', '🛡️');
+        }
+      } catch (err) {
+        showToast('ไม่สามารถสร้างไฟล์ลายน้ำได้ กรุณาลองใหม่', '⚠️');
+      } finally {
+        if (b1) b1.disabled = false; if (b2) b2.disabled = false;
+      }
+    }
+
+    window.addEventListener('message', e => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.action === 'chaiyoThemeSync') applyChildTheme(e.data.isDark);
+      if (e.data.action === 'setDocsSubTab' && e.data.subTab) switchDocsSubTab(e.data.subTab);
+      if (e.data.action === 'chaiyoViewVisible') requestAnimationFrame(() => renderWmPreview());
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      setupDropzones();
+      if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const todayEl = document.getElementById('wmTodayThai');
+      if (todayEl) todayEl.textContent = getThaiDateToday();
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab) switchDocsSubTab(tab);
+      renderWmPreview();
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoChildReady', tool: 'docs' }, '*'); } catch (e) {}
+      }
+    });
+  </script>
+</body>
+</html>

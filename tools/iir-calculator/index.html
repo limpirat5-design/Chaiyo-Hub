@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>คำนวณ IIR / DSR — TN Tools Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/workspace.css?v=1.0.0" />
+</head>
+<body class="h-[100dvh] w-full overflow-hidden flex flex-col">
+    <section id="view-iir" class="app-view flex-1 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 pb-28 lg:pb-10">
+      <div class="max-w-[1320px] mx-auto space-y-4">
+
+        <!-- Unified Tool Header & Case Presets -->
+        <div class="gm-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="gm-icon-badge sa-grad-sky text-xl shadow-sm">📊</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-bold text-base sm:text-lg">คำนวณ IIR / DSR & โพย V.8 / Mobius</h2>
+                <span class="mono-num text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] text-[var(--gm-text-sub)]">V.4 · ปกค035/2569</span>
+              </div>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">คำนวณแบบตัดทศนิยม 2 ตำแหน่งตามคู่มือ พร้อมคำนวณเพดานค่างวดสูงสุด</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="applyIirCase('p27')" class="gm-btn gm-btn-secondary shrink-0 px-3 py-1.5 text-xs font-medium">เคสหน้า 27 (กู้เดี่ยว)</button>
+            <button onclick="applyIirCase('p28')" class="gm-btn gm-btn-secondary shrink-0 px-3 py-1.5 text-xs font-medium">เคสหน้า 28–29 (รวมผู้ค้ำ)</button>
+            <button onclick="applyIirCase('p14')" class="gm-btn gm-btn-secondary shrink-0 px-3 py-1.5 text-xs font-medium">เคสหน้า 14 (IIR &lt; 1.5)</button>
+            <button onclick="applyIirCase('clear')" class="gm-btn gm-btn-danger shrink-0 px-3 py-1.5 text-xs">ล้างค่าทั้งหมด</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- LEFT 7 COLS: INPUTS -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- 3 Modes Unified Segmented Switcher -->
+            <div class="gm-segmented grid grid-cols-3 gap-1">
+              <button id="iirMode_single" onclick="setIirMode('single')" class="gm-seg-btn is-active min-h-[44px] py-2 px-1.5 sm:px-2 text-[11px] sm:text-sm leading-tight">1. ผู้กู้เดี่ยว</button>
+              <button id="iirMode_separate" onclick="setIirMode('separate')" class="gm-seg-btn min-h-[44px] py-2 px-1.5 sm:px-2 text-[11px] sm:text-sm leading-tight">2. แยกผู้ค้ำ</button>
+              <button id="iirMode_combined" onclick="setIirMode('combined')" class="gm-seg-btn min-h-[44px] py-2 px-1.5 sm:px-2 text-[11px] sm:text-sm leading-tight">3. รวมผู้ค้ำ</button>
+            </div>
+
+            <!-- PART 1: CHAIYO LOAN (2.2) -->
+            <div class="gm-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--gm-border)]">
+                <div>
+                  <span class="mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--gm-accent)]">PART 01 · CHAIYO LOAN</span>
+                  <h3 class="text-sm sm:text-base font-bold mt-0.5">ภาระหนี้กับ "เงินไชโย" (หมวด 2.2)</h3>
+                </div>
+                <div class="gm-card-inset px-3 py-1.5 text-right shrink-0">
+                  <span class="text-[10px] text-[var(--gm-text-sub)] block">รวมค่างวดไชโย</span>
+                  <span id="sumChaiyoTop" class="mono-num text-sm font-bold text-[var(--gm-accent)]">7,800.00 ฿</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                <div class="sm:col-span-12">
+                  <label class="block text-xs font-medium text-[var(--gm-text-sub)] mb-1">ประเภทผลิตภัณฑ์สินเชื่อที่ยื่นขอ</label>
+                  <select id="loanCategory" onchange="computeIir()" class="gm-select">
+                    <option value="vehicle">จำนำทะเบียนรถ (จยย. · รถยนต์ · รถบรรทุก · รถเก่าเกษตร) — รวมรายได้ผู้ค้ำได้</option>
+                    <option value="non_vehicle">จำนำที่ดิน · จำนองที่ดิน · รถใหม่เพื่อการเกษตร — ไม่ร่วมเกณฑ์รวมรายได้ผู้ค้ำ</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-medium text-[var(--gm-text-sub)] mb-1">1) ค่างวดสัญญาเดิม</label>
+                  <div class="gm-field"><input type="number" inputmode="decimal" id="inChaiyoOld" value="0" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs mono-num text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-bold text-[var(--gm-accent)] mb-1">2) ค่างวดขอใหม่ครั้งนี้ *</label>
+                  <div class="gm-field border-[var(--gm-accent)]"><input type="number" inputmode="decimal" id="inChaiyoNew" value="7800" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs mono-num text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-medium text-[var(--gm-text-sub)] mb-1">3) ค่างวดประกันผ่อน</label>
+                  <div class="gm-field"><input type="number" inputmode="decimal" id="inChaiyoIns" value="0" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs mono-num text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PART 2: BORROWER (2.1) -->
+            <div class="gm-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--gm-border)]">
+                <div>
+                  <span class="mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--gm-ok-text)]">PART 02 · BORROWER</span>
+                  <h3 class="text-sm sm:text-base font-bold mt-0.5">รายได้และภาระหนี้ส่วนตัว "ผู้กู้" (หมวด 2.1)</h3>
+                </div>
+                <div class="gm-card-inset px-3 py-1.5 text-right shrink-0">
+                  <span class="text-[10px] text-[var(--gm-text-sub)] block">หนี้ส่วนตัวผู้กู้</span>
+                  <span id="sumBorrowerPersonalTop" class="mono-num text-sm font-bold text-[var(--gm-ok-text)]">8,000.00 ฿</span>
+                </div>
+              </div>
+
+              <!-- Income + Agri Split -->
+              <div class="gm-card-inset p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs sm:text-sm font-bold">รายได้สุทธิของผู้กู้ (บาท/เดือน) *</label>
+                  <button type="button" onclick="document.getElementById('agriSplitBox').classList.toggle('hidden')" class="text-xs text-[var(--gm-accent)] font-semibold hover:underline">
+                    + ตัวช่วยหารรายได้ทำนาร่วม (หน้า 12)
+                  </button>
+                </div>
+                <div class="gm-field">
+                  <input type="number" inputmode="decimal" id="inBIncome" value="30000" min="0" oninput="computeIir()" class="gm-input mono-num" />
+                  <span class="pr-3 text-xs mono-num text-[var(--gm-text-sub)]">฿/เดือน</span>
+                </div>
+                <div id="agriSplitBox" class="hidden pt-2.5 border-t border-[var(--gm-border)] grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                  <div>
+                    <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">รายได้รวมในที่นาเดียวกัน</label>
+                    <div class="gm-field"><input type="number" inputmode="decimal" id="agriTotalIncome" value="90000" class="gm-input mono-num" /></div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">จำนวนผู้มีชื่อร่วม (คน)</label>
+                    <div class="gm-field"><input type="number" inputmode="numeric" id="agriSharedPersons" value="3" min="1" class="gm-input mono-num" /></div>
+                  </div>
+                  <button type="button" onclick="applyAgriSplit()" class="gm-btn gm-btn-primary min-h-[44px] px-3 text-xs">นำค่าเฉลี่ยไปใส่</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-medium text-[var(--gm-text-sub)] mb-1">2.1 (1) ผ่อนบ้าน / ที่ดิน <span class="opacity-70">(ที่อยู่อาศัย*)</span></label>
+                  <div class="gm-field"><input type="number" inputmode="decimal" id="inBHouse" value="0" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--gm-text-sub)] mb-1">2.1 (2) ค่างวดรถทุกคัน <span class="opacity-70">(ไม่รวมคันรีไฟแนนซ์)</span></label>
+                  <div class="gm-field"><input type="number" inputmode="decimal" id="inBVehicle" value="4500" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+              </div>
+
+              <div class="gm-card-inset p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold">หมวด 2.1 (3) ภาระหนี้อื่นๆ (Mobius: ภาระหนี้อื่นๆ*)</span>
+                  <span id="sumBOtherSub" class="mono-num text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gm-surface)] border border-[var(--gm-border)] text-[var(--gm-accent)]">3,500.00 ฿</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">บัตรเครดิต/กดเงินสด/OD (กดใช้)</label>
+                    <div class="gm-field"><input type="number" inputmode="decimal" id="inBCardUsed" value="1500" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">วงเงินบัตรไม่ได้ใช้ (คิดขั้นต่ำ 8%)</label>
+                    <div class="gm-field">
+                      <input type="number" inputmode="decimal" id="inBCardUnusedLimit" value="0" min="0" oninput="computeIir()" class="gm-input mono-num" placeholder="วงเงินเต็ม" />
+                      <span id="outBCard8Pct" class="mr-2 px-2 py-1 rounded-lg text-[11px] mono-num pill-warn font-bold shrink-0">= 0 ฿</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">หนี้สลิปเงินเดือน + ผ่อนสินค้า</label>
+                    <div class="gm-field"><input type="number" inputmode="decimal" id="inBSlipAndShop" value="2000" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">หนี้นอกระบบ / ค่าเช่าบ้าน / อื่นๆ</label>
+                    <div class="gm-field"><input type="number" inputmode="decimal" id="inBInformal" value="0" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-3 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PART 3: GUARANTOR -->
+            <div id="guarantorPanel" class="gm-card p-4 sm:p-5 space-y-4 hidden">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--gm-border)]">
+                <div>
+                  <span class="mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--gm-warn-text)]">PART 03 · GUARANTOR (ปกค035/2569)</span>
+                  <h3 class="text-sm sm:text-base font-bold mt-0.5">ข้อมูล "ผู้ค้ำประกัน" (สูงสุดไม่เกิน 1 คน)</h3>
+                </div>
+                <div class="gm-card-inset px-3 py-1.5 text-right shrink-0">
+                  <span class="text-[10px] text-[var(--gm-text-sub)] block">หนี้ส่วนตัวผู้ค้ำ</span>
+                  <span id="sumGuarantorPersonalTop" class="mono-num text-sm font-bold text-[var(--gm-warn-text)]">8,300.00 ฿</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-medium text-[var(--gm-text-sub)] mb-1">ความสัมพันธ์กับผู้กู้</label>
+                  <select id="inGRelation" onchange="computeIir()" class="gm-select">
+                    <option value="valid_family">ญาติสายตรง (พ่อ / แม่ / บุตร / บุตรบุญธรรม)</option>
+                    <option value="valid_spouse_reg">คู่สมรสจดทะเบียนสมรส</option>
+                    <option value="valid_spouse_child">คู่สมรสไม่จดทะเบียน แต่มีบุตรร่วมกัน</option>
+                    <option value="invalid_other">ความสัมพันธ์อื่นๆ (รวมรายได้ไม่ได้)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-[var(--gm-text-sub)] mb-1">สถานะการค้ำประกันให้บุคคลอื่น</label>
+                  <select id="inGGuaranteeStatus" onchange="computeIir()" class="gm-select">
+                    <option value="clean">ไม่มีสถานะค้ำประกันให้ผู้กู้รายอื่น</option>
+                    <option value="has_other">มีภาระค้ำประกันให้ผู้กู้รายอื่นอยู่ (รวมไม่ได้)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="gm-card-inset p-3.5">
+                <label class="block text-xs sm:text-sm font-bold mb-1.5">รายได้สุทธิของผู้ค้ำประกัน (รวมได้ 100%) *</label>
+                <div class="gm-field">
+                  <input type="number" inputmode="decimal" id="inGIncome" value="25000" min="0" oninput="computeIir()" class="gm-input mono-num" />
+                  <span class="pr-3 text-xs mono-num text-[var(--gm-text-sub)]">฿/เดือน</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">ผ่อนบ้าน/ที่ดิน (ผู้ค้ำ)</label>
+                  <div class="gm-field"><input type="number" inputmode="decimal" id="inGHouse" value="0" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-2.5 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">ค่างวดรถ (ผู้ค้ำ)</label>
+                  <div class="gm-field"><input type="number" inputmode="decimal" id="inGVehicle" value="0" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-2.5 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[var(--gm-text-sub)] mb-1">ภาระหนี้อื่นๆ รวม (ผู้ค้ำ)</label>
+                  <div class="gm-field"><input type="number" inputmode="decimal" id="inGOther" value="8300" min="0" oninput="computeIir()" class="gm-input mono-num" /><span class="pr-2.5 text-xs text-[var(--gm-text-sub)]">฿</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT 5 COLS: LIVE VERDICT & V.8 / MOBIUS -->
+          <div id="iirResultAnchor" class="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
+            <div class="gm-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="mono-num text-[11px] font-bold uppercase tracking-wider text-[var(--gm-text-sub)]">UNDERWRITING VERDICT</span>
+                <span id="modeBadgeText" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--gm-surface-muted)] border border-[var(--gm-border)]">โหมดผู้กู้เดี่ยว</span>
+              </div>
+
+              <div id="verdictBanner" class="p-4 rounded-2xl pill-ok">
+                <div id="verdictHeadline" class="font-bold text-base">ผ่านเกณฑ์อนุมัติ (ผู้กู้เดี่ยว)</div>
+                <p id="verdictSubline" class="text-xs mt-1 leading-relaxed">-</p>
+              </div>
+
+              <!-- Gauges -->
+              <div class="space-y-3">
+                <div class="gm-card-inset p-3.5">
+                  <div class="flex items-baseline justify-between mb-1">
+                    <div>
+                      <span class="text-xs font-bold">IIR (รายได้ ÷ ค่างวด)</span>
+                      <span class="text-[11px] text-[var(--gm-text-sub)] block">เกณฑ์ปกติ ≥ 2.00 เท่า</span>
+                    </div>
+                    <div class="text-right">
+                      <span id="mainIIRNumber" class="mono-num text-2xl font-bold">3.84</span>
+                      <span class="text-xs text-[var(--gm-text-sub)]">เท่า</span>
+                    </div>
+                  </div>
+                  <div class="w-full h-2 bg-[var(--gm-surface-hover)] rounded-full overflow-hidden my-2">
+                    <div id="iirBarFill" class="bar-fill h-full bg-emerald-500 rounded-full" style="width: 80%"></div>
+                  </div>
+                  <div class="flex justify-between text-[10px] mono-num text-[var(--gm-text-sub)]">
+                    <span>0.0x</span><span>รวมผู้ค้ำ 1.5x</span><span>ปกติ 2.0x</span><span id="iirFormulaSmall">30,000 ÷ 7,800</span>
+                  </div>
+                </div>
+
+                <div class="gm-card-inset p-3.5">
+                  <div class="flex items-baseline justify-between mb-1">
+                    <div>
+                      <span class="text-xs font-bold">DSR (ภาระหนี้ทั้งหมด ÷ รายได้)</span>
+                      <span class="text-[11px] text-[var(--gm-text-sub)] block">เกณฑ์สูงสุด ≤ 80.00%</span>
+                    </div>
+                    <div class="text-right">
+                      <span id="mainDSRNumber" class="mono-num text-2xl font-bold">52.66%</span>
+                    </div>
+                  </div>
+                  <div class="w-full h-2 bg-[var(--gm-surface-hover)] rounded-full overflow-hidden my-2">
+                    <div id="dsrBarFill" class="bar-fill h-full bg-emerald-500 rounded-full" style="width: 52.66%"></div>
+                  </div>
+                  <div class="flex justify-between text-[10px] mono-num text-[var(--gm-text-sub)]">
+                    <span>0%</span><span>50%</span><span>เพดาน 80%</span><span id="dsrFormulaSmall">(15,800 ÷ 30,000) × 100</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pre-merge Comparison -->
+              <div id="subComparisonGrid" class="hidden pt-3 border-t border-[var(--gm-border)] grid grid-cols-2 gap-2.5 text-xs">
+                <div class="gm-card-inset p-2.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-semibold text-[var(--gm-text-sub)]">ผู้กู้ (ก่อนรวม)</span>
+                    <span id="bPreStatus" class="mono-num text-[10px] px-1.5 py-0.5 rounded font-bold">-</span>
+                  </div>
+                  <div class="mono-num font-bold">IIR: <span id="bPreIIR">0.00</span>x · DSR: <span id="bPreDSR">0.00</span>%</div>
+                </div>
+                <div class="gm-card-inset p-2.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-semibold text-[var(--gm-text-sub)]">ผู้ค้ำ (ก่อนรวม)</span>
+                    <span id="gPreStatus" class="mono-num text-[10px] px-1.5 py-0.5 rounded font-bold">-</span>
+                  </div>
+                  <div class="mono-num font-bold">IIR: <span id="gPreIIR">0.00</span>x · DSR: <span id="gPreDSR">0.00</span>%</div>
+                </div>
+              </div>
+
+              <!-- Max Allowed -->
+              <div class="pt-3 border-t border-[var(--gm-border)] flex items-center justify-between text-xs">
+                <div>
+                  <span class="font-bold block">เพดานค่างวดเงินไชโยสูงสุดที่รับได้</span>
+                  <span class="text-[11px] text-[var(--gm-text-sub)]">คำนวณย้อนกลับจากรายได้และหนี้ส่วนตัว</span>
+                </div>
+                <span id="maxInstallmentAllowed" class="mono-num text-base font-bold text-[var(--gm-accent)]">15,000.00 ฿/ด.</span>
+              </div>
+            </div>
+
+            <!-- V.8 & Mobius Table -->
+            <div class="gm-card p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between pb-2.5 border-b border-[var(--gm-border)]">
+                <div>
+                  <h3 class="font-bold text-sm">โพยกรอก แบบฟอร์ม V.8 & ระบบ Mobius</h3>
+                  <p class="text-[11px] text-[var(--gm-text-sub)]">ยอดรวมใน Mobius และฟอร์ม V.8 ต้องตรงกัน</p>
+                </div>
+                <button onclick="copyIirSummary()" class="gm-btn gm-btn-primary px-3.5 py-1.5 text-xs">
+                  📋 คัดลอกสรุป
+                </button>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between items-center p-2.5 rounded-2xl pill-warn font-bold">
+                  <span>ข้อ 2. ภาระหนี้รวมของผู้กู้ (2.1 + 2.2)</span>
+                  <span id="v8RowTotal" class="mono-num text-sm">15,800.00 ฿</span>
+                </div>
+
+                <div class="gm-card-inset p-3 space-y-1.5">
+                  <div class="flex justify-between font-bold border-b border-[var(--gm-border)] pb-1.5">
+                    <span>ข้อ 2.1 ภาระหนี้ส่วนตัวรวม (Mobius)</span>
+                    <span id="v8Row21" class="mono-num text-[var(--gm-ok-text)]">8,000.00 ฿</span>
+                  </div>
+                  <div class="flex justify-between text-[var(--gm-text-sub)]"><span>1) ผ่อนบ้าน/ที่ดิน (ที่อยู่อาศัย*)</span><span id="v8Row21_1" class="mono-num font-semibold text-[var(--gm-text)]">0.00 ฿</span></div>
+                  <div class="flex justify-between text-[var(--gm-text-sub)]"><span>2) ค่างวดรถ (ค่างวดรถ*)</span><span id="v8Row21_2" class="mono-num font-semibold text-[var(--gm-text)]">4,500.00 ฿</span></div>
+                  <div class="flex justify-between text-[var(--gm-text-sub)]"><span>3) ภาระหนี้อื่นๆ</span><span id="v8Row21_3" class="mono-num font-semibold text-[var(--gm-text)]">3,500.00 ฿</span></div>
+                </div>
+
+                <div class="gm-card-inset p-3 space-y-1.5">
+                  <div class="flex justify-between font-bold border-b border-[var(--gm-border)] pb-1.5">
+                    <span>ข้อ 2.2 ภาระหนี้กับเงินไชโยรวม</span>
+                    <span id="v8Row22" class="mono-num text-[var(--gm-accent)]">7,800.00 ฿</span>
+                  </div>
+                  <div class="flex justify-between text-[var(--gm-text-sub)]"><span>1) ค่างวดวงเงินเดิม</span><span id="v8Row22_1" class="mono-num font-semibold text-[var(--gm-text)]">0.00 ฿</span></div>
+                  <div class="flex justify-between text-[var(--gm-text-sub)]"><span>2) ค่างวดที่ขอครั้งนี้</span><span id="v8Row22_2" class="mono-num font-semibold text-[var(--gm-text)]">7,800.00 ฿</span></div>
+                  <div class="flex justify-between text-[var(--gm-text-sub)]"><span>3) ค่างวดประกันผ่อน</span><span id="v8Row22_3" class="mono-num font-semibold text-[var(--gm-text)]">0.00 ฿</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Sticky IIR Summary Bar -->
+      <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 gm-topbar border-t border-b-0 px-4 py-2.5 safe-bottom shadow-xl">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="iirMobDot" class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+            <div class="truncate">
+              <div class="text-xs font-bold">IIR: <strong id="iirMobVal" class="mono-num">3.84</strong>x | DSR: <strong id="dsrMobVal" class="mono-num">52.66%</strong></div>
+              <div id="iirMobStatus" class="text-[10px] text-[var(--gm-text-sub)] truncate">ผ่านเกณฑ์อนุมัติ</div>
+            </div>
+          </div>
+          <button onclick="document.getElementById('iirResultAnchor').scrollIntoView({behavior:'smooth'})" class="gm-btn gm-btn-primary shrink-0 px-3.5 py-1.5 text-xs">
+            ดูโพย V.8 ↓
+          </button>
+        </div>
+      </div>
+    </section>
+
+  <div id="toastBanner" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="gm-card px-4 py-2.5 flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-lg">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">สำเร็จ</span>
+    </div>
+  </div>
+  <script>
+    /* === Shared Standalone / Embedded Bridge === */
+    const THEME_KEY = 'chaiyo_gemini_theme_v1';
+    function applyChildTheme(isDark) {
+      document.documentElement.classList.toggle('dark', Boolean(isDark));
+      document.body.classList.toggle('gemini-dark', Boolean(isDark));
+    }
+    (function initChildThemeEarly() {
+      try {
+        const qp = new URLSearchParams(window.location.search).get('theme');
+        const saved = localStorage.getItem(THEME_KEY);
+        applyChildTheme(qp ? qp === 'dark' : saved === 'dark');
+      } catch (e) {}
+    })();
+
+    function escHtml(str) {
+      return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    }
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoShowToast', msg, icon }, '*'); return; } catch (e) {}
+      }
+      const b = document.getElementById('toastBanner');
+      if (!b) return;
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      b.classList.remove('opacity-0'); b.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { b.classList.remove('opacity-100'); b.classList.add('opacity-0'); }, 2400);
+    }
+    function trackBranchUsage(toolId, actionType = 'action', detail = '') {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoTrackUsage', toolId, actionType, detail }, '*'); } catch (e) {}
+      }
+    }
+    function switchView(viewId) {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'switchWorkspaceView', viewId }, '*'); } catch (e) {}
+      }
+    }
+    function setupDropzones() {
+      document.querySelectorAll('[data-drop-for]').forEach(zone => {
+        const inputId = zone.getAttribute('data-drop-for');
+        const inputEl = document.getElementById(inputId);
+        if (!inputEl) return;
+        ['dragenter', 'dragover'].forEach(evt => {
+          zone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); zone.classList.add('is-dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          zone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-dragover'); });
+        });
+        zone.addEventListener('drop', e => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (!files || !files.length) return;
+          const dt = new DataTransfer();
+          Array.from(files).forEach(f => dt.items.add(f));
+          inputEl.files = dt.files;
+          inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+    }
+
+    /* =========================================================================
+       4. TOOL A LOGIC: คำนวณ IIR / DSR & โพย V.8 / MOBIUS (ปกค035/2569)
+       ========================================================================= */
+    let iirMode = 'single';
+
+    function numVal(id) {
+      const el = document.getElementById(id);
+      const v = parseFloat(el ? el.value : 0);
+      return isNaN(v) || v < 0 ? 0 : v;
+    }
+
+    function moneyFmt(n) {
+      return n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function trunc2(n) {
+      return Math.floor((n + 1e-9) * 100) / 100;
+    }
+
+    function applyAgriSplit() {
+      const total = numVal('agriTotalIncome');
+      const persons = Math.max(1, numVal('agriSharedPersons'));
+      const perPerson = Math.floor((total / persons) * 100) / 100;
+      document.getElementById('inBIncome').value = perPerson;
+      if (iirMode !== 'single') document.getElementById('inGIncome').value = perPerson;
+      computeIir();
+      showToast(`หารรายได้เฉลี่ย ${moneyFmt(perPerson)} ฿/คน เรียบร้อย`, '🌾');
+    }
+
+    function setIirMode(mode) {
+      iirMode = mode;
+      ['single', 'separate', 'combined'].forEach(m => {
+        const btn = document.getElementById('iirMode_' + m);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'gm-seg-btn is-active min-h-[42px] py-2 px-2 text-xs sm:text-sm'
+          : 'gm-seg-btn min-h-[42px] py-2 px-2 text-xs sm:text-sm';
+      });
+      const showG = mode !== 'single';
+      document.getElementById('guarantorPanel').classList.toggle('hidden', !showG);
+      document.getElementById('subComparisonGrid').classList.toggle('hidden', !showG);
+      const labels = {
+        single: 'โหมดผู้กู้เดี่ยว',
+        separate: 'โหมดแยกประเมิน ผู้กู้ + ผู้ค้ำ',
+        combined: 'โหมดรวมรายได้ผู้ค้ำ (ปกค035/2569)'
+      };
+      document.getElementById('modeBadgeText').textContent = labels[mode];
+      computeIir();
+    }
+
+    function computeIir() {
+      const cOld = numVal('inChaiyoOld'), cNew = numVal('inChaiyoNew'), cIns = numVal('inChaiyoIns');
+      const chaiyoTotal = cOld + cNew + cIns;
+
+      const bIncome = numVal('inBIncome');
+      const bHouse = numVal('inBHouse'), bVehicle = numVal('inBVehicle');
+      const bCardUsed = numVal('inBCardUsed'), bCardUnusedLimit = numVal('inBCardUnusedLimit');
+      const bCard8Pct = bCardUnusedLimit * 0.08;
+      document.getElementById('outBCard8Pct').textContent = '= ' + moneyFmt(bCard8Pct) + ' ฿';
+
+      const bSlipShop = numVal('inBSlipAndShop'), bInformal = numVal('inBInformal');
+      const bOtherTotal = bCardUsed + bCard8Pct + bSlipShop + bInformal;
+      const bPersonalTotal = bHouse + bVehicle + bOtherTotal;
+      const bAllDebt = bPersonalTotal + chaiyoTotal;
+
+      document.getElementById('sumChaiyoTop').textContent = moneyFmt(chaiyoTotal) + ' ฿';
+      document.getElementById('sumBorrowerPersonalTop').textContent = moneyFmt(bPersonalTotal) + ' ฿';
+      document.getElementById('sumBOtherSub').textContent = moneyFmt(bOtherTotal) + ' ฿';
+
+      document.getElementById('v8RowTotal').textContent = moneyFmt(bAllDebt) + ' ฿';
+      document.getElementById('v8Row21').textContent = moneyFmt(bPersonalTotal) + ' ฿';
+      document.getElementById('v8Row21_1').textContent = moneyFmt(bHouse) + ' ฿';
+      document.getElementById('v8Row21_2').textContent = moneyFmt(bVehicle) + ' ฿';
+      document.getElementById('v8Row21_3').textContent = moneyFmt(bOtherTotal) + ' ฿';
+      document.getElementById('v8Row22').textContent = moneyFmt(chaiyoTotal) + ' ฿';
+      document.getElementById('v8Row22_1').textContent = moneyFmt(cOld) + ' ฿';
+      document.getElementById('v8Row22_2').textContent = moneyFmt(cNew) + ' ฿';
+      document.getElementById('v8Row22_3').textContent = moneyFmt(cIns) + ' ฿';
+
+      const bIIR = chaiyoTotal > 0 ? trunc2(bIncome / chaiyoTotal) : 0;
+      const bDSR = bIncome > 0 ? trunc2((bAllDebt / bIncome) * 100) : 0;
+
+      const gIncome = numVal('inGIncome');
+      const gPersonalTotal = numVal('inGHouse') + numVal('inGVehicle') + numVal('inGOther');
+      document.getElementById('sumGuarantorPersonalTop').textContent = moneyFmt(gPersonalTotal) + ' ฿';
+      const gAllDebt = gPersonalTotal + chaiyoTotal;
+      const gIIR = chaiyoTotal > 0 ? trunc2(gIncome / chaiyoTotal) : 0;
+      const gDSR = gIncome > 0 ? trunc2((gAllDebt / gIncome) * 100) : 0;
+
+      document.getElementById('bPreIIR').textContent = bIIR.toFixed(2);
+      document.getElementById('bPreDSR').textContent = bDSR.toFixed(2);
+      document.getElementById('gPreIIR').textContent = gIIR.toFixed(2);
+      document.getElementById('gPreDSR').textContent = gDSR.toFixed(2);
+
+      const bPrePassMin = bIIR >= 1.5 && bDSR <= 80 && bIncome > 0;
+      const gPrePassMin = gIIR >= 1.5 && gDSR <= 80 && gIncome > 0;
+
+      const bPreEl = document.getElementById('bPreStatus');
+      bPreEl.className = 'mono-num text-[10px] px-1.5 py-0.5 rounded font-bold ' + (bPrePassMin ? 'pill-ok' : 'pill-bad');
+      bPreEl.textContent = bPrePassMin ? '≥1.5x ผ่าน' : 'ไม่ผ่าน';
+
+      const gPreEl = document.getElementById('gPreStatus');
+      gPreEl.className = 'mono-num text-[10px] px-1.5 py-0.5 rounded font-bold ' + (gPrePassMin ? 'pill-ok' : 'pill-bad');
+      gPreEl.textContent = gPrePassMin ? '≥1.5x ผ่าน' : 'ไม่ผ่าน';
+
+      let activeIIR = bIIR, activeDSR = bDSR, activeIncome = bIncome, activePersonalDebt = bPersonalTotal;
+      let tone = 'ok';
+
+      const loanCat = document.getElementById('loanCategory').value;
+      const gRel = document.getElementById('inGRelation').value;
+      const gClean = document.getElementById('inGGuaranteeStatus').value === 'clean';
+      const banner = document.getElementById('verdictBanner');
+      const headline = document.getElementById('verdictHeadline');
+      const subline = document.getElementById('verdictSubline');
+
+      if (iirMode === 'single') {
+        document.getElementById('iirFormulaSmall').textContent = `${moneyFmt(bIncome)} ÷ ${moneyFmt(chaiyoTotal)}`;
+        document.getElementById('dsrFormulaSmall').textContent = `(${moneyFmt(bAllDebt)} ÷ ${moneyFmt(bIncome)}) × 100`;
+        if (bIIR >= 2.0 && bDSR <= 80 && bIncome > 0 && chaiyoTotal > 0) {
+          tone = 'ok'; banner.className = 'p-4 rounded-2xl pill-ok';
+          headline.textContent = 'ผ่านเกณฑ์อนุมัติ (ผู้กู้เดี่ยว)';
+          subline.textContent = `IIR = ${bIIR.toFixed(2)} เท่า (เกณฑ์ ≥ 2.00) และ DSR = ${bDSR.toFixed(2)}% (เกณฑ์ ≤ 80.00%)`;
+        } else if (bIIR >= 1.5 && bDSR <= 80 && loanCat === 'vehicle') {
+          tone = 'warn'; banner.className = 'p-4 rounded-2xl pill-warn';
+          headline.textContent = 'ไม่ผ่านกู้เดี่ยว แต่ใช้สิทธิ "รวมรายได้ผู้ค้ำ" ได้';
+          subline.textContent = `ผู้กู้มี IIR ${bIIR.toFixed(2)} เท่า (≥ 1.50) แนะนำให้เลือกโหมดที่ 3 เพื่อรวมรายได้ญาติสายตรงหรือคู่สมรส`;
+        } else {
+          tone = 'bad'; banner.className = 'p-4 rounded-2xl pill-bad';
+          headline.textContent = 'ไม่ผ่านเกณฑ์การพิจารณา';
+          subline.textContent = bIIR < 1.5
+            ? `IIR ผู้กู้ = ${bIIR.toFixed(2)} เท่า (ต่ำกว่า 1.50 เท่า ไม่สามารถกู้เดี่ยวและไม่สามารถรวมรายได้ผู้ค้ำได้)`
+            : `DSR ผู้กู้ = ${bDSR.toFixed(2)}% (เกินเพดาน 80%) หรือผลิตภัณฑ์ไม่ร่วมเกณฑ์รวมรายได้`;
+        }
+      } else if (iirMode === 'separate') {
+        document.getElementById('iirFormulaSmall').textContent = `ผู้กู้ ${bIIR.toFixed(2)}x | ผู้ค้ำ ${gIIR.toFixed(2)}x`;
+        document.getElementById('dsrFormulaSmall').textContent = `ผู้กู้ ${bDSR.toFixed(2)}% | ผู้ค้ำ ${gDSR.toFixed(2)}%`;
+        if (bIIR >= 2.0 && bDSR <= 80 && gPrePassMin) {
+          tone = 'ok'; banner.className = 'p-4 rounded-2xl pill-ok';
+          headline.textContent = 'ผ่านเกณฑ์ทั้งผู้กู้หลักและผู้ค้ำประกัน';
+          subline.textContent = `ผู้กู้ผ่านเกณฑ์ปกติ (IIR ${bIIR.toFixed(2)}x) และผู้ค้ำผ่านเกณฑ์ใหม่ ปกค035/2569 (IIR ${gIIR.toFixed(2)}x ≥ 1.5)`;
+        } else {
+          tone = 'bad'; banner.className = 'p-4 rounded-2xl pill-bad';
+          headline.textContent = 'ไม่ผ่านเกณฑ์แยกประเมิน (ไม่รวมรายได้)';
+          subline.textContent = 'ผู้กู้ต้องได้ IIR ≥ 2.0, DSR ≤ 80% และผู้ค้ำต้องได้ IIR ≥ 1.5, DSR ≤ 80%';
+        }
+      } else {
+        const combIncome = bIncome + gIncome;
+        const combPersonalDebt = bPersonalTotal + gPersonalTotal;
+        const combAllDebt = combPersonalDebt + chaiyoTotal;
+        const combIIR = chaiyoTotal > 0 ? trunc2(combIncome / chaiyoTotal) : 0;
+        const combDSR = combIncome > 0 ? trunc2((combAllDebt / combIncome) * 100) : 0;
+        activeIIR = combIIR; activeDSR = combDSR; activeIncome = combIncome; activePersonalDebt = combPersonalDebt;
+
+        document.getElementById('iirFormulaSmall').textContent = `(${moneyFmt(bIncome)}+${moneyFmt(gIncome)}) ÷ ${moneyFmt(chaiyoTotal)}`;
+        document.getElementById('dsrFormulaSmall').textContent = `(${moneyFmt(combAllDebt)} ÷ ${moneyFmt(combIncome)}) × 100`;
+
+        const eligible = loanCat === 'vehicle' && gRel !== 'invalid_other' && gClean && bPrePassMin && gPrePassMin;
+        if (eligible && combIIR >= 2.0 && combDSR <= 80) {
+          tone = 'ok'; banner.className = 'p-4 rounded-2xl pill-ok';
+          headline.textContent = 'ผ่านเกณฑ์การรวมรายได้ (ผู้กู้ + ผู้ค้ำประกัน)';
+          subline.textContent = `รายได้รวม ${moneyFmt(combIncome)} ฿ · หนี้รวม ${moneyFmt(combAllDebt)} ฿ → IIR = ${combIIR.toFixed(2)}x และ DSR = ${combDSR.toFixed(2)}%`;
+        } else {
+          tone = 'bad'; banner.className = 'p-4 rounded-2xl pill-bad';
+          headline.textContent = 'ไม่ผ่านเงื่อนไขการรวมรายได้ผู้ค้ำประกัน';
+          if (loanCat !== 'vehicle') subline.textContent = 'สินเชื่อที่ดินและรถใหม่เพื่อการเกษตร ไม่ร่วมเกณฑ์รวมรายได้ผู้ค้ำ';
+          else if (gRel === 'invalid_other') subline.textContent = 'ความสัมพันธ์ไม่เข้าเงื่อนไข (ต้องเป็นญาติสายตรงหรือคู่สมรสเท่านั้น)';
+          else if (!gClean) subline.textContent = 'ผู้ค้ำประกันมีสถานะค้ำประกันให้ผู้กู้รายอื่นอยู่ จึงไม่สามารถนำมารวมรายได้ได้';
+          else if (!bPrePassMin) subline.textContent = `คุณสมบัติผู้กู้ก่อนรวมไม่ผ่านขั้นต่ำ (IIR = ${bIIR.toFixed(2)}x ต้อง ≥ 1.50 และ DSR ≤ 80%)`;
+          else if (!gPrePassMin) subline.textContent = `คุณสมบัติผู้ค้ำก่อนรวมไม่ผ่านขั้นต่ำ (IIR = ${gIIR.toFixed(2)}x ต้อง ≥ 1.50 และ DSR ≤ 80%)`;
+          else subline.textContent = `ผลหลังรวมไม่ผ่านเกณฑ์ (IIR รวม = ${combIIR.toFixed(2)}x ต้อง ≥ 2.00, DSR รวม = ${combDSR.toFixed(2)}% ต้อง ≤ 80%)`;
+        }
+      }
+
+      document.getElementById('mainIIRNumber').textContent = activeIIR.toFixed(2);
+      document.getElementById('mainDSRNumber').textContent = activeDSR.toFixed(2) + '%';
+      document.getElementById('iirMobVal').textContent = activeIIR.toFixed(2);
+      document.getElementById('dsrMobVal').textContent = activeDSR.toFixed(2) + '%';
+      document.getElementById('iirMobStatus').textContent = headline.textContent;
+      document.getElementById('iirMobDot').className = 'w-3 h-3 rounded-full shrink-0 ' + (tone === 'ok' ? 'bg-emerald-500' : (tone === 'warn' ? 'bg-amber-500' : 'bg-rose-500'));
+
+      const iirBar = document.getElementById('iirBarFill');
+      iirBar.style.width = Math.min(100, Math.max(0, (activeIIR / 4.0) * 100)) + '%';
+      iirBar.className = 'bar-fill h-full rounded-full ' + (activeIIR >= 2.0 ? 'bg-emerald-500' : (activeIIR >= 1.5 ? 'bg-amber-500' : 'bg-rose-500'));
+
+      const dsrBar = document.getElementById('dsrBarFill');
+      dsrBar.style.width = Math.min(100, Math.max(0, activeDSR)) + '%';
+      dsrBar.className = 'bar-fill h-full rounded-full ' + (activeDSR <= 80 && activeIncome > 0 ? 'bg-emerald-500' : 'bg-rose-500');
+
+      const maxAllowed = Math.max(0, Math.min(activeIncome / 2.0, (activeIncome * 0.80) - activePersonalDebt));
+      document.getElementById('maxInstallmentAllowed').textContent = moneyFmt(maxAllowed) + ' ฿/ด.';
+    }
+
+    function applyIirCase(name) {
+      if (name === 'p27') {
+        document.getElementById('loanCategory').value = 'vehicle';
+        document.getElementById('inChaiyoOld').value = 0; document.getElementById('inChaiyoNew').value = 7800; document.getElementById('inChaiyoIns').value = 0;
+        document.getElementById('inBIncome').value = 30000; document.getElementById('inBHouse').value = 0; document.getElementById('inBVehicle').value = 4500;
+        document.getElementById('inBCardUsed').value = 1500; document.getElementById('inBCardUnusedLimit').value = 0; document.getElementById('inBSlipAndShop').value = 2000; document.getElementById('inBInformal').value = 0;
+        setIirMode('single');
+      } else if (name === 'p28') {
+        document.getElementById('loanCategory').value = 'vehicle';
+        document.getElementById('inChaiyoOld').value = 0; document.getElementById('inChaiyoNew').value = 7770; document.getElementById('inChaiyoIns').value = 0;
+        document.getElementById('inBIncome').value = 20000; document.getElementById('inBHouse').value = 3200; document.getElementById('inBVehicle').value = 0;
+        document.getElementById('inBCardUsed').value = 0; document.getElementById('inBCardUnusedLimit').value = 0; document.getElementById('inBSlipAndShop').value = 1200; document.getElementById('inBInformal').value = 0;
+        document.getElementById('inGRelation').value = 'valid_spouse_reg'; document.getElementById('inGGuaranteeStatus').value = 'clean';
+        document.getElementById('inGIncome').value = 25000; document.getElementById('inGHouse').value = 0; document.getElementById('inGVehicle').value = 0; document.getElementById('inGOther').value = 8300;
+        setIirMode('combined');
+      } else if (name === 'p14') {
+        document.getElementById('loanCategory').value = 'vehicle';
+        document.getElementById('inChaiyoOld').value = 0; document.getElementById('inChaiyoNew').value = 10000; document.getElementById('inChaiyoIns').value = 0;
+        document.getElementById('inBIncome').value = 10000; document.getElementById('inBHouse').value = 0; document.getElementById('inBVehicle').value = 0;
+        document.getElementById('inBCardUsed').value = 0; document.getElementById('inBCardUnusedLimit').value = 0; document.getElementById('inBSlipAndShop').value = 0; document.getElementById('inBInformal').value = 0;
+        document.getElementById('inGRelation').value = 'valid_spouse_reg'; document.getElementById('inGGuaranteeStatus').value = 'clean';
+        document.getElementById('inGIncome').value = 30000; document.getElementById('inGHouse').value = 0; document.getElementById('inGVehicle').value = 0; document.getElementById('inGOther').value = 2000;
+        setIirMode('combined');
+      } else {
+        ['inChaiyoOld','inChaiyoNew','inChaiyoIns','inBIncome','inBHouse','inBVehicle','inBCardUsed','inBCardUnusedLimit','inBSlipAndShop','inBInformal','inGIncome','inGHouse','inGVehicle','inGOther'].forEach(id => {
+          document.getElementById(id).value = 0;
+        });
+        setIirMode('single');
+      }
+      showToast('โหลดข้อมูลตัวอย่างเรียบร้อย', '📊');
+    }
+
+    function copyIirSummary() {
+      const txt = [
+        `=== สรุปผลประเมิน IIR / DSR เงินไชโย ===`,
+        `ผลการพิจารณา: ${document.getElementById('verdictHeadline').textContent}`,
+        `IIR: ${document.getElementById('mainIIRNumber').textContent} เท่า | DSR: ${document.getElementById('mainDSRNumber').textContent}`,
+        `2. ภาระหนี้รวมผู้กู้: ${document.getElementById('v8RowTotal').textContent}`,
+        `2.1 หนี้ส่วนตัว (Mobius): ${document.getElementById('v8Row21').textContent}`,
+        `2.2 หนี้เงินไชโย: ${document.getElementById('v8Row22').textContent}`
+      ].join('\n');
+      copyTextToClipboard(txt);
+      trackBranchUsage('iir', 'action', 'คัดลอกสรุปโพย V.8');
+      showToast('คัดลอกสรุปผล IIR / DSR และโพย V.8 แล้ว!', '📋');
+    }
+
+    window.addEventListener('message', e => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.action === 'chaiyoThemeSync') applyChildTheme(e.data.isDark);
+      if (e.data.action === 'setIirMode' && e.data.mode) setIirMode(e.data.mode);
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      const mode = new URLSearchParams(window.location.search).get('mode');
+      if (mode) setIirMode(mode);
+      computeIir();
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoChildReady', tool: 'iir' }, '*'); } catch (e) {}
+      }
+    });
+  </script>
+</body>
+</html>

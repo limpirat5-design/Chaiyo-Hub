@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>จดโน้ต — TN Tools Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="../../config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/workspace.css?v=1.0.0" />
+</head>
+<body class="h-[100dvh] w-full overflow-hidden flex flex-col">
+    <section id="view-notes" class="app-view flex-1 overflow-y-auto px-3.5 sm:px-6 lg:px-8 py-5 pb-24 lg:pb-10">
+      <div class="max-w-[1320px] mx-auto space-y-4">
+
+        <!-- Unified Tool Header -->
+        <div class="gm-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="gm-icon-badge sa-grad-rose text-xl shadow-sm">📝</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-bold text-base sm:text-lg">จดโน้ต (Notes)</h2>
+                <span id="noteAutoSaveBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full pill-ok">✓ บันทึกอัตโนมัติ</span>
+              </div>
+              <p class="text-xs text-[var(--gm-text-sub)] mt-0.5">จดบันทึกทั่วไป แนบรูปภาพด้วย Ctrl+V หรือลากวาง พร้อมซิงค์ข้ามสาขา</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="createNewNote('note')" class="gm-btn gm-btn-primary px-4 py-2 text-xs font-bold">＋ โน้ตใหม่</button>
+            <button id="btnNotesSyncNow" onclick="syncNotesWithCloud(false)" class="hidden gm-btn gm-btn-success px-3 py-2 text-xs" title="ซิงค์โน้ตกับ Google Drive ตอนนี้">🔄 ซิงค์ตอนนี้</button>
+            <button id="btnNotesCloudSetup" onclick="openNotesCloudModal()" class="gm-btn gm-btn-secondary px-3 py-2 text-xs" title="ตั้งค่าซิงค์โน้ตข้ามเครื่องผ่าน Google Drive">☁️ ซิงค์คลาวด์</button>
+            <button onclick="exportNotesJson()" class="gm-btn gm-btn-secondary px-3 py-2 text-xs" title="สำรองโน้ตและรูปภาพทั้งหมดเป็นไฟล์ JSON">📤 สำรอง JSON</button>
+            <label for="importNotesJsonInput" class="gm-btn gm-btn-secondary px-3 py-2 text-xs" title="กู้คืนโน้ตจากไฟล์ JSON">📥 กู้คืน JSON</label>
+            <input id="importNotesJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="importNotesJson(event)" />
+          </div>
+        </div>
+
+        <!-- Mobile Master-Detail Switcher for Notes (< lg only) -->
+        <div id="notesMobileSwitch" class="lg:hidden gm-segmented grid grid-cols-2 gap-1">
+          <button id="nmTab_list" onclick="setNotesMobilePane('list')" class="gm-seg-btn is-active min-h-[40px] py-2 text-xs">📋 รายการโน้ต</button>
+          <button id="nmTab_editor" onclick="setNotesMobilePane('editor')" class="gm-seg-btn min-h-[40px] py-2 text-xs">✏️ แก้ไขโน้ต</button>
+        </div>
+
+        <!-- 2-Column Workspace: Left Notes List + Right Clean Note Editor -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+          <!-- LEFT 4 COLS: Search, Filter & Notes List -->
+          <div id="notesListPane" class="lg:col-span-4 gm-card p-3.5 sm:p-4 space-y-3">
+            <div class="gm-field">
+              <span class="pl-3 text-sm text-[var(--gm-text-sub)]">🔍</span>
+              <input id="notesSearchInput" type="text" oninput="renderNotesList()" placeholder="ค้นหาโน้ต..." class="gm-input text-sm font-normal" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 gm-segmented">
+              <button id="nfBtn_all" onclick="setNotesFilter('all')" class="gm-seg-btn is-active py-1.5 text-xs">ทั้งหมด</button>
+              <button id="nfBtn_pinned" onclick="setNotesFilter('pinned')" class="gm-seg-btn py-1.5 text-xs">⭐ ปักหมุด</button>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-[var(--gm-text-sub)] px-1">
+              <span id="notesCountLabel">0 รายการ</span>
+              <span>คลิกเพื่อเปิดดู/แก้ไข</span>
+            </div>
+
+            <div id="notesListContainer" class="space-y-2 max-h-[58vh] lg:max-h-[64vh] overflow-y-auto pr-0.5"></div>
+          </div>
+
+          <!-- RIGHT 8 COLS: Clean Note Editor + Image Attachments -->
+          <div id="notesEditorPane" class="hidden lg:block lg:col-span-8 gm-card p-4 sm:p-6 space-y-4">
+            <!-- Mobile Back to Notes List Button -->
+            <button onclick="setNotesMobilePane('list')" class="lg:hidden gm-btn gm-btn-soft px-3.5 py-1.5 text-xs">← กลับไปรายการโน้ต</button>
+            <!-- Empty state if no note selected -->
+            <div id="notesEmptyEditor" class="hidden py-14 text-center space-y-3">
+              <div class="text-4xl">📝</div>
+              <div class="font-bold text-base">ยังไม่ได้เลือกโน้ต</div>
+              <p class="text-xs text-[var(--gm-text-sub)]">กด "+ โน้ตใหม่" เพื่อเริ่มจดบันทึกและแนบรูปภาพ</p>
+              <div class="flex justify-center pt-1">
+                <button onclick="createNewNote('note')" class="gm-btn gm-btn-primary px-4 py-2 text-xs">＋ สร้างโน้ตใหม่</button>
+              </div>
+            </div>
+
+            <!-- Active Editor Form -->
+            <div id="notesEditorWrap" class="space-y-4">
+              <!-- Top Controls: Branch, Pin, Copy, Delete -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--gm-border)]">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="gm-field !min-h-[38px] !rounded-full px-1">
+                    <span class="pl-2 text-xs text-[var(--gm-text-sub)]">🏢</span>
+                    <input id="noteAuthorInput" type="text" oninput="onNoteFieldChanged()" placeholder="ชื่อสาขา / ผู้บันทึก" class="gm-input !py-1 !px-2 text-xs !w-[145px] sm:!w-[175px]" />
+                  </div>
+                  <button id="btnNotePin" onclick="toggleActiveNotePin()" class="gm-btn gm-btn-secondary px-3 py-1.5 text-xs" title="ปักหมุดไว้บนสุด">☆ ปักหมุด</button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button id="btnSaveNoteNow" onclick="saveActiveNoteNow()" class="gm-btn gm-btn-success px-3.5 py-1.5 text-xs font-bold">💾 บันทึก</button>
+                  <button onclick="copyActiveNoteText()" class="gm-btn gm-btn-primary px-3.5 py-1.5 text-xs">📋 คัดลอก</button>
+                  <button onclick="openDeleteNoteConfirm()" class="gm-btn gm-btn-danger px-3 py-1.5 text-xs" title="ลบโน้ตนี้">🗑️</button>
+                </div>
+              </div>
+
+              <!-- Title Input -->
+              <div>
+                <div class="gm-field">
+                  <input id="noteTitleInput" type="text" oninput="onNoteFieldChanged()" placeholder="หัวข้อโน้ต..." class="gm-input text-base font-bold" />
+                </div>
+              </div>
+
+              <!-- Rich-Text Body Editor (Preserves Email Formatting + Ctrl+V Screenshot!) -->
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1 bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] rounded-xl p-1">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('bold')" class="gm-btn gm-btn-ghost px-2.5 py-1 text-xs font-extrabold rounded-lg" title="ตัวหนา (Ctrl+B)">B</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('italic')" class="gm-btn gm-btn-ghost px-2.5 py-1 text-xs italic font-bold rounded-lg" title="ตัวเอียง (Ctrl+I)">I</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('underline')" class="gm-btn gm-btn-ghost px-2.5 py-1 text-xs underline font-bold rounded-lg" title="ขีดเส้นใต้ (Ctrl+U)">U</button>
+                    <span class="w-[1px] h-4 bg-[var(--gm-border-strong)] mx-0.5"></span>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('insertUnorderedList')" class="gm-btn gm-btn-ghost px-2 py-1 text-xs rounded-lg" title="รายการจุด">• รายการ</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('insertOrderedList')" class="gm-btn gm-btn-ghost px-2 py-1 text-xs rounded-lg" title="รายการตัวเลข">1. ลำดับ</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="formatNoteCmd('removeFormat')" class="gm-btn gm-btn-ghost px-2 py-1 text-[11px] rounded-lg text-[var(--gm-text-sub)]" title="ล้างการจัดรูปแบบที่เลือก">ล้างรูปแบบ</button>
+                  </div>
+                  <span id="noteUpdatedLabel" class="mono-num text-[10px] text-[var(--gm-text-sub)]">-</span>
+                </div>
+                <div id="noteBodyInput" contenteditable="true" oninput="onNoteFieldChanged()" onpaste="handleNotePaste(event)" data-placeholder="เริ่มพิมพ์โน้ต หรือก๊อปข้อความจาก Email มาวางที่นี่ (รูปแบบตัวหนา สี ตาราง และหัวข้อจะตามมาด้วย)..." class="note-rich-editor w-full rounded-2xl bg-[var(--gm-surface)] border-[1.5px] border-[var(--gm-border)] focus:border-[var(--gm-accent)] p-4 text-sm leading-relaxed text-[var(--gm-text)]"></div>
+              </div>
+
+              <!-- Image Attachments Section -->
+              <div class="space-y-3 pt-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-[var(--gm-text)]">🖼️ รูปภาพประกอบ</span>
+                    <span id="noteImgCountBadge" class="mono-num text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] text-[var(--gm-accent)]">0 รูป</span>
+                  </div>
+                  <label for="noteImageInput" class="gm-btn gm-btn-soft px-3.5 py-1.5 text-xs">＋ เพิ่มรูปภาพ</label>
+                  <input id="noteImageInput" type="file" accept="image/*" multiple class="hidden" onchange="onNoteImagesSelected(event)" />
+                </div>
+
+                <!-- Dropzone for Note Images -->
+                <label for="noteImageInput" data-drop-for="noteImageInput" class="gm-dropzone p-3.5 text-center">
+                  <div class="text-xs font-bold text-[var(--gm-text)]">📎 คลิกเลือกรูปภาพ ลากมาวาง หรือกด Ctrl+V วางภาพหน้าจอ</div>
+                </label>
+
+                <!-- Attached Image Grid -->
+                <div id="noteImagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  <!-- Notes Cloud Sync Modal (Google Drive / Apps Script) -->
+  <div id="notesCloudModal" onclick="if(event.target===this) closeNotesCloudModal()" class="fixed inset-0 z-50 hidden items-center justify-center gm-modal-backdrop p-4 overflow-y-auto">
+    <div class="gm-modal-panel w-full max-w-lg p-5 sm:p-6 my-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--gm-border)] pb-3">
+        <div>
+          <h3 class="font-bold text-base">☁️ ซิงค์โน้ตข้ามเครื่อง (Google Drive ฟรี 100%)</h3>
+          <p class="text-xs text-[var(--gm-text-sub)]">เก็บโน้ตและรูปภาพใน Google Drive ของคุณเอง ซิงค์ได้ทั้งคอม มือถือ และ iPad</p>
+        </div>
+        <button onclick="closeNotesCloudModal()" class="gm-btn gm-btn-secondary w-8 h-8 text-xs">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Web App URL (จาก Google Apps Script) *</label>
+          <div class="gm-field">
+            <input id="notesCloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="gm-input mono-num text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">รหัสลับซิงค์ (Sync Token — ตั้งให้ตรงกับในสคริปต์, เว้นว่างได้)</label>
+          <div class="gm-field">
+            <input id="notesCloudTokenInput" type="password" autocomplete="off" placeholder="เว้นว่างได้ หรือกรอกรหัสลับที่ตั้งไว้" class="gm-input mono-num text-xs" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+          <input id="notesCloudAutoChk" type="checkbox" checked class="w-4 h-4 accent-[var(--gm-accent)]" />
+          <span>ซิงค์อัตโนมัติทุกครั้งที่แก้ไขหรือเปิดหน้าโน้ต</span>
+        </label>
+
+        <div id="notesCloudStatusBox" class="hidden p-3 rounded-2xl text-xs font-semibold"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <button id="btnTestNotesCloud" onclick="testNotesCloudConnection()" class="gm-btn gm-btn-secondary py-2.5 text-xs">🧪 ทดสอบเชื่อมต่อ</button>
+          <button id="btnSaveNotesCloud" onclick="saveNotesCloudSettings()" class="gm-btn gm-btn-primary py-2.5 text-xs">💾 บันทึก & ซิงค์เลย</button>
+          <button onclick="clearNotesCloudSettings()" class="gm-btn gm-btn-danger py-2.5 text-xs">🗑️ ยกเลิกซิงค์</button>
+        </div>
+      </div>
+
+      <div class="gm-card-inset p-3 text-xs text-[var(--gm-text-sub)] leading-relaxed">
+        💡 <strong>สำหรับใช้งานหลายสาขาร่วมกัน:</strong> เมื่อนำ URL ไปใส่ในไฟล์ <code class="font-bold text-[var(--gm-accent)]">config.js</code> (ช่อง <code>notesCloudUrl</code>) ทุกสาขาที่เปิดเว็บนี้จะเชื่อมต่อและเห็นโน้ตชุดเดียวกันทันทีโดยไม่ต้องกรอก URL เอง
+      </div>
+
+      <!-- Setup Guide Accordion -->
+      <details class="gm-card-inset p-3.5 text-xs space-y-2">
+        <summary class="font-bold cursor-pointer text-[var(--gm-accent)]">📖 วิธีติดตั้ง Google Apps Script (ทำครั้งเดียว 5 ขั้นตอน)</summary>
+        <ol class="list-decimal list-inside space-y-1.5 text-[var(--gm-text-sub)] pt-2 leading-relaxed">
+          <li>เปิด <a href="https://script.google.com" target="_blank" rel="noopener" class="text-[var(--gm-accent)] font-bold underline">script.google.com</a> แล้วกด <strong>"โปรเจกต์ใหม่"</strong></li>
+          <li>กดปุ่มคัดลอกสคริปต์ด้านล่าง แล้วนำไปวางทับโค้ดเดิมทั้งหมด จากนั้นกด <strong>Ctrl+S</strong></li>
+          <li>กด <strong>"ทำให้ใช้งานได้" (Deploy)</strong> ➔ <strong>"การทำให้ใช้งานได้รายการใหม่"</strong></li>
+          <li>เลือกประเภท <strong>เว็บแอป</strong> • ดำเนินการในฐานะ: <strong>ฉัน</strong> • ผู้เข้าถึง: <strong>ทุกคน</strong> ➔ กดอนุมัติสิทธิ์</li>
+          <li>นำ <strong>URL ของเว็บแอป</strong> (ลงท้ายด้วย <code>/exec</code>) มาวางในช่องด้านบนแล้วกด <strong>บันทึก & ซิงค์เลย</strong></li>
+        </ol>
+        <div class="pt-1.5">
+          <button type="button" onclick="copyNotesAppsScript()" class="gm-btn gm-btn-soft w-full py-2 text-xs">📋 คัดลอกโค้ด Google Apps Script (ไฟล์ tools/notes-sync/google_apps_script_notes.js)</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Delete Note Confirmation Modal -->
+  <div id="deleteNoteModal" onclick="if(event.target===this) closeDeleteNoteConfirm()" class="fixed inset-0 z-50 hidden items-center justify-center gm-modal-backdrop p-4">
+    <div class="gm-modal-panel w-full max-w-sm p-5 text-center space-y-3">
+      <div class="text-3xl">🗑️</div>
+      <h3 class="font-bold text-base">ยืนยันการลบโน้ตนี้?</h3>
+      <p id="deleteNoteTitlePreview" class="text-xs text-[var(--gm-text-sub)]">โน้ตและรูปภาพที่แนบในรายการนี้จะถูกลบออกจากเครื่อง</p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeDeleteNoteConfirm()" class="gm-btn gm-btn-secondary py-2.5 text-xs">ยกเลิก</button>
+        <button onclick="confirmDeleteActiveNote()" class="gm-btn gm-btn-danger py-2.5 text-xs">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Note Image Lightbox Modal -->
+  <div id="noteLightboxModal" onclick="if(event.target===this) closeNoteLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center gm-modal-backdrop p-4">
+    <div class="gm-modal-panel w-full max-w-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--gm-border)] pb-2.5">
+        <div id="noteLightboxCaption" class="text-xs sm:text-sm font-bold truncate">ภาพประกอบโน้ต</div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="noteLightboxDownloadBtn" class="gm-btn gm-btn-primary px-3 py-1.5 text-xs">💾 ดาวน์โหลด</button>
+          <button onclick="closeNoteLightbox()" class="gm-btn gm-btn-secondary w-8 h-8 text-xs">✕</button>
+        </div>
+      </div>
+      <div class="gm-canvas-stage rounded-2xl border border-[var(--gm-border)] p-2 flex items-center justify-center max-h-[72vh] overflow-hidden">
+        <img id="noteLightboxImg" src="" alt="ภาพขยาย" class="max-w-full max-h-[68vh] object-contain rounded-xl shadow-md" />
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="gm-card px-4 py-2.5 flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-lg">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">สำเร็จ</span>
+    </div>
+  </div>
+  <script>
+    /* === Shared Standalone / Embedded Bridge === */
+    const THEME_KEY = 'chaiyo_gemini_theme_v1';
+    function applyChildTheme(isDark) {
+      document.documentElement.classList.toggle('dark', Boolean(isDark));
+      document.body.classList.toggle('gemini-dark', Boolean(isDark));
+    }
+    (function initChildThemeEarly() {
+      try {
+        const qp = new URLSearchParams(window.location.search).get('theme');
+        const saved = localStorage.getItem(THEME_KEY);
+        applyChildTheme(qp ? qp === 'dark' : saved === 'dark');
+      } catch (e) {}
+    })();
+
+    function escHtml(str) {
+      return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    }
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoShowToast', msg, icon }, '*'); return; } catch (e) {}
+      }
+      const b = document.getElementById('toastBanner');
+      if (!b) return;
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      b.classList.remove('opacity-0'); b.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { b.classList.remove('opacity-100'); b.classList.add('opacity-0'); }, 2400);
+    }
+    function trackBranchUsage(toolId, actionType = 'action', detail = '') {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoTrackUsage', toolId, actionType, detail }, '*'); } catch (e) {}
+      }
+    }
+    function switchView(viewId) {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'switchWorkspaceView', viewId }, '*'); } catch (e) {}
+      }
+    }
+    function setupDropzones() {
+      document.querySelectorAll('[data-drop-for]').forEach(zone => {
+        const inputId = zone.getAttribute('data-drop-for');
+        const inputEl = document.getElementById(inputId);
+        if (!inputEl) return;
+        ['dragenter', 'dragover'].forEach(evt => {
+          zone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); zone.classList.add('is-dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          zone.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-dragover'); });
+        });
+        zone.addEventListener('drop', e => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (!files || !files.length) return;
+          const dt = new DataTransfer();
+          Array.from(files).forEach(f => dt.items.add(f));
+          inputEl.files = dt.files;
+          inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+    }
+
+    const activeViewId = 'notes';
+    /* =========================================================================
+       6.5 TOOL G LOGIC: จดโน้ต & ร่าง Email พร้อมแนบรูปภาพ (IndexedDB Offline)
+       ========================================================================= */
+    const NOTES_DB_NAME = 'ChaiyoNotesDB_v1';
+    const NOTES_STORE = 'notes';
+    const NOTES_FALLBACK_KEY = 'chaiyo_notes_fallback_v1';
+    const NOTES_CLOUD_CFG_KEY = 'chaiyo_notes_cloud_cfg_v1';
+    const NOTES_DELETED_KEY = 'chaiyo_notes_deleted_ids_v1';
+    const NOTES_BRANCH_NAME_KEY = 'chaiyo_notes_branch_name_v1';
+
+    let notesList = [];
+    let activeNoteId = null;
+    let notesFilter = 'all';
+    let notesInitialized = false;
+    let notesSaveTimer = null;
+    let notesAutoSyncTimer = null;
+    let notesPollInterval = null;
+    let notesCloudSyncing = false;
+
+    function getSharedNotesCloudUrl() {
+      return (window.CHAIYO_SHARED_CONFIG && typeof window.CHAIYO_SHARED_CONFIG.notesCloudUrl === 'string')
+        ? window.CHAIYO_SHARED_CONFIG.notesCloudUrl.trim()
+        : '';
+    }
+
+    function getNotesCloudCfg() {
+      const sharedUrl = getSharedNotesCloudUrl();
+      try {
+        const cfg = JSON.parse(localStorage.getItem(NOTES_CLOUD_CFG_KEY) || '{}');
+        const localUrl = (cfg.url || '').trim();
+        return {
+          url: localUrl || sharedUrl,
+          isSharedDefault: !localUrl && Boolean(sharedUrl),
+          token: (cfg.token || '').trim(),
+          auto: cfg.auto !== false
+        };
+      } catch (e) {
+        return { url: sharedUrl, isSharedDefault: Boolean(sharedUrl), token: '', auto: true };
+      }
+    }
+
+    function getDeletedNoteTombstones() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(NOTES_DELETED_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function recordDeletedNoteTombstone(id) {
+      const list = getDeletedNoteTombstones().filter(d => d && d.id !== id);
+      list.push({ id, at: Date.now() });
+      try { localStorage.setItem(NOTES_DELETED_KEY, JSON.stringify(list.slice(-200))); } catch (e) {}
+    }
+
+    function updateNotesCloudButtonsUI() {
+      const cfg = getNotesCloudCfg();
+      const syncBtn = document.getElementById('btnNotesSyncNow');
+      const setupBtn = document.getElementById('btnNotesCloudSetup');
+      if (syncBtn) syncBtn.classList.toggle('hidden', !cfg.url);
+      if (setupBtn) setupBtn.textContent = cfg.url ? '☁️ ตั้งค่าซิงค์' : '☁️ ซิงค์คลาวด์';
+    }
+
+    function openNotesCloudModal() {
+      const cfg = getNotesCloudCfg();
+      document.getElementById('notesCloudUrlInput').value = cfg.url;
+      document.getElementById('notesCloudTokenInput').value = cfg.token;
+      document.getElementById('notesCloudAutoChk').checked = cfg.auto;
+      const box = document.getElementById('notesCloudStatusBox');
+      if (box) box.classList.add('hidden');
+      const m = document.getElementById('notesCloudModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeNotesCloudModal() {
+      const m = document.getElementById('notesCloudModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function setNotesCloudStatus(msg, tone = 'ok') {
+      const box = document.getElementById('notesCloudStatusBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = 'p-3 rounded-2xl text-xs font-semibold ' + (tone === 'ok' ? 'pill-ok' : (tone === 'warn' ? 'pill-warn' : 'pill-bad'));
+      box.classList.remove('hidden');
+    }
+
+    async function testNotesCloudConnection() {
+      const url = (document.getElementById('notesCloudUrlInput')?.value || '').trim();
+      const token = (document.getElementById('notesCloudTokenInput')?.value || '').trim();
+      if (!url) return setNotesCloudStatus('⚠️ กรุณากรอก Web App URL ก่อนครับ', 'warn');
+      const btn = document.getElementById('btnTestNotesCloud');
+      if (btn) btn.disabled = true;
+      setNotesCloudStatus('⏳ กำลังทดสอบการเชื่อมต่อ Google Drive...', 'warn');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=ping&token=${encodeURIComponent(token)}`);
+        const json = await res.json();
+        if (json && json.ok) {
+          setNotesCloudStatus('✅ ' + (json.message || 'เชื่อมต่อสำเร็จพร้อมใช้งาน!'), 'ok');
+        } else {
+          setNotesCloudStatus('❌ ' + (json?.error || 'เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบ URL หรือรหัสลับ'), 'bad');
+        }
+      } catch (err) {
+        setNotesCloudStatus('❌ ไม่สามารถติดต่อ Web App ได้ (ตรวจสอบว่าตั้งสิทธิ์เป็น "ทุกคน / Anyone" แล้ว)', 'bad');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function saveNotesCloudSettings() {
+      const url = (document.getElementById('notesCloudUrlInput')?.value || '').trim();
+      const token = (document.getElementById('notesCloudTokenInput')?.value || '').trim();
+      const auto = Boolean(document.getElementById('notesCloudAutoChk')?.checked);
+      if (!url) return setNotesCloudStatus('⚠️ กรุณากรอก Web App URL ก่อนบันทึก', 'warn');
+      try { localStorage.setItem(NOTES_CLOUD_CFG_KEY, JSON.stringify({ url, token, auto })); } catch (e) {}
+      updateNotesCloudButtonsUI();
+      setNotesCloudStatus('⏳ บันทึกแล้ว กำลังซิงค์โน้ตกับ Google Drive...', 'warn');
+      const ok = await syncNotesWithCloud(false);
+      if (ok) {
+        setNotesCloudStatus('✅ ซิงค์โน้ตกับ Google Drive สำเร็จแล้ว!', 'ok');
+        setTimeout(() => closeNotesCloudModal(), 700);
+      } else {
+        setNotesCloudStatus('❌ บันทึกการตั้งค่าแล้ว แต่ซิงค์ไม่สำเร็จ กรุณากดทดสอบเชื่อมต่อ', 'bad');
+      }
+    }
+
+    function clearNotesCloudSettings() {
+      try { localStorage.removeItem(NOTES_CLOUD_CFG_KEY); } catch (e) {}
+      document.getElementById('notesCloudUrlInput').value = '';
+      document.getElementById('notesCloudTokenInput').value = '';
+      updateNotesCloudButtonsUI();
+      setNotesCloudStatus('🗑️ ยกเลิกการเชื่อมต่อคลาวด์แล้ว (โน้ตในเครื่องยังอยู่ครบ)', 'warn');
+      showToast('ยกเลิกการซิงค์คลาวด์แล้ว', '☁️');
+    }
+
+    let notesLastTypingAt = 0;
+
+    function isUserTypingInNote() {
+      const ae = document.activeElement;
+      const inField = ae && ['noteTitleInput', 'noteBodyInput', 'noteAuthorInput'].includes(ae.id);
+      return Boolean(inField || (Date.now() - notesLastTypingAt < 5000));
+    }
+
+    async function syncNotesWithCloud(silent = false) {
+      const cfg = getNotesCloudCfg();
+      if (!cfg.url || notesCloudSyncing) return false;
+      notesCloudSyncing = true;
+      const syncStartedAt = Date.now();
+      const prevActiveId = activeNoteId;
+      const syncBtn = document.getElementById('btnNotesSyncNow');
+      const badge = document.getElementById('noteAutoSaveBadge');
+      if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = '⏳ กำลังซิงค์...'; }
+      if (badge) badge.textContent = '☁️ กำลังซิงค์คลาวด์...';
+      try {
+        const payload = {
+          action: 'push',
+          token: cfg.token,
+          notes: notesList,
+          deletedIds: getDeletedNoteTombstones()
+        };
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json || !json.ok || !json.data) throw new Error(json?.error || 'Sync failed');
+
+        let merged = (json.data.notes || []).map(normalizeNoteSchema);
+        const serverDel = Array.isArray(json.data.deletedIds) ? json.data.deletedIds : [];
+        try { localStorage.setItem(NOTES_DELETED_KEY, JSON.stringify(serverDel)); } catch (e) {}
+
+        // Protect any note the user typed into while the network sync was in flight
+        const userEditedDuringSync = notesLastTypingAt > syncStartedAt;
+        if (userEditedDuringSync && activeNoteId) {
+          const liveLocal = notesList.find(n => n.id === activeNoteId);
+          if (liveLocal) {
+            const idx = merged.findIndex(n => n.id === activeNoteId);
+            if (idx >= 0) merged[idx] = normalizeNoteSchema(liveLocal);
+            else merged.unshift(normalizeNoteSchema(liveLocal));
+          }
+        }
+
+        // Update local IndexedDB with merged notes and remove deleted ones
+        const mergedIds = new Set(merged.map(n => n.id));
+        for (const oldNote of notesList) {
+          if (!mergedIds.has(oldNote.id)) await deleteNoteFromStorage(oldNote.id);
+        }
+        for (const n of merged) {
+          await saveNoteToStorage(n);
+        }
+        notesList = merged;
+        sortNotesInPlace();
+        if (activeNoteId && !mergedIds.has(activeNoteId)) {
+          activeNoteId = notesList[0]?.id || null;
+        } else if (!activeNoteId && notesList.length) {
+          activeNoteId = notesList[0].id;
+        }
+        renderNotesList();
+        // Never overwrite editor inputs while user is actively typing in the same note
+        if (!userEditedDuringSync && (!isUserTypingInNote() || activeNoteId !== prevActiveId)) {
+          loadActiveNoteIntoEditor();
+        }
+        if (badge) badge.textContent = '☁️ ซิงค์คลาวด์ล่าสุดแล้ว';
+        if (!silent) showToast(`ซิงค์โน้ตกับ Google Drive สำเร็จ (${notesList.length} รายการ)`, '☁️');
+        return true;
+      } catch (err) {
+        if (badge) badge.textContent = '⚠️ ซิงค์คลาวด์ไม่สำเร็จ';
+        if (!silent) showToast('ซิงค์คลาวด์ไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ URL'), '⚠️');
+        return false;
+      } finally {
+        notesCloudSyncing = false;
+        if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = '🔄 ซิงค์ตอนนี้'; }
+      }
+    }
+
+    function scheduleNotesAutoCloudSync(delayMs = 8000) {
+      const cfg = getNotesCloudCfg();
+      if (!cfg.url || !cfg.auto) return;
+      clearTimeout(notesAutoSyncTimer);
+      notesAutoSyncTimer = setTimeout(() => {
+        if (!isUserTypingInNote()) syncNotesWithCloud(true);
+      }, delayMs);
+    }
+
+    async function copyNotesAppsScript() {
+      try {
+        const res = await fetch('tools/notes-sync/google_apps_script_notes.js');
+        if (res.ok) {
+          const txt = await res.text();
+          copyTextToClipboard(txt);
+          return showToast('คัดลอกโค้ด Google Apps Script เรียบร้อยแล้ว!', '📋');
+        }
+      } catch (e) {}
+      showToast('เปิดคัดลอกโค้ดได้จากไฟล์ tools/notes-sync/google_apps_script_notes.js ในโฟลเดอร์โปรแกรมครับ', '📂');
+    }
+
+    function openNotesDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(NOTES_DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(NOTES_STORE)) {
+            db.createObjectStore(NOTES_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function normalizeNoteSchema(n) {
+      return {
+        id: String(n.id || ('note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        title: typeof n.title === 'string' ? n.title : '',
+        category: ['note', 'email', 'case'].includes(n.category) ? n.category : 'note',
+        author: typeof n.author === 'string' ? n.author : '',
+        emailTo: typeof n.emailTo === 'string' ? n.emailTo : '',
+        emailCc: typeof n.emailCc === 'string' ? n.emailCc : '',
+        body: typeof n.body === 'string' ? n.body : '',
+        bodyHtml: typeof n.bodyHtml === 'string' ? n.bodyHtml : '',
+        pinned: Boolean(n.pinned),
+        images: Array.isArray(n.images) ? n.images.filter(im => im && im.dataUrl) : [],
+        updatedAt: Number(n.updatedAt) || Date.now()
+      };
+    }
+
+    function plainTextToNoteHtml(text) {
+      if (!text) return '';
+      return escHtml(text).replace(/\r\n|\r|\n/g, '<br>');
+    }
+
+    function sanitizeNoteHtml(rawHtml) {
+      if (!rawHtml) return '';
+      try {
+        const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+        doc.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input,button,textarea,svg,noscript').forEach(el => el.remove());
+        const allowedStyles = new Set([
+          'color', 'background-color', 'font-weight', 'font-style', 'font-size',
+          'text-decoration', 'text-align', 'margin', 'margin-top', 'margin-bottom',
+          'margin-left', 'padding', 'padding-left', 'border', 'border-collapse',
+          'border-top', 'border-bottom', 'border-left', 'border-right', 'line-height', 'vertical-align'
+        ]);
+        const allowedAttrs = new Set(['style', 'href', 'target', 'rel', 'colspan', 'rowspan', 'align', 'valign', 'border', 'cellpadding', 'cellspacing']);
+        doc.body.querySelectorAll('*').forEach(el => {
+          Array.from(el.attributes).forEach(attr => {
+            const name = attr.name.toLowerCase();
+            if (name.startsWith('on') || !allowedAttrs.has(name)) {
+              el.removeAttribute(attr.name);
+              return;
+            }
+            if (name === 'href') {
+              const v = attr.value.trim().toLowerCase();
+              if (v.startsWith('javascript:') || v.startsWith('vbscript:') || v.startsWith('data:')) {
+                el.removeAttribute(attr.name);
+              } else {
+                el.setAttribute('target', '_blank');
+                el.setAttribute('rel', 'noopener noreferrer');
+              }
+            }
+            if (name === 'style') {
+              const safeDecls = attr.value.split(';').map(part => {
+                const idx = part.indexOf(':');
+                if (idx < 0) return '';
+                const prop = part.slice(0, idx).trim().toLowerCase();
+                const val = part.slice(idx + 1).trim();
+                if (!allowedStyles.has(prop) || /expression|javascript:|url\(/i.test(val)) return '';
+                return `${prop}: ${val}`;
+              }).filter(Boolean);
+              if (safeDecls.length) el.setAttribute('style', safeDecls.join('; '));
+              else el.removeAttribute('style');
+            }
+          });
+        });
+        return doc.body.innerHTML;
+      } catch (e) {
+        return plainTextToNoteHtml(rawHtml);
+      }
+    }
+
+    function formatNoteCmd(cmd) {
+      const bodyEl = document.getElementById('noteBodyInput');
+      if (!bodyEl) return;
+      bodyEl.focus();
+      try { document.execCommand(cmd, false, null); } catch (e) {}
+      onNoteFieldChanged();
+    }
+
+    async function loadAllNotesFromStorage() {
+      try {
+        const db = await openNotesDB();
+        const rows = await new Promise((resolve, reject) => {
+          const tx = db.transaction(NOTES_STORE, 'readonly');
+          const req = tx.objectStore(NOTES_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return rows.map(normalizeNoteSchema);
+      } catch (e) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(NOTES_FALLBACK_KEY) || '[]');
+          return Array.isArray(raw) ? raw.map(normalizeNoteSchema) : [];
+        } catch (err) { return []; }
+      }
+    }
+
+    async function saveNoteToStorage(noteObj) {
+      const clean = normalizeNoteSchema(noteObj);
+      try {
+        const db = await openNotesDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(NOTES_STORE, 'readwrite');
+          tx.objectStore(NOTES_STORE).put(clean);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {
+        try { localStorage.setItem(NOTES_FALLBACK_KEY, JSON.stringify(notesList)); } catch (err) {}
+      }
+    }
+
+    async function deleteNoteFromStorage(id) {
+      try {
+        const db = await openNotesDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(NOTES_STORE, 'readwrite');
+          tx.objectStore(NOTES_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {
+        try { localStorage.setItem(NOTES_FALLBACK_KEY, JSON.stringify(notesList)); } catch (err) {}
+      }
+    }
+
+    async function ensureNotesInitialized() {
+      if (notesInitialized) return;
+      notesInitialized = true;
+      notesList = await loadAllNotesFromStorage();
+      if (!notesList.length) {
+        const welcome = normalizeNoteSchema({
+          id: 'note_welcome_' + Date.now(),
+          title: 'โน้ตใหม่',
+          category: 'note',
+          emailTo: '',
+          emailCc: '',
+          body: '',
+          pinned: false,
+          images: [],
+          updatedAt: Date.now()
+        });
+        notesList.push(welcome);
+        await saveNoteToStorage(welcome);
+      }
+      sortNotesInPlace();
+      activeNoteId = notesList[0]?.id || null;
+      updateNotesCloudButtonsUI();
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      const cfg = getNotesCloudCfg();
+      if (cfg.url && cfg.auto) syncNotesWithCloud(true);
+      if (!notesPollInterval) {
+        const sec = Math.max(20, Number(window.CHAIYO_SHARED_CONFIG?.autoSyncIntervalSec) || 60);
+        notesPollInterval = setInterval(() => {
+          const c = getNotesCloudCfg();
+          if (activeViewId === 'notes' && c.url && c.auto && !notesCloudSyncing && !isUserTypingInNote()) {
+            syncNotesWithCloud(true);
+          }
+        }, sec * 1000);
+      }
+    }
+
+    function sortNotesInPlace() {
+      notesList.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt - a.updatedAt));
+    }
+
+    function getActiveNote() {
+      return notesList.find(n => n.id === activeNoteId) || null;
+    }
+
+    function fmtNoteTime(ts) {
+      if (!ts) return '-';
+      const d = new Date(ts);
+      const pad = v => String(v).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear() + 543} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function setNotesFilter(f) {
+      notesFilter = f;
+      ['all', 'pinned'].forEach(k => {
+        const btn = document.getElementById('nfBtn_' + k);
+        if (btn) btn.className = k === f ? 'gm-seg-btn is-active py-1.5 text-xs' : 'gm-seg-btn py-1.5 text-xs';
+      });
+      renderNotesList();
+    }
+
+    function renderNotesList() {
+      const box = document.getElementById('notesListContainer');
+      const countEl = document.getElementById('notesCountLabel');
+      if (!box) return;
+      sortNotesInPlace();
+      const q = (document.getElementById('notesSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = notesList.filter(n => {
+        if (notesFilter === 'pinned' && !n.pinned) return false;
+        if (!q) return true;
+        return (n.title + ' ' + n.body + ' ' + n.author).toLowerCase().includes(q);
+      });
+      if (countEl) countEl.textContent = `${filtered.length} รายการ`;
+      if (!filtered.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-[var(--gm-text-sub)] gm-card-inset">ไม่พบโน้ตที่ค้นหา</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(n => {
+        const active = n.id === activeNoteId;
+        const snippet = (n.body || '').replace(/\s+/g, ' ').trim().slice(0, 70) || 'ยังไม่มีข้อความ...';
+        return `
+          <button onclick="selectNoteById('${n.id}')" class="w-full text-left p-3 rounded-2xl border transition ${active ? 'bg-[var(--gm-accent-soft)] border-[var(--gm-accent)]' : 'bg-[var(--gm-surface-muted)] border-[var(--gm-border)] hover:border-[var(--gm-accent)]'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-xs sm:text-sm text-[var(--gm-text)] truncate">${escHtml(n.title || '(ไม่มีหัวข้อ)')}</div>
+              <div class="flex items-center gap-1.5 text-[10px] text-[var(--gm-text-sub)] shrink-0">
+                ${n.images.length ? `<span class="mono-num font-bold text-[var(--gm-accent)]">🖼️ ${n.images.length}</span>` : ''}
+                ${n.pinned ? '<span>⭐</span>' : ''}
+              </div>
+            </div>
+            <div class="text-[11px] text-[var(--gm-text-sub)] truncate mt-1">${escHtml(snippet)}</div>
+            <div class="flex items-center justify-between gap-2 mt-1.5 text-[10px] text-[var(--gm-text-sub)] opacity-85">
+              <span class="truncate">${n.author ? '🏢 ' + escHtml(n.author) : ''}</span>
+              <span class="mono-num shrink-0">${fmtNoteTime(n.updatedAt)}</span>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function setNotesMobilePane(pane) {
+      const listEl = document.getElementById('notesListPane');
+      const editEl = document.getElementById('notesEditorPane');
+      const tabL = document.getElementById('nmTab_list');
+      const tabE = document.getElementById('nmTab_editor');
+      if (!listEl || !editEl) return;
+      if (pane === 'editor') {
+        listEl.classList.add('hidden', 'lg:block');
+        editEl.classList.remove('hidden');
+      } else {
+        listEl.classList.remove('hidden');
+        editEl.classList.add('hidden', 'lg:block');
+      }
+      if (tabL) tabL.className = pane === 'list' ? 'gm-seg-btn is-active min-h-[40px] py-2 text-xs' : 'gm-seg-btn min-h-[40px] py-2 text-xs';
+      if (tabE) tabE.className = pane === 'editor' ? 'gm-seg-btn is-active min-h-[40px] py-2 text-xs' : 'gm-seg-btn min-h-[40px] py-2 text-xs';
+    }
+
+    function selectNoteById(id) {
+      activeNoteId = id;
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      if (window.innerWidth < 1024) setNotesMobilePane('editor');
+    }
+
+    async function createNewNote(cat = 'note') {
+      let defaultAuthor = '';
+      try { defaultAuthor = localStorage.getItem(NOTES_BRANCH_NAME_KEY) || ''; } catch (e) {}
+      const n = normalizeNoteSchema({
+        id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        title: '',
+        category: 'note',
+        author: defaultAuthor,
+        emailTo: '',
+        emailCc: '',
+        body: '',
+        pinned: false,
+        images: [],
+        updatedAt: Date.now()
+      });
+      notesList.unshift(n);
+      activeNoteId = n.id;
+      await saveNoteToStorage(n);
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      if (window.innerWidth < 1024) setNotesMobilePane('editor');
+      setTimeout(() => { const el = document.getElementById('noteTitleInput'); if (el) { el.focus(); el.select(); } }, 40);
+      showToast('สร้างโน้ตใหม่แล้ว', '📝');
+    }
+
+    function loadActiveNoteIntoEditor() {
+      const n = getActiveNote();
+      const wrap = document.getElementById('notesEditorWrap');
+      const empty = document.getElementById('notesEmptyEditor');
+      if (!n) {
+        if (wrap) wrap.classList.add('hidden');
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (wrap) wrap.classList.remove('hidden');
+      if (empty) empty.classList.add('hidden');
+
+      const authorEl = document.getElementById('noteAuthorInput');
+      if (authorEl) authorEl.value = n.author || '';
+      document.getElementById('noteTitleInput').value = n.title;
+      const bodyEl = document.getElementById('noteBodyInput');
+      if (bodyEl) {
+        bodyEl.innerHTML = n.bodyHtml ? sanitizeNoteHtml(n.bodyHtml) : plainTextToNoteHtml(n.body);
+      }
+      document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
+
+      const pinBtn = document.getElementById('btnNotePin');
+      if (pinBtn) {
+        pinBtn.textContent = n.pinned ? '⭐ ปักหมุดแล้ว' : '☆ ปักหมุด';
+        pinBtn.className = n.pinned ? 'gm-btn gm-btn-warn px-3 py-1.5 text-xs' : 'gm-btn gm-btn-secondary px-3 py-1.5 text-xs';
+      }
+      renderActiveNoteImages();
+    }
+
+    function onNoteFieldChanged() {
+      const n = getActiveNote();
+      if (!n) return;
+      notesLastTypingAt = Date.now();
+      clearTimeout(notesAutoSyncTimer);
+      const authorEl = document.getElementById('noteAuthorInput');
+      if (authorEl) {
+        n.author = authorEl.value.trim();
+        if (n.author) { try { localStorage.setItem(NOTES_BRANCH_NAME_KEY, n.author); } catch (e) {} }
+      }
+      n.title = document.getElementById('noteTitleInput').value;
+      const bodyEl = document.getElementById('noteBodyInput');
+      if (bodyEl) {
+        n.body = (bodyEl.innerText || '').replace(/\u00A0/g, ' ');
+        n.bodyHtml = bodyEl.innerHTML === '<br>' ? '' : bodyEl.innerHTML;
+      }
+      n.updatedAt = Date.now();
+
+      document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
+
+      const badge = document.getElementById('noteAutoSaveBadge');
+      if (badge) badge.textContent = 'กำลังบันทึก...';
+      clearTimeout(notesSaveTimer);
+      notesSaveTimer = setTimeout(async () => {
+        await saveNoteToStorage(n);
+        renderNotesList();
+        if (badge) badge.textContent = '✓ บันทึกในเครื่องแล้ว';
+      }, 350);
+    }
+
+    async function saveActiveNoteNow() {
+      const n = getActiveNote();
+      if (!n) return;
+      const btn = document.getElementById('btnSaveNoteNow');
+      const badge = document.getElementById('noteAutoSaveBadge');
+      clearTimeout(notesSaveTimer);
+      clearTimeout(notesAutoSyncTimer);
+      notesLastTypingAt = 0;
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+      try {
+        const authorEl = document.getElementById('noteAuthorInput');
+        if (authorEl) {
+          n.author = authorEl.value.trim();
+          if (n.author) { try { localStorage.setItem(NOTES_BRANCH_NAME_KEY, n.author); } catch (e) {} }
+        }
+        n.title = document.getElementById('noteTitleInput').value;
+        const bodyEl = document.getElementById('noteBodyInput');
+        if (bodyEl) {
+          n.body = (bodyEl.innerText || '').replace(/\u00A0/g, ' ');
+          n.bodyHtml = bodyEl.innerHTML === '<br>' ? '' : sanitizeNoteHtml(bodyEl.innerHTML);
+        }
+        n.updatedAt = Date.now();
+        await saveNoteToStorage(n);
+        renderNotesList();
+        document.getElementById('noteUpdatedLabel').textContent = 'อัปเดตล่าสุด: ' + fmtNoteTime(n.updatedAt);
+        if (badge) badge.textContent = '✓ บันทึกเรียบร้อย';
+        const cfg = getNotesCloudCfg();
+        trackBranchUsage('notes', 'action', 'บันทึกโน้ต');
+        if (cfg.url && !notesCloudSyncing) {
+          await syncNotesWithCloud(true);
+          showToast('บันทึกโน้ตและซิงค์ขึ้นคลาวด์เรียบร้อยแล้ว!', '💾');
+        } else {
+          showToast('บันทึกโน้ตเรียบร้อยแล้ว!', '💾');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึก'; }
+      }
+    }
+
+    async function toggleActiveNotePin() {
+      const n = getActiveNote();
+      if (!n) return;
+      n.pinned = !n.pinned;
+      n.updatedAt = Date.now();
+      await saveNoteToStorage(n);
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      showToast(n.pinned ? 'ปักหมุดโน้ตไว้ด้านบนแล้ว' : 'ยกเลิกการปักหมุดแล้ว', '⭐');
+    }
+
+    async function compressNoteImageFile(file) {
+      const img = await loadImageFromFile(file);
+      const maxW = 1600;
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      g.drawImage(img, 0, 0, w, h);
+      return {
+        id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: file.name || ('screenshot_' + new Date().toISOString().slice(11, 19).replace(/:/g, '') + '.jpg'),
+        dataUrl: c.toDataURL('image/jpeg', 0.82)
+      };
+    }
+
+    async function addImagesToActiveNote(fileList) {
+      const n = getActiveNote();
+      if (!n) return;
+      const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+      if (!files.length) return;
+      let added = 0;
+      for (const f of files) {
+        try {
+          const item = await compressNoteImageFile(f);
+          n.images.push(item);
+          added++;
+        } catch (err) {}
+      }
+      if (added) {
+        n.updatedAt = Date.now();
+        await saveNoteToStorage(n);
+        renderActiveNoteImages();
+        renderNotesList();
+        scheduleNotesAutoCloudSync();
+        showToast(`แนบรูปภาพเข้าโน้ตแล้ว ${added} รูป`, '🖼️');
+      }
+    }
+
+    async function onNoteImagesSelected(e) {
+      await addImagesToActiveNote(e.target.files);
+      e.target.value = '';
+    }
+
+    async function handleNotePaste(e) {
+      const cd = e.clipboardData;
+      if (!cd) return;
+      const htmlData = cd.getData('text/html');
+      const plainData = cd.getData('text/plain');
+      const items = cd.items || [];
+      const imgFiles = [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) imgFiles.push(f);
+        }
+      }
+      // Pure image / screenshot paste (no formatted text) -> attach to image gallery
+      if (imgFiles.length && !htmlData && !plainData) {
+        e.preventDefault();
+        await addImagesToActiveNote(imgFiles);
+        return;
+      }
+      // Formatted HTML paste (e.g. from Gmail, Outlook, Word, Excel) -> preserve clean rich formatting
+      if (htmlData) {
+        e.preventDefault();
+        const cleanHtml = sanitizeNoteHtml(htmlData);
+        if (cleanHtml) {
+          try {
+            document.execCommand('insertHTML', false, cleanHtml);
+          } catch (err) {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount) {
+              const range = sel.getRangeAt(0);
+              range.deleteContents();
+              const frag = range.createContextualFragment(cleanHtml);
+              range.insertNode(frag);
+              range.collapse(false);
+            }
+          }
+          onNoteFieldChanged();
+        }
+      }
+    }
+
+    function renderActiveNoteImages() {
+      const n = getActiveNote();
+      const grid = document.getElementById('noteImagesGrid');
+      const badge = document.getElementById('noteImgCountBadge');
+      if (!grid) return;
+      const imgs = n ? n.images : [];
+      if (badge) badge.textContent = `${imgs.length} รูป`;
+      if (!imgs.length) { grid.innerHTML = ''; return; }
+      grid.innerHTML = imgs.map((im, idx) => `
+        <div class="gm-card-inset p-2 space-y-1.5 group">
+          <div onclick="openNoteLightbox(${idx})" class="cursor-pointer rounded-xl overflow-hidden bg-[var(--gm-surface)] border border-[var(--gm-border)] aspect-[4/3] flex items-center justify-center">
+            <img src="${im.dataUrl}" alt="${escHtml(im.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+          </div>
+          <div class="flex items-center justify-between gap-1 text-[10px]">
+            <span class="truncate font-medium text-[var(--gm-text-sub)]" title="${escHtml(im.name)}">${escHtml(im.name)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="downloadNoteImage(${idx})" class="gm-btn gm-btn-secondary w-6 h-6 text-[10px]" title="ดาวน์โหลดรูป">💾</button>
+              <button onclick="removeNoteImage(${idx})" class="gm-btn gm-btn-danger w-6 h-6 text-[10px]" title="ลบรูปนี้">✕</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function openNoteLightbox(idx) {
+      const n = getActiveNote();
+      if (!n || !n.images[idx]) return;
+      const im = n.images[idx];
+      document.getElementById('noteLightboxImg').src = im.dataUrl;
+      document.getElementById('noteLightboxCaption').textContent = im.name || 'ภาพประกอบโน้ต';
+      document.getElementById('noteLightboxDownloadBtn').onclick = () => downloadNoteImage(idx);
+      const m = document.getElementById('noteLightboxModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeNoteLightbox() {
+      const m = document.getElementById('noteLightboxModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function downloadNoteImage(idx) {
+      const n = getActiveNote();
+      if (!n || !n.images[idx]) return;
+      const im = n.images[idx];
+      const a = document.createElement('a');
+      a.href = im.dataUrl;
+      a.download = im.name || `note_image_${idx + 1}.jpg`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast('ดาวน์โหลดรูปภาพแล้ว', '💾');
+    }
+
+    async function removeNoteImage(idx) {
+      const n = getActiveNote();
+      if (!n || !n.images[idx]) return;
+      n.images.splice(idx, 1);
+      n.updatedAt = Date.now();
+      await saveNoteToStorage(n);
+      renderActiveNoteImages();
+      renderNotesList();
+      showToast('ลบรูปภาพออกจากโน้ตแล้ว', '🗑️');
+    }
+
+    async function copyActiveNoteText() {
+      const n = getActiveNote();
+      if (!n) return;
+      const parts = [];
+      if (n.title) parts.push(n.title, '');
+      parts.push(n.body || '');
+      const plain = parts.join('\n').trim();
+      const htmlBody = n.bodyHtml ? sanitizeNoteHtml(n.bodyHtml) : plainTextToNoteHtml(n.body || '');
+      const fullHtml = n.title ? `<div><strong>${escHtml(n.title)}</strong></div><br>${htmlBody}` : htmlBody;
+      try {
+        if (navigator.clipboard && window.ClipboardItem && fullHtml) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([fullHtml], { type: 'text/html' }),
+              'text/plain': new Blob([plain], { type: 'text/plain' })
+            })
+          ]);
+          showToast('คัดลอกโน้ตพร้อมการจัดรูปแบบเรียบร้อย!', '📋');
+          return;
+        }
+      } catch (e) {}
+      copyTextToClipboard(plain);
+      showToast('คัดลอกข้อความโน้ตเรียบร้อยแล้ว!', '📋');
+    }
+
+    function openDeleteNoteConfirm() {
+      const n = getActiveNote();
+      if (!n) return;
+      const prev = document.getElementById('deleteNoteTitlePreview');
+      if (prev) prev.textContent = `ต้องการลบ "${n.title || '(ไม่มีหัวข้อ)'}" และรูปภาพแนบ ${n.images.length} รูป ใช่หรือไม่?`;
+      const m = document.getElementById('deleteNoteModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeDeleteNoteConfirm() {
+      const m = document.getElementById('deleteNoteModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    async function confirmDeleteActiveNote() {
+      const n = getActiveNote();
+      if (!n) return closeDeleteNoteConfirm();
+      const delId = n.id;
+      closeDeleteNoteConfirm();
+      notesList = notesList.filter(x => x.id !== delId);
+      recordDeletedNoteTombstone(delId);
+      await deleteNoteFromStorage(delId);
+      activeNoteId = notesList[0]?.id || null;
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      scheduleNotesAutoCloudSync();
+      showToast('ลบโน้ตเรียบร้อยแล้ว', '🗑️');
+    }
+
+    function exportNotesJson() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), notes: notesList };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerBlobDownload(blob, `chaiyo_notes_backup_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast(`สำรองโน้ต ${notesList.length} รายการ (JSON) แล้ว`, '📤');
+    }
+
+    function importNotesJson(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const list = Array.isArray(data) ? data : (Array.isArray(data.notes) ? data.notes : null);
+          if (!list) return showToast('ไฟล์ JSON โน้ตไม่ถูกต้อง', '⚠️');
+          let count = 0;
+          for (const raw of list) {
+            const norm = normalizeNoteSchema(raw);
+            const idx = notesList.findIndex(x => x.id === norm.id);
+            if (idx >= 0) notesList[idx] = norm;
+            else notesList.push(norm);
+            await saveNoteToStorage(norm);
+            count++;
+          }
+          sortNotesInPlace();
+          if (!activeNoteId && notesList.length) activeNoteId = notesList[0].id;
+          renderNotesList();
+          loadActiveNoteIntoEditor();
+          showToast(`กู้คืนโน้ตสำเร็จ ${count} รายการ!`, '📥');
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์ JSON ได้', '⚠️');
+        }
+      };
+      r.readAsText(f, 'UTF-8');
+      e.target.value = '';
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDeleteNoteConfirm();
+        closeNoteLightbox();
+        closeNotesCloudModal();
+      }
+    });
+    window.addEventListener('message', e => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.action === 'chaiyoThemeSync') applyChildTheme(e.data.isDark);
+      if (e.data.action === 'chaiyoViewVisible') {
+        if (typeof renderNotesList === 'function') renderNotesList();
+      }
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      ensureNotesInitialized();
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ action: 'chaiyoChildReady', tool: 'notes' }, '*'); } catch (e) {}
+      }
+    });
+  </script>
+</body>
+</html>
