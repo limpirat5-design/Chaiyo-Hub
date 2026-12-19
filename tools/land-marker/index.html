@@ -195,6 +195,19 @@
         <button type="button" onclick="pickLandTextPreset('ถนนสาธารณะประโยชน์')" class="gm-btn gm-btn-secondary px-3 py-1.5 text-xs">ถนนสาธารณะประโยชน์</button>
         <button type="button" onclick="pickLandTextPreset('ทางภาระจำยอม')" class="gm-btn gm-btn-secondary px-3 py-1.5 text-xs">ทางภาระจำยอม</button>
       </div>
+      <div id="lpScaleWrap" class="p-2.5 rounded-xl bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span>📏 ขนาดป้าย</span>
+          <span id="lpScaleBadge" class="mono-num px-2 py-0.5 rounded-full bg-[var(--gm-accent-soft)] text-[var(--gm-accent-text)] text-[11px]">100%</span>
+        </div>
+        <input id="lpScaleSlider" type="range" min="0.5" max="2.0" step="0.05" value="1" oninput="updateLandPinScaleUI(this.value)" class="w-full accent-[var(--gm-accent)] cursor-pointer" />
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="setLandPinScale(0.75)" class="gm-btn gm-btn-secondary py-1 text-[11px]">เล็ก</button>
+          <button type="button" onclick="setLandPinScale(1.0)" class="gm-btn gm-btn-secondary py-1 text-[11px]">ปกติ</button>
+          <button type="button" onclick="setLandPinScale(1.3)" class="gm-btn gm-btn-secondary py-1 text-[11px]">ใหญ่</button>
+          <button type="button" onclick="setLandPinScale(1.65)" class="gm-btn gm-btn-secondary py-1 text-[11px]">ใหญ่มาก</button>
+        </div>
+      </div>
       <label id="lpHideDotWrap" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] text-xs font-semibold cursor-pointer select-none">
         <input id="lpHideDotChk" type="checkbox" class="w-4 h-4 accent-[var(--gm-accent)]" />
         <span>ซ่อนจุดกลมที่จุดนี้ (แสดงเฉพาะเส้น เช่น จุดที่ลากไปชนขอบภาพ)</span>
@@ -1184,8 +1197,8 @@
         }
         if (landTool === 'text') {
           landPointerActive = false;
-          openLandPinModal({ heading: 'ใส่ป้ายข้อความ', defaultVal: 'บ้านพักอาศัย 2 ชั้น', showPrefix: false, showPresets: true, showDel: false, onOk: (use, val) => {
-            if (!use || !val.trim()) return; pushLandHistory(p); p.textAnnotations.push({ x, y, text: val.trim(), style: landTextStyle, isSummaryCard: false }); renderLandCanvas();
+          openLandPinModal({ heading: 'ใส่ป้ายข้อความ', defaultVal: 'บ้านพักอาศัย 2 ชั้น', showPrefix: false, showPresets: true, showDel: false, scaleVal: 1.0, onOk: (use, val, _hd, scaleVal) => {
+            if (!use || !val.trim()) return; pushLandHistory(p); p.textAnnotations.push({ x, y, text: val.trim(), style: landTextStyle, isSummaryCard: false, scale: scaleVal || 1.0 }); renderLandCanvas(); scheduleLandAutoSave();
           }});
           return;
         }
@@ -1331,27 +1344,36 @@
     function openLandEdit(p, hit) {
       if (hit.type === 'point' || hit.type === 'pinLabel') {
         const pt = p.polylines[hit.pi].points[hit.i];
-        openLandPinModal({ heading: 'แก้ไขจุด / เลขหลักหมุด', defaultVal: pt.pinCode || landLastPrefix, showPrefix: true, showPresets: false, showDel: true, showHideDot: true, hideDotVal: Boolean(pt.hideDot || !pt.pinCode),
-          onOk: (use, val, hideDot) => {
+        openLandPinModal({ heading: 'แก้ไขจุด / เลขหลักหมุด', defaultVal: pt.pinCode || landLastPrefix, showPrefix: true, showPresets: false, showDel: true, showHideDot: true, hideDotVal: Boolean(pt.hideDot || !pt.pinCode), scaleVal: pt.labelScale || 1.0,
+          onOk: (use, val, hideDot, scaleVal) => {
             pushLandHistory(p);
             const clean = val.trim();
             const hasPin = Boolean(use && clean);
             pt.pinCode = hasPin ? clean : '';
             pt.hideDot = hasPin ? Boolean(hideDot) : true;
+            pt.labelScale = scaleVal || 1.0;
             renderLandCanvas(); scheduleLandAutoSave();
           },
           onDel: () => { pushLandHistory(p); p.polylines[hit.pi].points.splice(hit.i, 1); renderLandCanvas(); scheduleLandAutoSave(); }
         });
       } else if (hit.type.startsWith('arrow')) {
         const a = p.arrows[hit.ai];
-        openLandPinModal({ heading: 'แก้ไขป้ายลูกศร', defaultVal: a.text || '', showPrefix: false, showPresets: true, showDel: true,
-          onOk: (use, val) => { pushLandHistory(p); a.text = use ? val.trim() : ''; renderLandCanvas(); scheduleLandAutoSave(); },
+        openLandPinModal({ heading: 'แก้ไขป้ายลูกศร', defaultVal: a.text || '', showPrefix: false, showPresets: true, showDel: true, scaleVal: a.labelScale || 1.0,
+          onOk: (use, val, _hd, scaleVal) => { pushLandHistory(p); a.text = use ? val.trim() : ''; a.labelScale = scaleVal || 1.0; renderLandCanvas(); scheduleLandAutoSave(); },
           onDel: () => { pushLandHistory(p); p.arrows.splice(hit.ai, 1); renderLandCanvas(); scheduleLandAutoSave(); }
         });
       } else if (hit.type === 'text') {
         const t = p.textAnnotations[hit.idx];
-        openLandPinModal({ heading: 'แก้ไขป้ายข้อความ', defaultVal: t.text, showPrefix: false, showPresets: true, showDel: true,
-          onOk: (use, val) => { if (!use || !val.trim()) return; pushLandHistory(p); t.text = val.trim(); renderLandCanvas(); scheduleLandAutoSave(); },
+        const origText = String(t.text || '');
+        const flatOrig = origText.replace(/\n/g, ' | ');
+        openLandPinModal({ heading: 'แก้ไขป้ายข้อความ / ปรับขนาด', defaultVal: flatOrig, showPrefix: false, showPresets: !t.isSummaryCard, showDel: true, scaleVal: t.scale || 1.0,
+          onOk: (use, val, _hd, scaleVal) => {
+            if (!use || !val.trim()) return;
+            pushLandHistory(p);
+            t.text = (val.trim() === flatOrig) ? origText : val.trim().replace(/\s*\|\s*/g, '\n');
+            t.scale = scaleVal || 1.0;
+            renderLandCanvas(); scheduleLandAutoSave();
+          },
           onDel: () => { pushLandHistory(p); p.textAnnotations.splice(hit.idx, 1); renderLandCanvas(); scheduleLandAutoSave(); }
         });
       } else if (hit.type === 'magLens' || hit.type === 'magSrc') {
@@ -1497,7 +1519,7 @@
             c.fillStyle = 'rgba(255,255,255,0.65)'; c.fill();
             c.lineWidth = 2 * sc; c.strokeStyle = col; c.stroke(); c.restore();
           }
-          if (pt.pinCode) drawLandCallout(c, px, py, (pt.x + (pt.labelOffsetX || 0)) * w, (pt.y + (pt.labelOffsetY || -0.11)) * h, pt.pinCode, sc, col);
+          if (pt.pinCode) drawLandCallout(c, px, py, (pt.x + (pt.labelOffsetX || 0)) * w, (pt.y + (pt.labelOffsetY || -0.11)) * h, pt.pinCode, sc * (pt.labelScale || 1), col);
         });
       });
       // 3. Draw arrows
@@ -1505,7 +1527,7 @@
       p.arrows.forEach(a => {
         const hasCtrl = (a.ctrlX != null && a.ctrlY != null);
         drawLandArrow(c, a.startX * w, a.startY * h, a.endX * w, a.endY * h, sc, a.style === 'dashed', a.color || '#ff1e00', a.style === 'double', hasCtrl ? a.ctrlX * w : null, hasCtrl ? a.ctrlY * h : null, showArrowHandles);
-        if (a.text) drawLandFloatText(c, a.labelX * w, a.labelY * h, a.text, sc);
+        if (a.text) drawLandFloatText(c, a.labelX * w, a.labelY * h, a.text, sc * (a.labelScale || 1));
       });
       if (previewArrow) drawLandArrow(c, previewArrow.startX * w, previewArrow.startY * h, previewArrow.endX * w, previewArrow.endY * h, sc, true, landArrowColor, landArrowStyle === 'double', null, null, false);
       // 4. Draw magnifier callout lenses using snapshot of photo + deed + highlighted lines underneath!
@@ -1516,7 +1538,7 @@
         p.magnifiers.forEach(m => drawLandMagnifierItem(c, snap, m, w, h, sc));
       }
       // 5. Draw text annotations on top
-      (p.textAnnotations || []).forEach(t => drawLandTextBox(c, t.x * w, t.y * h, t.text, t.style || 'whiteBox', sc, t.isSummaryCard));
+      (p.textAnnotations || []).forEach(t => drawLandTextBox(c, t.x * w, t.y * h, t.text, t.style || 'whiteBox', sc * (t.scale || 1), t.isSummaryCard));
     }
 
     const LAND_CANVAS_FONT = '"-apple-system", "BlinkMacSystemFont", "Thonburi", "IBM Plex Sans Thai", "Tahoma", sans-serif';
@@ -1627,12 +1649,23 @@
       c.restore();
     }
 
-    function openLandPinModal({ heading, defaultVal, showPrefix, showPresets, showDel, showHideDot = false, hideDotVal = false, onOk, onDel }) {
+    function updateLandPinScaleUI(val) {
+      const s = Math.max(0.5, Math.min(2.0, parseFloat(val) || 1.0));
+      const badge = document.getElementById('lpScaleBadge');
+      if (badge) badge.textContent = Math.round(s * 100) + '%';
+    }
+    function setLandPinScale(val) {
+      const sl = document.getElementById('lpScaleSlider');
+      if (sl) sl.value = String(val);
+      updateLandPinScaleUI(val);
+    }
+    function openLandPinModal({ heading, defaultVal, showPrefix, showPresets, showDel, showHideDot = false, hideDotVal = false, scaleVal = 1.0, onOk, onDel }) {
       document.getElementById('lpHeading').textContent = heading; document.getElementById('lpInput').value = defaultVal;
       document.getElementById('lpMemoryBox').style.display = showPrefix ? 'block' : 'none';
       document.getElementById('lpPrefixBar').style.display = showPrefix ? 'grid' : 'none';
       document.getElementById('lpTextPresets').className = showPresets ? 'flex flex-wrap gap-1.5' : 'hidden';
       document.getElementById('lpDeleteBtn').classList.toggle('hidden', !showDel);
+      setLandPinScale(scaleVal || 1.0);
       const hdWrap = document.getElementById('lpHideDotWrap');
       const hdChk = document.getElementById('lpHideDotChk');
       if (hdWrap) { hdWrap.classList.toggle('hidden', !showHideDot); hdWrap.classList.toggle('flex', Boolean(showHideDot)); }
@@ -1647,8 +1680,9 @@
     function submitLandPinModal(use) {
       const val = document.getElementById('lpInput').value;
       const hideDot = Boolean(document.getElementById('lpHideDotChk')?.checked);
+      const scaleVal = Math.max(0.5, Math.min(2.0, parseFloat(document.getElementById('lpScaleSlider')?.value) || 1.0));
       document.getElementById('landPinModal').classList.add('hidden');
-      if (landModalCb) landModalCb(use, val, hideDot);
+      if (landModalCb) landModalCb(use, val, hideDot, scaleVal);
     }
     function deleteLandItemFromModal() { document.getElementById('landPinModal').classList.add('hidden'); if (landModalDelCb) landModalDelCb(); }
 
