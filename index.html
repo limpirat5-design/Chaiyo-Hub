@@ -1022,7 +1022,7 @@
           <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1.5">รหัสสาขา (OC 5 หลัก)</label>
           <div class="gm-field !rounded-2xl">
             <span class="pl-3.5 text-sm text-[var(--gm-text-sub)]">🏷️</span>
-            <input id="loginOcInput" type="text" autocomplete="username" oninput="onLoginOcTyped(this.value)" placeholder="กรอกรหัส OC 5 หลัก" class="gm-input mono-num font-bold uppercase" />
+            <input id="loginOcInput" name="username" type="text" autocomplete="username" oninput="onLoginOcTyped(this.value)" placeholder="กรอกรหัส OC 5 หลัก" class="gm-input mono-num font-bold uppercase" />
           </div>
         </div>
 
@@ -1031,7 +1031,7 @@
             <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1.5">รหัสผ่านสาขา *</label>
             <div class="gm-field !rounded-2xl">
               <span class="pl-3 text-sm text-[var(--gm-text-sub)]">🔑</span>
-              <input id="loginPwdInput" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required class="gm-input mono-num font-bold" />
+              <input id="loginPwdInput" name="password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required class="gm-input mono-num font-bold" />
               <button type="button" id="loginPwdEyeBtn" onclick="toggleLoginPwdEye()" class="px-2.5 text-sm text-[var(--gm-text-sub)]" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
             </div>
           </div>
@@ -1043,6 +1043,15 @@
             </div>
           </div>
         </div>
+
+        <!-- Remember Login Option (7-day safe session, no raw password stored) -->
+        <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] cursor-pointer select-none">
+          <div class="flex items-center gap-2.5">
+            <input id="loginRememberChk" type="checkbox" class="w-4 h-4 accent-[var(--gm-accent)] rounded" />
+            <span class="text-xs font-bold text-[var(--gm-text)]">จำการเข้าสู่ระบบในเครื่องนี้ (7 วัน)</span>
+          </div>
+          <span class="text-[10px] font-semibold text-[var(--gm-text-sub)]">ไม่ต้องกรอกใหม่</span>
+        </label>
 
         <div id="branchLoginError" class="hidden px-3.5 py-2.5 rounded-2xl pill-bad text-xs font-bold text-center"></div>
 
@@ -7141,7 +7150,10 @@
       activeBranchSession = null;
       managerUnlockedThisVisit = false;
       clearTimeout(branchIdleTimer);
-      try { sessionStorage.removeItem(BRANCH_SESSION_KEY); } catch (e) {}
+      try {
+        sessionStorage.removeItem(BRANCH_SESSION_KEY);
+        if (!isAutoIdle) localStorage.removeItem(BRANCH_SESSION_KEY + '_remember');
+      } catch (e) {}
       const gate = document.getElementById('branchLoginGate');
       const badge = document.getElementById('topBranchBadge');
       const outBtn = document.getElementById('btnBranchLogout');
@@ -7200,7 +7212,16 @@
           session = { oc: found.oc, name: found.name, role: found.role, staffName, loginAt: Date.now() };
         }
         branchLoginFailCount = 0;
-        try { sessionStorage.setItem(BRANCH_SESSION_KEY, JSON.stringify(session)); } catch (err) {}
+        const rememberMe = Boolean(document.getElementById('loginRememberChk')?.checked);
+        try {
+          sessionStorage.setItem(BRANCH_SESSION_KEY, JSON.stringify(session));
+          if (rememberMe) {
+            const rememberPayload = { ...session, expiresAt: Date.now() + (7 * 24 * 60 * 60 * 1000) };
+            localStorage.setItem(BRANCH_SESSION_KEY + '_remember', JSON.stringify(rememberPayload));
+          } else {
+            localStorage.removeItem(BRANCH_SESSION_KEY + '_remember');
+          }
+        } catch (err) {}
         if (btn) btn.innerHTML = '<span>✅</span><span>เข้าสู่ระบบสำเร็จ!</span>';
         setTimeout(() => applyBranchSessionToWorkspace(session, true), 180);
         showToast(`ยินดีต้อนรับ ${session.name}!`, '🎉');
@@ -7230,6 +7251,14 @@
         if (saved && saved.oc && saved.name) {
           applyBranchSessionToWorkspace(saved);
           return;
+        }
+        const remembered = JSON.parse(localStorage.getItem(BRANCH_SESSION_KEY + '_remember') || 'null');
+        if (remembered && remembered.oc && remembered.name && Number(remembered.expiresAt) > Date.now()) {
+          sessionStorage.setItem(BRANCH_SESSION_KEY, JSON.stringify(remembered));
+          applyBranchSessionToWorkspace(remembered);
+          return;
+        } else if (remembered) {
+          localStorage.removeItem(BRANCH_SESSION_KEY + '_remember');
         }
       } catch (e) {}
       const gate = document.getElementById('branchLoginGate');
