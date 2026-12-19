@@ -779,7 +779,7 @@
         boundary: landBoundaryMode === 'line'
           ? 'โหมดเส้นล้วน: แตะลากต่อเนื่องได้เลย ไม่มีจุดกลม • ชิดขอบภาพดูดชนขอบอัตโนมัติ'
           : 'โหมดปักหมุด • ลากชิดขอบภาพจะดูดชนขอบอัตโนมัติ • แตะจุดเดิมเพื่อแก้/ซ่อนจุด',
-        arrow: 'แตะจุดเริ่มต้นแล้วลากไปปลายลูกศร • แตะลูกศรเดิมเพื่อแก้ข้อความ',
+        arrow: 'ลากวาดลูกศร • ดึงจุดกลมกลางเส้นเพื่อดัดโค้งตามถนน • แตะลูกศรเพื่อแก้ข้อความ',
         overlay: 'แนบภาพโฉนดแล้วลากย้าย/ย่อขยายมุมขวาล่าง • ใช้ "🔍 แว่นขยายชี้จุด" ซูมชี้เส้นเขตได้!',
         text: 'แตะตำแหน่งที่ต้องการวางป้ายข้อความบนภาพ',
         calc: 'กด "คำนวณที่ดิน & บ้าน" เพื่อแปะการ์ดสรุป หรือ "ตีกรอบบ้าน" สีเหลือง',
@@ -1130,6 +1130,8 @@
       // 4. Arrows
       for (let ai = p.arrows.length - 1; ai >= 0; ai--) {
         const a = p.arrows[ai];
+        const mid = getLandArrowCurveMid(a);
+        if (Math.hypot(x - mid.x, y - mid.y) < rad * 1.15) return { type: 'arrowCurve', ai };
         if (a.text && Math.abs(x - a.labelX) < 0.1 && Math.abs(y - a.labelY) < 0.045) return { type: 'arrowLabel', ai };
         if (Math.hypot(x - a.startX, y - a.startY) < rad) return { type: 'arrowStart', ai };
         if (Math.hypot(x - a.endX, y - a.endY) < rad) return { type: 'arrowEnd', ai };
@@ -1154,10 +1156,10 @@
         const { x, y } = getLandNorm(cx, cy); landDownPos = { x, y }; landMoved = false;
         const allowOv = (landTool === 'move' || landTool === 'overlay');
         const hit = landHitTest(p, x, y, allowOv);
-        if (landTool === 'move' || landTool === 'overlay' || (hit && landTool === 'boundary')) {
+        if (landTool === 'move' || landTool === 'overlay' || (hit && landTool === 'boundary') || (hit && landTool === 'arrow' && hit.type === 'arrowCurve')) {
           if (hit) {
             pushLandHistory(p); landDrag = hit;
-            if (['point','arrowStart','arrowEnd','magSrc'].includes(hit.type)) updateLandLoupe(cx, cy, x, y);
+            if (['point','arrowStart','arrowEnd','arrowCurve','magSrc'].includes(hit.type)) updateLandLoupe(cx, cy, x, y);
           } else if (landTool === 'move' && landZoom > 1) {
             landPanDrag = { startX: cx, startY: cy, origX: landPanX, origY: landPanY };
           }
@@ -1196,6 +1198,13 @@
         else if (landDrag.type === 'pinLabel') { const pt = p.polylines[landDrag.pi].points[landDrag.i]; pt.labelOffsetX = x - pt.x; pt.labelOffsetY = y - pt.y; renderLandCanvas(); }
         else if (landDrag.type === 'arrowStart') { p.arrows[landDrag.ai].startX = x; p.arrows[landDrag.ai].startY = y; renderLandCanvas(); updateLandLoupe(cx, cy, x, y); }
         else if (landDrag.type === 'arrowEnd') { p.arrows[landDrag.ai].endX = x; p.arrows[landDrag.ai].endY = y; renderLandCanvas(); updateLandLoupe(cx, cy, x, y); }
+        else if (landDrag.type === 'arrowCurve') {
+          const a = p.arrows[landDrag.ai];
+          const sx = (a.startX + a.endX) / 2, sy = (a.startY + a.endY) / 2;
+          if (Math.hypot(x - sx, y - sy) < 0.012) { delete a.ctrlX; delete a.ctrlY; }
+          else { a.ctrlX = 2 * x - sx; a.ctrlY = 2 * y - sy; }
+          renderLandCanvas(); updateLandLoupe(cx, cy, x, y);
+        }
         else if (landDrag.type === 'arrowLabel') { p.arrows[landDrag.ai].labelX = x; p.arrows[landDrag.ai].labelY = y; renderLandCanvas(); }
         else if (landDrag.type === 'text') { p.textAnnotations[landDrag.idx].x = x; p.textAnnotations[landDrag.idx].y = y; renderLandCanvas(); }
         else if (landDrag.type === 'overlay') {
@@ -1481,8 +1490,13 @@
         });
       });
       // 3. Draw arrows
-      p.arrows.forEach(a => { drawLandArrow(c, a.startX * w, a.startY * h, a.endX * w, a.endY * h, sc, a.style === 'dashed', a.color || '#ff1e00', a.style === 'double'); if (a.text) drawLandFloatText(c, a.labelX * w, a.labelY * h, a.text, sc); });
-      if (previewArrow) drawLandArrow(c, previewArrow.startX * w, previewArrow.startY * h, previewArrow.endX * w, previewArrow.endY * h, sc, true, landArrowColor, landArrowStyle === 'double');
+      const showArrowHandles = (target === landCanvas) && (landTool === 'arrow' || landTool === 'move');
+      p.arrows.forEach(a => {
+        const hasCtrl = (a.ctrlX != null && a.ctrlY != null);
+        drawLandArrow(c, a.startX * w, a.startY * h, a.endX * w, a.endY * h, sc, a.style === 'dashed', a.color || '#ff1e00', a.style === 'double', hasCtrl ? a.ctrlX * w : null, hasCtrl ? a.ctrlY * h : null, showArrowHandles);
+        if (a.text) drawLandFloatText(c, a.labelX * w, a.labelY * h, a.text, sc);
+      });
+      if (previewArrow) drawLandArrow(c, previewArrow.startX * w, previewArrow.startY * h, previewArrow.endX * w, previewArrow.endY * h, sc, true, landArrowColor, landArrowStyle === 'double', null, null, false);
       // 4. Draw magnifier callout lenses using snapshot of photo + deed + highlighted lines underneath!
       if (p.magnifiers && p.magnifiers.length) {
         const snap = document.createElement('canvas');
@@ -1536,15 +1550,38 @@
       c.font = `800 ${Math.round(22 * sc)}px ${LAND_CANVAS_FONT}`; drawLandCenteredText(c, code, cx, ry + bh * 0.72);
       c.restore();
     }
-    function drawLandArrow(c, x1, y1, x2, y2, sc, dashed, col, dbl) {
+    function getLandArrowCurveMid(a) {
+      if (a && a.ctrlX != null && a.ctrlY != null) {
+        return { x: 0.25 * a.startX + 0.5 * a.ctrlX + 0.25 * a.endX, y: 0.25 * a.startY + 0.5 * a.ctrlY + 0.25 * a.endY };
+      }
+      return { x: (a.startX + a.endX) / 2, y: (a.startY + a.endY) / 2 };
+    }
+    function drawLandArrow(c, x1, y1, x2, y2, sc, dashed, col, dbl, cpx = null, cpy = null, showHandle = false) {
       c.save(); if (dashed) c.setLineDash([12 * sc, 8 * sc]);
-      const ang = Math.atan2(y2 - y1, x2 - x1), hl = 24 * sc;
-      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = Math.max(4, 6 * sc); c.lineCap = 'round'; c.stroke();
+      const isCurved = (cpx != null && cpy != null);
+      const endAng = isCurved ? Math.atan2(y2 - cpy, x2 - cpx) : Math.atan2(y2 - y1, x2 - x1);
+      const startAng = isCurved ? Math.atan2(y1 - cpy, x1 - cpx) : (endAng + Math.PI);
+      const hl = 24 * sc;
+      c.beginPath(); c.moveTo(x1, y1);
+      if (isCurved) c.quadraticCurveTo(cpx, cpy, x2, y2);
+      else c.lineTo(x2, y2);
+      c.strokeStyle = col; c.lineWidth = Math.max(4, 6 * sc); c.lineCap = 'round'; c.stroke();
       c.setLineDash([]); c.beginPath();
-      c.moveTo(x2, y2); c.lineTo(x2 - hl * Math.cos(ang - 0.5), y2 - hl * Math.sin(ang - 0.5));
-      c.moveTo(x2, y2); c.lineTo(x2 - hl * Math.cos(ang + 0.5), y2 - hl * Math.sin(ang + 0.5));
-      if (dbl) { const ra = ang + Math.PI; c.moveTo(x1, y1); c.lineTo(x1 - hl * Math.cos(ra - 0.5), y1 - hl * Math.sin(ra - 0.5)); c.moveTo(x1, y1); c.lineTo(x1 - hl * Math.cos(ra + 0.5), y1 - hl * Math.sin(ra + 0.5)); }
-      c.stroke(); c.restore();
+      c.moveTo(x2, y2); c.lineTo(x2 - hl * Math.cos(endAng - 0.5), y2 - hl * Math.sin(endAng - 0.5));
+      c.moveTo(x2, y2); c.lineTo(x2 - hl * Math.cos(endAng + 0.5), y2 - hl * Math.sin(endAng + 0.5));
+      if (dbl) {
+        c.moveTo(x1, y1); c.lineTo(x1 - hl * Math.cos(startAng - 0.5), y1 - hl * Math.sin(startAng - 0.5));
+        c.moveTo(x1, y1); c.lineTo(x1 - hl * Math.cos(startAng + 0.5), y1 - hl * Math.sin(startAng + 0.5));
+      }
+      c.stroke();
+      if (showHandle) {
+        const mx = isCurved ? (0.25 * x1 + 0.5 * cpx + 0.25 * x2) : (x1 + x2) / 2;
+        const my = isCurved ? (0.25 * y1 + 0.5 * cpy + 0.25 * y2) : (y1 + y2) / 2;
+        c.beginPath(); c.arc(mx, my, Math.max(8, 10 * sc), 0, Math.PI * 2);
+        c.fillStyle = '#0ea5e9'; c.fill();
+        c.lineWidth = Math.max(2.5, 3 * sc); c.strokeStyle = '#ffffff'; c.stroke();
+      }
+      c.restore();
     }
     function drawLandFloatText(c, x, y, txt, sc) {
       c.save();
