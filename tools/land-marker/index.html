@@ -297,6 +297,20 @@
     </div>
   </div>
 
+  <!-- Land Confirm Delete Photo Modal -->
+  <div id="landDeletePhotoModal" onclick="if(event.target===this) closeDeleteLandPhotoConfirm()" class="fixed inset-0 z-50 hidden items-center justify-center gm-modal-backdrop p-4">
+    <div class="gm-modal-panel w-full max-w-sm p-5 text-center space-y-3">
+      <div class="text-3xl">🗑️</div>
+      <h3 class="font-bold text-base">ต้องการลบรูปนี้ออกหรือไม่?</h3>
+      <p id="landDeletePhotoName" class="text-xs font-semibold text-[var(--gm-accent-text)] truncate px-2">-</p>
+      <p class="text-[11px] text-[var(--gm-text-sub)]">รูปภาพและเส้นที่ตีไว้ในรูปนี้จะถูกลบออกจากรายการ</p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="closeDeleteLandPhotoConfirm()" class="gm-btn gm-btn-secondary py-2.5 text-xs">ยกเลิก</button>
+        <button onclick="executeDeleteLandPhoto()" class="gm-btn gm-btn-danger py-2.5 text-xs">ยืนยันลบรูป</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Land Backup JSON Modal -->
   <div id="landBackupModal" onclick="if(event.target===this) closeLandBackupModal()" class="fixed inset-0 z-50 hidden items-center justify-center gm-modal-backdrop p-4">
     <div class="gm-modal-panel w-full max-w-md p-5 space-y-3">
@@ -653,6 +667,39 @@
         showToast(`เปลี่ยนชื่อเป็น "${p.name}" แล้ว`, '✏️');
       }
     }
+    let pendingDeleteLandPhotoIdx = -1;
+    function openDeleteLandPhotoConfirm(idx, ev) {
+      if (ev) ev.stopPropagation();
+      const p = landPhotos[idx];
+      if (!p) return;
+      pendingDeleteLandPhotoIdx = idx;
+      const lbl = document.getElementById('landDeletePhotoName');
+      if (lbl) lbl.textContent = `รูปที่ ${idx + 1}: ${p.name || 'ไม่มีชื่อ'}`;
+      const m = document.getElementById('landDeletePhotoModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeDeleteLandPhotoConfirm() {
+      pendingDeleteLandPhotoIdx = -1;
+      const m = document.getElementById('landDeletePhotoModal');
+      if (m) m.classList.add('hidden');
+    }
+    function executeDeleteLandPhoto() {
+      const idx = pendingDeleteLandPhotoIdx;
+      closeDeleteLandPhotoConfirm();
+      if (idx < 0 || idx >= landPhotos.length) return;
+      const removed = landPhotos.splice(idx, 1)[0];
+      if (landPhotos.length === 0) {
+        resetLandDemoPhotos(true);
+        showToast(`ลบรูป "${removed?.name || ''}" แล้ว`, '🗑️');
+        return;
+      }
+      if (landActiveIdx >= landPhotos.length) landActiveIdx = landPhotos.length - 1;
+      else if (idx < landActiveIdx) landActiveIdx--;
+      selectLandPhoto(landActiveIdx);
+      scheduleLandAutoSave();
+      showToast(`ลบรูป "${removed?.name || ''}" ออกแล้ว`, '🗑️');
+    }
+
     function renderLandThumbs() {
       document.getElementById('landThumbStrip').innerHTML = landPhotos.map((p, idx) => `
         <div onclick="selectLandPhoto(${idx})" class="land-thumb-card btn-press cursor-pointer ${idx === landActiveIdx ? 'is-active' : ''}">
@@ -662,6 +709,7 @@
           </div>
           <span class="text-[11px] max-w-[92px] truncate ${idx === landActiveIdx ? 'font-bold text-[var(--gm-accent-text)]' : 'font-medium text-[var(--gm-text-sub)]'}">${escHtml(p.name)}</span>
           ${idx === landActiveIdx ? `<button type="button" onclick="renameLandPhoto(${idx}, event)" class="text-[10px] px-1 rounded hover:bg-[var(--gm-surface)] text-[var(--gm-accent-text)]" title="แก้ชื่อรูปนี้">✏️</button>` : ''}
+          <button type="button" onclick="openDeleteLandPhotoConfirm(${idx}, event)" class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold text-[var(--gm-text-sub)] hover:bg-rose-500 hover:text-white transition shrink-0" title="ลบรูปนี้ออก">✕</button>
         </div>
       `).join('');
       document.getElementById('landPhotoCounter').textContent = `${landActiveIdx + 1}/${landPhotos.length} รูป`;
@@ -1645,6 +1693,7 @@
       if (e.key === 'Escape') {
         closeLandAreaModal();
         closeLandClearConfirm();
+        closeDeleteLandPhotoConfirm();
         closeLandBackupModal();
         closeLandMagOverlayModal();
         const iosM = document.getElementById('iosSaveModal');
