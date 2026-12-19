@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Chaiyo Gemini" />
+  <meta name="apple-mobile-web-app-title" content="TN Tools Workspace" />
   <meta name="theme-color" content="#0EA5E9" id="metaThemeColor" />
-  <title>Chaiyo Workspace — ศูนย์รวมเครื่องมือสินเชื่อ</title>
+  <link rel="icon" type="image/png" href="assets/logo-tn-icon.png" />
+  <link rel="apple-touch-icon" href="assets/logo-tn-icon.png" />
+  <title>TN Tools Workspace — ศูนย์รวมเครื่องมือสินเชื่อ</title>
   <!-- Shared Multi-Branch Config -->
   <script src="config.js"></script>
   <!-- Tailwind CSS, JSZip, pdf-lib & pdf.js -->
@@ -500,6 +502,20 @@
       color: var(--gm-text);
     }
 
+    /* Brand Logo Pill (stays razor-sharp in both Light & Dark modes) */
+    .brand-logo-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    html.dark .brand-logo-pill {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
     /* Modern Super-App Sidebar */
     .gm-sidebar {
       background: linear-gradient(180deg, var(--gm-surface) 0%, var(--gm-bg) 100%);
@@ -982,15 +998,13 @@
     <div id="branchLoginCard" class="login-glass-card w-full max-w-[430px] p-6 sm:p-8 space-y-5 my-auto relative z-10">
       <!-- Brand Emblem & Modern Heading -->
       <div class="text-center space-y-3">
-        <div class="login-emblem w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-white">
-          <svg class="w-8 h-8" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 2C14.7 9.4 18.6 13.3 26 14C18.6 14.7 14.7 18.6 14 26C13.3 18.6 9.4 14.7 2 14C9.4 13.3 13.3 9.4 14 2Z" fill="#FFFFFF"/>
-          </svg>
+        <div class="inline-flex items-center justify-center px-5 py-3 rounded-2xl bg-white/95 border border-white/80 shadow-lg mx-auto">
+          <img src="assets/logo-tn-tools.png" alt="TN Tools Workspace" class="h-12 sm:h-14 w-auto object-contain select-none" />
         </div>
         <div>
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--gm-accent-soft)] text-[var(--gm-accent-text)] text-[11px] font-bold mb-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Chaiyo Workspace • Credit Super-App</span>
+            <span>TN Tools Workspace • Credit Super-App</span>
           </div>
           <h1 class="text-2xl font-extrabold tracking-tight gemini-gradient-text">เข้าสู่ระบบสาขา</h1>
           <p class="text-xs text-[var(--gm-text-sub)] mt-1">เลือกสาขาของคุณและกรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
@@ -1097,19 +1111,11 @@
     <div class="p-3 space-y-3.5 overflow-y-auto no-scrollbar flex-1">
       <!-- Sleek Brand Header Block -->
       <div class="flex items-center justify-between gap-2 px-1.5 pt-1 pb-2 border-b border-[var(--gm-border)]">
-        <div class="flex items-center gap-2.5 min-w-0 sb-label">
-          <div class="w-9 h-9 rounded-xl sa-grad-sky flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 2C14.7 9.4 18.6 13.3 26 14C18.6 14.7 14.7 18.6 14 26C13.3 18.6 9.4 14.7 2 14C9.4 13.3 13.3 9.4 14 2Z" fill="#FFFFFF"/>
-            </svg>
+        <div class="flex items-center gap-2 min-w-0 sb-label">
+          <div class="brand-logo-pill shrink-0">
+            <img src="assets/logo-tn-tools.png" alt="TN Tools Workspace" class="h-8 w-auto object-contain select-none" />
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-sm text-[var(--gm-text)] tracking-tight truncate">Chaiyo Hub</span>
-              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="ออนไลน์พร้อมใช้งาน"></span>
-            </div>
-            <div class="text-[10px] font-medium text-[var(--gm-text-sub)] truncate">Credit Super-App • ปกค035</div>
-          </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="ออนไลน์พร้อมใช้งาน"></span>
         </div>
         <button onclick="toggleSidebar()" class="gm-btn gm-btn-secondary w-9 h-9 shrink-0 text-[var(--gm-text-sub)]" title="ย่อ/ขยายแถบด้านข้าง">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -1185,19 +1191,12 @@
           </svg>
         </button>
 
-        <button onclick="switchView('hub')" class="btn-press flex items-center gap-2 px-2 py-1 rounded-full hover:bg-[var(--gm-surface-hover)]">
-          <svg class="w-6 h-6 shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="geminiSparkGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#0284C7"/>
-                <stop offset="50%" stop-color="#0EA5E9"/>
-                <stop offset="100%" stop-color="#10B981"/>
-              </linearGradient>
-            </defs>
-            <path d="M14 2C14.7 9.4 18.6 13.3 26 14C18.6 14.7 14.7 18.6 14 26C13.3 18.6 9.4 14.7 2 14C9.4 13.3 13.3 9.4 14 2Z" fill="url(#geminiSparkGrad)"/>
-          </svg>
-          <span class="font-bold text-sm sm:text-base tracking-tight text-[var(--gm-text)]">Chaiyo</span>
-          <span class="hidden sm:inline mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--gm-surface-muted)] text-[var(--gm-text-sub)] border border-[var(--gm-border)]">ปกค035</span>
+        <button onclick="switchView('hub')" class="btn-press flex items-center gap-2 px-2 py-1 rounded-full hover:bg-[var(--gm-surface-hover)]" title="กลับหน้าหลัก TN Tools Workspace">
+          <img src="assets/logo-tn-icon.png" alt="TN Tools" class="sm:hidden w-8 h-8 object-contain shrink-0" />
+          <span class="hidden sm:inline-flex brand-logo-pill">
+            <img src="assets/logo-tn-tools.png" alt="TN Tools Workspace" class="h-7 w-auto object-contain shrink-0" />
+          </span>
+          <span class="hidden md:inline mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--gm-surface-muted)] text-[var(--gm-text-sub)] border border-[var(--gm-border)]">ปกค035</span>
         </button>
       </div>
 
