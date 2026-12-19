@@ -116,9 +116,37 @@
       height: 100%;
       font-family: 'IBM Plex Sans Thai', sans-serif;
       background-color: var(--gm-bg);
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 92% 88%, rgba(52, 211, 153, 0.20) 0%, transparent 44%),
+        radial-gradient(circle at 72% 24%, rgba(129, 140, 248, 0.13) 0%, transparent 38%),
+        linear-gradient(135deg, #E8F4FD 0%, #F2F9FC 48%, #E6FAF3 100%);
+      background-attachment: fixed;
       color: var(--gm-text);
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    body.gemini-dark {
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(14, 165, 233, 0.18) 0%, transparent 44%),
+        radial-gradient(circle at 92% 88%, rgba(16, 185, 129, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 72% 24%, rgba(99, 102, 241, 0.12) 0%, transparent 38%),
+        linear-gradient(135deg, #071019 0%, #0B1622 50%, #081C1B 100%);
+      background-attachment: fixed;
+    }
+
+    .app-view {
+      background-color: transparent !important;
+    }
+
+    .gm-sidebar {
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    body.gemini-dark .gm-sidebar {
+      background: rgba(15, 25, 36, 0.80) !important;
     }
 
     /* Subtle modern scrollbar */
