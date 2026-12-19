@@ -995,87 +995,57 @@
       🌓
     </button>
 
-    <div id="branchLoginCard" class="login-glass-card w-full max-w-[430px] p-6 sm:p-8 space-y-5 my-auto relative z-10">
-      <!-- Brand Emblem & Modern Heading -->
+    <div id="branchLoginCard" class="login-glass-card w-full max-w-[396px] p-7 sm:p-9 space-y-6 my-auto relative z-10">
+      <!-- Clean Minimal Brand Header -->
       <div class="text-center space-y-3">
         <div class="brand-logo-pill mx-auto">
-          <img src="assets/logo-tn-tools.png" alt="TN Tools Workspace" class="h-14 sm:h-16 w-auto object-contain select-none" />
+          <img src="assets/logo-tn-tools.png" alt="TN Tools Workspace" class="h-12 sm:h-14 w-auto object-contain select-none" />
         </div>
         <div>
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--gm-accent-soft)] text-[var(--gm-accent-text)] text-[11px] font-bold mb-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>TN Tools Workspace • Credit Super-App</span>
-          </div>
-          <h1 class="text-2xl font-extrabold tracking-tight gemini-gradient-text">เข้าสู่ระบบสาขา</h1>
-          <p class="text-xs text-[var(--gm-text-sub)] mt-1">เลือกสาขาของคุณและกรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--gm-text)]">เข้าสู่ระบบสาขา</h1>
+          <p class="text-xs text-[var(--gm-text-sub)] mt-1">เลือกสาขาและกรอกรหัสผ่านเพื่อเข้าใช้งาน</p>
         </div>
       </div>
 
-      <!-- Compact Online Sync Indicator -->
-      <div id="branchAuthModeBanner" class="px-3.5 py-2 rounded-2xl text-[11px] font-semibold flex items-center justify-between gap-2 pill-ok">
-        <span id="branchAuthModeText" class="truncate">☁️ เชื่อมต่อระบบตรวจสอบสิทธิ์ Google Sheets</span>
-        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-      </div>
+      <!-- Clean 2-Field Login Form -->
+      <form id="branchLoginForm" onsubmit="submitBranchLogin(event)" class="space-y-4">
+        <input id="loginOcInput" name="username" type="hidden" autocomplete="username" />
 
-      <!-- Segmented Mode Switch: Pick Branch vs Type OC -->
-      <div class="gm-segmented grid grid-cols-2 gap-1 p-1 rounded-2xl">
-        <button type="button" id="loginTab_pick" onclick="setLoginInputMode('pick')" class="gm-seg-btn is-active py-2 text-xs font-bold rounded-xl">🏢 เลือกชื่อสาขา</button>
-        <button type="button" id="loginTab_oc" onclick="setLoginInputMode('oc')" class="gm-seg-btn py-2 text-xs font-bold rounded-xl">🏷️ พิมพ์รหัส OC</button>
-      </div>
-
-      <!-- Login Form -->
-      <form id="branchLoginForm" onsubmit="submitBranchLogin(event)" class="space-y-3.5">
-        <div id="loginPickWrap">
-          <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1.5">สาขาที่ปฏิบัติงาน</label>
-          <select id="loginBranchSelect" onchange="onLoginBranchSelectChange(this.value)" class="gm-select text-sm font-semibold !rounded-2xl">
-            <option value="">-- แตะเพื่อเลือกสาขาของคุณ --</option>
+        <div class="space-y-1.5">
+          <label for="loginBranchSelect" class="block text-xs font-semibold text-[var(--gm-text-sub)]">สาขาที่ปฏิบัติงาน</label>
+          <select id="loginBranchSelect" onchange="onLoginBranchSelectChange(this.value)" required class="gm-select text-sm font-semibold !rounded-2xl !py-3">
+            <option value="">เลือกสาขาของคุณ</option>
           </select>
         </div>
 
-        <div id="loginOcWrap" class="hidden">
-          <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1.5">รหัสสาขา (OC 5 หลัก)</label>
+        <div class="space-y-1.5">
+          <label for="loginPwdInput" class="block text-xs font-semibold text-[var(--gm-text-sub)]">รหัสผ่านสาขา</label>
           <div class="gm-field !rounded-2xl">
-            <span class="pl-3.5 text-sm text-[var(--gm-text-sub)]">🏷️</span>
-            <input id="loginOcInput" name="username" type="text" autocomplete="username" oninput="onLoginOcTyped(this.value)" placeholder="กรอกรหัส OC 5 หลัก" class="gm-input mono-num font-bold uppercase" />
+            <input id="loginPwdInput" name="password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required class="gm-input mono-num font-bold !pl-4 !py-3" />
+            <button type="button" id="loginPwdEyeBtn" onclick="toggleLoginPwdEye()" class="px-3.5 text-[var(--gm-text-sub)] hover:text-[var(--gm-text)] transition flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1.5">รหัสผ่านสาขา *</label>
-            <div class="gm-field !rounded-2xl">
-              <span class="pl-3 text-sm text-[var(--gm-text-sub)]">🔑</span>
-              <input id="loginPwdInput" name="password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required class="gm-input mono-num font-bold" />
-              <button type="button" id="loginPwdEyeBtn" onclick="toggleLoginPwdEye()" class="px-2.5 text-sm text-[var(--gm-text-sub)]" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[var(--gm-text-sub)] mb-1.5">ชื่อเล่น (ไม่บังคับ)</label>
-            <div class="gm-field !rounded-2xl">
-              <span class="pl-3 text-sm text-[var(--gm-text-sub)]">👤</span>
-              <input id="loginStaffInput" type="text" placeholder="เช่น พี่บอย" class="gm-input text-sm" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Remember Login Option (7-day safe session, no raw password stored) -->
-        <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[var(--gm-surface-muted)] border border-[var(--gm-border)] cursor-pointer select-none">
-          <div class="flex items-center gap-2.5">
-            <input id="loginRememberChk" type="checkbox" class="w-4 h-4 accent-[var(--gm-accent)] rounded" />
-            <span class="text-xs font-bold text-[var(--gm-text)]">จำการเข้าสู่ระบบในเครื่องนี้ (7 วัน)</span>
-          </div>
-          <span class="text-[10px] font-semibold text-[var(--gm-text-sub)]">ไม่ต้องกรอกใหม่</span>
+        <!-- Remember Login Option (borderless & clean) -->
+        <label class="inline-flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+          <input id="loginRememberChk" type="checkbox" class="w-4 h-4 accent-[var(--gm-accent)] rounded cursor-pointer" />
+          <span class="text-xs font-medium text-[var(--gm-text-sub)]">จำการเข้าสู่ระบบในเครื่องนี้ (7 วัน)</span>
         </label>
 
-        <div id="branchLoginError" class="hidden px-3.5 py-2.5 rounded-2xl pill-bad text-xs font-bold text-center"></div>
+        <div id="branchLoginError" class="hidden px-3.5 py-2.5 rounded-2xl pill-bad text-xs font-semibold text-center"></div>
 
-        <button id="btnBranchLoginSubmit" type="submit" class="login-btn-shimmer btn-press w-full py-3.5 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer">
-          <span>🔓</span><span>เข้าสู่ระบบใช้งาน</span>
+        <button id="btnBranchLoginSubmit" type="submit" class="login-btn-shimmer btn-press w-full py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+          <span>เข้าสู่ระบบ</span>
         </button>
 
-        <div class="flex items-center justify-between gap-2 pt-1 text-[11px] text-[var(--gm-text-sub)]">
-          <span>🔒 ล็อกอัตโนมัติเมื่อไม่ใช้งาน 60 นาที</span>
-          <button type="button" onclick="toggleBranchAuthSetupPanel()" class="opacity-60 hover:opacity-100 hover:text-[var(--gm-accent)] transition font-semibold" title="ตั้งค่า Google Sheets (สำหรับแอดมิน)">⚙️ แอดมิน</button>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--gm-border)] text-[11px] text-[var(--gm-text-sub)]">
+          <span class="inline-flex items-center gap-1.5 truncate">
+            <span id="branchAuthModeDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="branchAuthModeText" class="truncate">ออนไลน์ • ล็อกอัตโนมัติ 60 นาที</span>
+          </span>
+          <button type="button" onclick="toggleBranchAuthSetupPanel()" class="opacity-65 hover:opacity-100 hover:text-[var(--gm-accent)] transition font-semibold shrink-0" title="ตั้งค่า Google Sheets (สำหรับแอดมิน)">แอดมิน</button>
         </div>
       </form>
 
@@ -6990,22 +6960,16 @@
       const sel = document.getElementById('loginBranchSelect');
       if (!sel) return;
       const cur = sel.value;
-      sel.innerHTML = `<option value="">-- เลือกสาขา หรือพิมพ์รหัส OC ด้านล่าง --</option>` +
-        branchDirectory.map(b => `<option value="${escHtml(b.oc)}">${b.role === 'manager' ? '🛡️' : '🏢'} ${escHtml(b.name)}</option>`).join('');
+      sel.innerHTML = `<option value="">เลือกสาขาของคุณ</option>` +
+        branchDirectory.map(b => `<option value="${escHtml(b.oc)}">${escHtml(b.name)}</option>`).join('');
       if (cur) sel.value = cur;
     }
 
     function onLoginBranchSelectChange(oc) {
+      const ocInp = document.getElementById('loginOcInput');
+      if (ocInp) ocInp.value = oc || '';
       const pwd = document.getElementById('loginPwdInput');
       if (pwd && oc) pwd.focus();
-    }
-
-    function onLoginOcTyped(val) {
-      const clean = String(val || '').trim().toUpperCase();
-      const sel = document.getElementById('loginBranchSelect');
-      if (!sel) return;
-      const found = branchDirectory.find(b => b.oc.toUpperCase() === clean);
-      sel.value = found ? found.oc : '';
     }
 
     function toggleLoginPwdEye() {
@@ -7014,22 +6978,26 @@
       if (!inp) return;
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      if (btn) btn.textContent = show ? '🙈' : '👁️';
+      if (btn) {
+        btn.innerHTML = show
+          ? '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>'
+          : '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+      }
     }
 
     function updateBranchAuthBannerUI() {
       const url = getBranchAuthUrl();
-      const banner = document.getElementById('branchAuthModeBanner');
+      const dot = document.getElementById('branchAuthModeDot');
       const txt = document.getElementById('branchAuthModeText');
       const urlInp = document.getElementById('branchAuthUrlInput');
       if (urlInp && !urlInp.value) urlInp.value = url;
-      if (!banner || !txt) return;
+      if (!txt) return;
       if (url) {
-        banner.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold flex items-center justify-between gap-2 pill-ok';
-        txt.textContent = '☁️ เชื่อมต่อระบบตรวจสอบสิทธิ์ Google Sheets แล้ว';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        txt.textContent = 'ออนไลน์ • ล็อกอัตโนมัติ 60 นาที';
       } else {
-        banner.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold flex items-center justify-between gap-2 pill-warn';
-        txt.textContent = '⏳ โหมดเริ่มต้น (รหัสผ่าน = รหัส OC 5 หลัก) • ยังไม่เชื่อม Google Sheets';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        txt.textContent = 'โหมดออฟไลน์ • ล็อกอัตโนมัติ 60 นาที';
       }
     }
 
@@ -7186,9 +7154,9 @@
         const waitSec = Math.ceil((branchLoginLockedUntil - Date.now()) / 1000);
         return showErr(`กรอกรหัสผิดหลายครั้ง กรุณารออีก ${waitSec} วินาที`);
       }
-      if (!oc || !password) return showErr('กรุณาเลือกสาขา (หรือกรอกรหัส OC) และใส่รหัสผ่านให้ครบถ้วน');
+      if (!oc || !password) return showErr('กรุณาเลือกสาขาและกรอกรหัสผ่านให้ครบถ้วน');
 
-      if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span><span>กำลังตรวจสอบสิทธิ์...</span>'; }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>กำลังตรวจสอบสิทธิ์...</span>'; }
       try {
         const authUrl = getBranchAuthUrl();
         let session = null;
@@ -7221,7 +7189,7 @@
             localStorage.removeItem(BRANCH_SESSION_KEY + '_remember');
           }
         } catch (err) {}
-        if (btn) btn.innerHTML = '<span>✅</span><span>เข้าสู่ระบบสำเร็จ!</span>';
+        if (btn) btn.innerHTML = '<span>เข้าสู่ระบบสำเร็จ</span>';
         setTimeout(() => applyBranchSessionToWorkspace(session, true), 180);
         showToast(`ยินดีต้อนรับ ${session.name}!`, '🎉');
       } catch (err) {
@@ -7233,7 +7201,7 @@
         showErr(err.message || 'ไม่สามารถเข้าสู่ระบบได้');
       } finally {
         setTimeout(() => {
-          if (btn) { btn.disabled = false; btn.innerHTML = '<span>🔓</span><span>เข้าสู่ระบบใช้งาน</span>'; }
+          if (btn) { btn.disabled = false; btn.innerHTML = '<span>เข้าสู่ระบบ</span>'; }
         }, 420);
       }
     }
