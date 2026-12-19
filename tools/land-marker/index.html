@@ -352,6 +352,11 @@
       } catch (e) {}
     })();
 
+    function numVal(id) {
+      const el = document.getElementById(id);
+      const n = parseFloat(el ? el.value : 0);
+      return Number.isFinite(n) ? n : 0;
+    }
     function escHtml(str) {
       return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
