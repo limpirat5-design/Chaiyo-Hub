@@ -265,15 +265,15 @@
           </div>
         </div>
         <div id="laDeedInputs" class="grid grid-cols-3 gap-2">
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ไร่</label><div class="gm-field"><input type="number" id="laRai" value="0" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center" /></div></div>
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">งาน</label><div class="gm-field"><input type="number" id="laNgan" value="1" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center" /></div></div>
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ตร.ว.</label><div class="gm-field"><input type="number" id="laWa" value="50" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ไร่</label><div class="gm-field"><input type="text" id="laRai" value="0" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">งาน</label><div class="gm-field"><input type="text" id="laNgan" value="1" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ตร.ว.</label><div class="gm-field"><input type="text" id="laWa" value="50" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center" /></div></div>
         </div>
         <div id="laSidesInputs" class="hidden grid-cols-4 gap-1.5">
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">เหนือ(ม.)</label><div class="gm-field"><input type="number" id="laN" value="20" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center px-1" /></div></div>
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ใต้(ม.)</label><div class="gm-field"><input type="number" id="laS" value="20" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center px-1" /></div></div>
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ออก(ม.)</label><div class="gm-field"><input type="number" id="laE" value="30" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center px-1" /></div></div>
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ตก(ม.)</label><div class="gm-field"><input type="number" id="laW" value="30" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center px-1" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">เหนือ(ม.)</label><div class="gm-field"><input type="text" id="laN" value="20" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center px-1" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ใต้(ม.)</label><div class="gm-field"><input type="text" id="laS" value="20" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center px-1" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ออก(ม.)</label><div class="gm-field"><input type="text" id="laE" value="30" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center px-1" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ตก(ม.)</label><div class="gm-field"><input type="text" id="laW" value="30" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center px-1" /></div></div>
         </div>
         <div id="laLandSummary" class="mono-num text-xs font-bold text-[var(--gm-ok-text)]">0 ไร่ 1 งาน 50 ตร.ว. (600 ตร.ม.)</div>
       </div>
@@ -284,9 +284,9 @@
           <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" id="laHasHouse" checked onchange="recalcLandArea()" class="accent-[var(--gm-accent)]" /> มีสิ่งปลูกสร้าง</label>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">กว้าง (ม.)</label><div class="gm-field"><input type="number" id="laHW" value="8" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center" /></div></div>
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ยาว (ม.)</label><div class="gm-field"><input type="number" id="laHL" value="10" min="0" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center" /></div></div>
-          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ชั้น</label><div class="gm-field"><input type="number" id="laHF" value="2" min="0.5" step="any" inputmode="decimal" oninput="recalcLandArea()" class="gm-input mono-num text-center" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">กว้าง (ม.)</label><div class="gm-field"><input type="text" id="laHW" value="8" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ยาว (ม.)</label><div class="gm-field"><input type="text" id="laHL" value="10" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center" /></div></div>
+          <div><label class="text-[10px] text-[var(--gm-text-sub)]">ชั้น</label><div class="gm-field"><input type="text" id="laHF" value="2" inputmode="decimal" autocomplete="off" oninput="sanitizeLandDecimal(this); recalcLandArea();" class="gm-input mono-num text-center" /></div></div>
         </div>
         <div id="laHouseSummary" class="mono-num text-xs font-bold text-[var(--gm-warn-text)]">8 × 10 ม. (2 ชั้น) = 160 ตร.ม.</div>
       </div>
@@ -388,9 +388,20 @@
         img.onerror = reject; img.src = url;
       });
     }
+    function sanitizeLandDecimal(el) {
+      if (!el) return;
+      let v = String(el.value || '')
+        .replace(/[,ใ]/g, '.')
+        .replace(/[๐-๙]/g, ch => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(ch)))
+        .replace(/[^0-9.]/g, '');
+      const parts = v.split('.');
+      if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+      if (el.value !== v) el.value = v;
+    }
     function numVal(id) {
       const el = document.getElementById(id);
-      const n = parseFloat(el ? el.value : 0);
+      const raw = String(el ? el.value : '0').replace(/,/g, '.');
+      const n = parseFloat(raw);
       return Number.isFinite(n) ? n : 0;
     }
     function escHtml(str) {
