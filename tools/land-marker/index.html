@@ -40,6 +40,20 @@
 
       <!-- Full-Space Dot-Grid Canvas Studio Viewport -->
       <div id="landViewport" class="relative flex-1 min-h-0 overflow-hidden flex items-center justify-center land-studio-stage select-none">
+        <!-- Clean Empty State (Shown when no photos are loaded) -->
+        <div id="landEmptyState" class="hidden absolute inset-0 z-20 flex items-center justify-center p-4">
+          <div class="gm-card p-6 sm:p-8 max-w-sm w-full text-center space-y-4 shadow-xl">
+            <div class="w-16 h-16 mx-auto rounded-2xl sa-grad-sky flex items-center justify-center text-3xl text-white shadow-md">📸</div>
+            <div class="space-y-1">
+              <h3 class="font-bold text-base sm:text-lg text-[var(--gm-text)]">ยังไม่มีรูปถ่ายที่ดิน</h3>
+              <p class="text-xs text-[var(--gm-text-sub)] leading-relaxed">แตะปุ่มด้านล่างเพื่อเลือกรูปถ่ายที่ดินหลายใบพร้อมกัน แล้วเริ่มตีเส้นหรือปักหลักหมุดได้ทันที</p>
+            </div>
+            <label for="landFileInput" class="gm-btn gm-btn-primary w-full py-3 text-sm font-bold rounded-2xl cursor-pointer shadow-md">
+              <span>📸</span><span>เพิ่มรูปถ่ายที่ดิน</span>
+            </label>
+          </div>
+        </div>
+
         <div id="landTransformLayer" class="origin-center transition-transform duration-75 flex items-center justify-center">
           <canvas id="landCanvas" class="rounded-xl shadow-2xl ring-1 ring-black/15 touch-none cursor-crosshair bg-slate-900/5"></canvas>
         </div>
@@ -606,27 +620,25 @@
       return c.toDataURL('image/jpeg', 0.9);
     }
 
-    function resetLandDemoPhotos(clearSaved = false) {
+    function showLandEmptyState(clearSaved = false) {
       if (clearSaved) clearLandAutoSaveDB();
       landPhotos = [];
-      const img1 = new Image(), img2 = new Image();
-      img1.onload = () => {
-        landPhotos.push({ id: 'demo-1', name: 'มุมที่1_หลักหมุดหน้าแปลง', img: img1, polylines: [{ closed: true, color: '#ff1e00', widthScale: 1, points: [
-          { x: 0.05, y: 0.55, pinCode: '2ค8963', labelOffsetX: 0.03, labelOffsetY: -0.11 },
-          { x: 0.60, y: 0.53, pinCode: '2ค8284', labelOffsetX: 0, labelOffsetY: -0.11 },
-          { x: 0.94, y: 0.54, pinCode: '2ค9824', labelOffsetX: -0.03, labelOffsetY: -0.11 },
-          { x: 0.72, y: 0.60, pinCode: '2ค8930', labelOffsetX: 0, labelOffsetY: -0.11 }
-        ]}], arrows: [], textAnnotations: [], history: [], redoHistory: [] });
-        img2.onload = () => {
-          landPhotos.push({ id: 'demo-2', name: 'มุมที่2_ทางเข้าหลักทรัพย์', img: img2, polylines: [{ closed: false, color: '#ff1e00', widthScale: 1, points: [
-            { x: 0.00, y: 0.49, pinCode: '', hideDot: true, labelOffsetX: 0, labelOffsetY: -0.11 },
-            { x: 0.51, y: 0.46, pinCode: '2ค8930', labelOffsetX: 0, labelOffsetY: -0.11 }
-          ]}], arrows: [{ startX: 0.48, startY: 0.94, endX: 0.58, endY: 0.44, text: 'ทางเข้าหลักทรัพย์', labelX: 0.42, labelY: 0.62, color: '#ff1e00', style: 'solid' }], textAnnotations: [], history: [], redoHistory: [] });
-          selectLandPhoto(0);
-        };
-        img2.src = createDemoLandImg(2);
-      };
-      img1.src = createDemoLandImg(1);
+      landActiveIdx = -1;
+      landPendingArrow = null;
+      landAimPos = null;
+      landDrag = null;
+      const emp = document.getElementById('landEmptyState');
+      const tl = document.getElementById('landTransformLayer');
+      if (emp) emp.classList.remove('hidden');
+      if (tl) tl.classList.add('hidden');
+      const strip = document.getElementById('landThumbStrip');
+      if (strip) strip.innerHTML = '';
+      const cnt = document.getElementById('landPhotoCounter');
+      if (cnt) cnt.textContent = '0 รูป';
+    }
+
+    function resetLandDemoPhotos(clearSaved = false) {
+      showLandEmptyState(clearSaved);
     }
 
     function handleLandFilesSelected(e) {
@@ -650,7 +662,11 @@
 
     function getActiveLandPhoto() { return landPhotos[landActiveIdx] || null; }
     function selectLandPhoto(idx) {
-      if (idx < 0 || idx >= landPhotos.length) return;
+      if (idx < 0 || idx >= landPhotos.length) { showLandEmptyState(false); return; }
+      const emp = document.getElementById('landEmptyState');
+      const tl = document.getElementById('landTransformLayer');
+      if (emp) emp.classList.add('hidden');
+      if (tl) tl.classList.remove('hidden');
       landActiveIdx = idx; landPendingArrow = null; landAimPos = null; landDrag = null; resetLandZoom();
       const p = getActiveLandPhoto(); landCanvas.width = p.img.width; landCanvas.height = p.img.height;
       fitLandCanvas(); renderLandThumbs(); renderLandCanvas();
@@ -1715,7 +1731,16 @@
       } catch (e) {}
       setupLandCanvasEvents();
       restoreLandWorkspaceFromDB().then(restored => {
-        if (!restored) resetLandDemoPhotos(false);
+        if (restored) {
+          landPhotos = landPhotos.filter(p => p && p.id !== 'demo-1' && p.id !== 'demo-2');
+          if (landPhotos.length) {
+            selectLandPhoto(Math.min(Math.max(0, landActiveIdx), landPhotos.length - 1));
+          } else {
+            showLandEmptyState(true);
+          }
+        } else {
+          showLandEmptyState(false);
+        }
         requestAnimationFrame(() => { fitLandCanvas(); renderLandCanvas(); });
       });
       if (typeof ResizeObserver !== 'undefined') {
